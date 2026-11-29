@@ -17,6 +17,65 @@ const Md = ({ text }) => {
     </div>
   );
 };
+// ----- champs modifiables dans l'apercu -----
+const EDIT_FIELDS = [
+  ["Titre", "title"], ["Catégorie", "category"], ["Types d'événements", "supported_event_types"],
+  ["Prix minimum", "price_min"], ["Prix maximum", "price_max"], ["Ville", "city"], ["Région", "region"], ["Quartier", "neighborhood_code"],
+  ["Description", "description"], ["Prestations incluses", "description_details"], ["Conditions", "description_terms"],
+  ["Image de couverture", "image_url"], ["Vidéo", "video_url"],
+];
+const fieldFromText = (raw) => {
+  const t = E.norm(raw);
+  const exact = EDIT_FIELDS.find(([l]) => E.norm(l) === t);
+  if (exact) return exact[1];
+  if (/titre|nom du service/.test(t)) return "title";
+  if (/categorie/.test(t)) return "category";
+  if (/evenement/.test(t)) return "supported_event_types";
+  if (/prix\s*max|maximum/.test(t)) return "price_max";
+  if (/prix|tarif/.test(t)) return "price_min";
+  if (/ville/.test(t)) return "city";
+  if (/region/.test(t)) return "region";
+  if (/quartier/.test(t)) return "neighborhood_code";
+  if (/prestation|detail|inclus/.test(t)) return "description_details";
+  if (/condition/.test(t)) return "description_terms";
+  if (/description|texte/.test(t)) return "description";
+  if (/image|photo|couverture/.test(t)) return "image_url";
+  if (/video/.test(t)) return "video_url";
+  return null;
+};
+const valueOf = (d, key) => {
+  const v = d[key];
+  if (Array.isArray(v)) return v.join(", ") || "—";
+  if (key === "image_url" || key === "video_url") return v ? "déjà ajouté" : "aucun";
+  if (key === "price_min" || key === "price_max") return v ? E.fcfa(v) : "—";
+  return v ? String(v) : "—";
+};
+
+// Apercu de l'offre, tel que les clients la verront (rien n'est publie)
+const ServicePreviewCard = ({ d }) => (
+  <div className="mt-3 w-72 max-w-full overflow-hidden rounded-xl border bg-white shadow-sm text-left">
+    <div className="relative h-36 bg-gradient-to-br from-[#FFF0E8] to-stone-100">
+      {d.image_url
+        ? <img src={d.image_url} alt="" className="h-full w-full object-cover" />
+        : <div className="flex h-full items-center justify-center text-xs text-stone-400">Pas d'image de couverture</div>}
+      <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-medium text-white">Aperçu · non publié</span>
+      {d.video_url && <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-medium text-stone-700">Vidéo ajoutée</span>}
+    </div>
+    <div className="space-y-2 p-3">
+      <span className="inline-block rounded-full bg-[#FFF0E8] px-2 py-0.5 text-[10px] font-medium text-[#FF6B35]">{d.category || "Catégorie"}</span>
+      <h4 className="text-sm font-semibold leading-snug text-stone-900">{d.title}</h4>
+      <p className="text-xs text-stone-500">📍 {[d.neighborhood_code, d.city, d.region].filter(Boolean).join(", ")}</p>
+      <p className="text-sm font-bold text-[#FF6B35]">À partir de {E.fcfa(d.price_min)}{d.price_max ? ` · jusqu'à ${E.fcfa(d.price_max)}` : ""}</p>
+      <p className="line-clamp-4 text-xs text-stone-600 whitespace-pre-line">{d.description}</p>
+      {(d.supported_event_types || []).length > 0 && (
+        <div className="flex flex-wrap gap-1">{d.supported_event_types.map(t => <span key={t} className="rounded-full border px-2 py-0.5 text-[10px] text-stone-600">{t}</span>)}</div>
+      )}
+      {d.description_details && <details className="text-xs text-stone-600"><summary className="cursor-pointer font-medium text-stone-700">Prestations incluses</summary><p className="mt-1 whitespace-pre-line">{d.description_details}</p></details>}
+      {d.description_terms && <details className="text-xs text-stone-600"><summary className="cursor-pointer font-medium text-stone-700">Conditions</summary><p className="mt-1 whitespace-pre-line">{d.description_terms}</p></details>}
+    </div>
+  </div>
+);
+
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 export default function EvenIAVendorChat({ user }) {
@@ -74,18 +133,32 @@ export default function EvenIAVendorChat({ user }) {
     const s = steps[i];
     bot(s.ask, { chips: s.options, media: s.media, optional: s.optional });
   };
+  const showPreview = (draft, steps) => {
+    setFlow({ steps, i: steps.length, draft, phase: "confirm" });
+    setPending({ type: "publish", draft });
+    bot("Voici l'**aperçu de votre offre**, tel que les clients la verront. Vérifiez-la : **rien n'est publié** tant que vous n'avez pas confirmé, et vous pouvez **modifier** n'importe quel champ.", { preview: draft, chips: ["Publier", "Modifier", "Annuler"] });
+  };
+  const pickField = (f) => {
+    setPending(null); setFlow({ ...f, phase: "pick" });
+    bot("Que voulez-vous modifier ?", { chips: [...EDIT_FIELDS.map(x => x[0]), "Retour à l'aperçu"] });
+  };
+  const editField = (f, key) => {
+    const idx = f.steps.findIndex(x => x.key === key); if (idx < 0) return pickField(f);
+    setPending(null); setFlow({ ...f, phase: "editing", i: idx });
+    bot(`Valeur actuelle : ${valueOf(f.draft, key)}. Écrivez **annuler** pour garder l'ancienne valeur.`);
+    askStep(f.steps, idx);
+  };
   const advance = (flowState, key, value) => {
     const draft = { ...flowState.draft, [key]: value };
     if (key === "category") {
       const t = (ctx.serviceTypes || []).find(x => x.name === value);
       draft.service_type_code = t?.code_service || "";
     }
+    if (flowState.phase === "editing") return showPreview(draft, flowState.steps); // modification depuis l'apercu : retour a l'apercu
     let i = flowState.i + 1;
     while (i < flowState.steps.length && draft[flowState.steps[i].key] !== undefined) i++; // etapes deja remplies (brouillon de l'agent)
     if (i >= flowState.steps.length) {
-      setFlow({ ...flowState, draft, i, phase: "confirm" });
-      bot("Voici le recapitulatif :\n\n" + E.draftRecap(draft), { chips: ["Publier", "Annuler"] });
-      setPending({ type: "publish", draft });
+      showPreview(draft, flowState.steps);
     } else {
       setFlow({ ...flowState, draft, i });
       askStep(flowState.steps, i);
@@ -93,8 +166,19 @@ export default function EvenIAVendorChat({ user }) {
   };
   const handleFlowInput = (text) => {
     const t = E.norm(text);
+    if (flow.phase === "pick") {
+      if (/^(retour|apercu|annuler)/.test(t)) return showPreview(flow.draft, flow.steps);
+      const k = fieldFromText(text);
+      return k ? editField(flow, k) : bot("Quel champ voulez-vous modifier ?", { chips: [...EDIT_FIELDS.map(x => x[0]), "Retour à l'aperçu"] });
+    }
+    if (flow.phase === "editing" && t === "annuler") return showPreview(flow.draft, flow.steps);
     if (t === "annuler") { setFlow(null); setPending(null); return bot("Creation annulee. Rien n'a ete enregistre."); }
-    if (flow.phase === "confirm") return bot("Écrivez « Publier » pour confirmer, ou « Annuler ».", { chips: ["Publier", "Annuler"] });
+    if (flow.phase === "confirm") {
+      if (/^(modifier|changer|corriger|editer)$/.test(t)) return pickField(flow);
+      const k = /modif|chang|corrig|edit/.test(t) ? fieldFromText(text) : null;
+      if (k) return editField(flow, k);
+      return bot("Écrivez « Publier » pour confirmer, « Modifier » pour changer un champ, ou « Annuler ».", { chips: ["Publier", "Modifier", "Annuler"] });
+    }
     const s = flow.steps[flow.i];
     if (s.media) {
       if (s.optional && /passer|non|aucune/.test(t)) return advance(flow, s.key, "");
@@ -148,9 +232,7 @@ export default function EvenIAVendorChat({ user }) {
     steps.forEach(st => { if (!st.media && st.optional && d[st.key] === undefined) d[st.key] = ""; });
     const i = steps.findIndex(st => d[st.key] === undefined);
     if (i === -1) {
-      setFlow({ steps, i: steps.length, draft: d, phase: "confirm" });
-      bot("Voici le récapitulatif :\n\n" + E.draftRecap(d), { chips: ["Publier", "Annuler"] });
-      setPending({ type: "publish", draft: d });
+      showPreview(d, steps);
       return;
     }
     setFlow({ steps, i, draft: d, phase: "ask" });
@@ -303,7 +385,7 @@ export default function EvenIAVendorChat({ user }) {
   };
 
   const last = msgs[msgs.length - 1];
-  const step = flow && flow.phase === "ask" ? flow.steps[flow.i] : null;
+  const step = flow && (flow.phase === "ask" || flow.phase === "editing") ? flow.steps[flow.i] : null;
 
   return (
     <div className="flex flex-col h-[calc(100vh-160px)] max-w-3xl mx-auto bg-[#F9F7F3]">
@@ -312,7 +394,7 @@ export default function EvenIAVendorChat({ user }) {
         {msgs.map((m, i) => (
           <div key={i} className={m.from === "me" ? "flex justify-end" : "flex justify-start"}>
             <div className={`max-w-[85%] rounded-2xl px-4 py-3 shadow-sm ${m.from === "me" ? "bg-[#FF6B35] text-white" : "bg-white border"}`}>
-              <Md text={m.text} />{m.streaming && <span className="animate-pulse text-[#FF6B35]">▍</span>}
+              <Md text={m.text} />{m.preview && <ServicePreviewCard d={m.preview} />}{m.streaming && <span className="animate-pulse text-[#FF6B35]">▍</span>}
               {m.plan && <div className="mt-3 space-y-1">{m.plan.map((a, k) => (
                 <div key={k} className="text-xs flex gap-2"><span>{a.status === "done" ? "✅" : a.status === "error" ? "❌" : a.status === "running" ? "⏳" : "⬜"}</span>
                   <span>{a.label}{a.result ? " - " + a.result : ""}{a.error ? " - " + a.error : ""}</span></div>))}</div>}
