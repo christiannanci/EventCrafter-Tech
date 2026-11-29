@@ -147,7 +147,21 @@ export default async function handler(req, res) {
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({ model: process.env.EVEN_AI_MODEL || "claude-haiku-5-5", max_tokens: 1500, stream: true, system: systemPrompt(), tools: TOOLS, messages }),
     });
-    if (!r.ok || !r.body) { clearTimeout(to); return res.status(502).json({ error: "IA indisponible pour le moment" }); }
+    if (!r.ok || !r.body) {
+      clearTimeout(to);
+      // Diagnostic : on lit la vraie cause renvoyee par le fournisseur (jamais la cle) et on la journalise.
+      let j = {}; try { j = await r.json(); } catch {}
+      const etype = j?.error?.type || "inconnue", emsg = String(j?.error?.message || "").slice(0, 300);
+      console.error("[even-ai] Anthropic", r.status, etype, emsg);
+      let cause = `erreur ${r.status} (${etype})`;
+      if (r.status === 401 || r.status === 403) cause = "cle API invalide ou sans droit (ANTHROPIC_API_KEY sur Vercel)";
+      else if (r.status === 404) cause = "modele introuvable (variable EVEN_AI_MODEL ou nom du modele)";
+      else if (r.status === 429) cause = "limite de requetes du fournisseur atteinte, reessayez dans une minute";
+      else if (r.status === 529) cause = "fournisseur surcharge, reessayez dans un instant";
+      else if (/credit|balance|billing/i.test(emsg)) cause = "credits du compte Anthropic epuises (Billing)";
+      else if (r.status === 400) cause = "requete refusee par le fournisseur : " + emsg.slice(0, 120);
+      return res.status(502).json({ error: "IA indisponible : " + cause });
+    }
 
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
@@ -195,6 +209,7 @@ export default async function handler(req, res) {
     return res.end();
   } catch (e) {
     if (started) { try { res.write(`data: ${JSON.stringify({ t: "error", m: "Erreur du service IA" })}\n\n`); } catch {} return res.end(); }
-    return res.status(500).json({ error: "Erreur serveur IA" });
+    console.error("[even-ai] erreur serveur", e?.message || e);
+    return res.status(500).json({ error: "Erreur serveur IA" + (e?.name === "AbortError" ? " (delai depasse)" : "") });
   }
 }
