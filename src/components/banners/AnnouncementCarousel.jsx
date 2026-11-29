@@ -19,6 +19,7 @@ const SLIDES = [
   {
     id: "even-ia",
     icon: Sparkles,
+    pill: true,
     bg: "from-[#0F766E] to-[#14B8A6]",
     title: "Découvrez EVEN IA, votre assistant intelligent",
     text: "Posez vos questions, obtenez des conseils sur mesure et laissez EVEN IA vous guider, jusqu'à la création complète de vos services. Moins de tâches répétitives, plus de clients.",
@@ -169,9 +170,23 @@ export default function AnnouncementCarousel({ className = "" }) {
                 className={`w-full shrink-0 bg-gradient-to-r ${s.bg} text-white p-5 pr-12 md:p-6 md:pr-14`}
               >
                 <div className="flex flex-col md:flex-row md:items-center gap-4 min-h-[120px]">
-                  <div className="hidden sm:flex shrink-0 w-12 h-12 rounded-full bg-white/20 items-center justify-center">
-                    <Icon className="w-6 h-6" />
-                  </div>
+                  {s.pill ? (
+                    <Link
+                      to={s.cta?.to || "/AIAssistant"}
+                      tabIndex={i === index ? 0 : -1}
+                      aria-label="EVEN IA, l'assistant intelligent d'EventCrafter"
+                      className="shrink-0 self-start md:self-center inline-flex items-center gap-2 bg-gradient-to-r from-[#FF6B35] to-[#F4C542] text-white rounded-full shadow-lg hover:shadow-xl transition-shadow pl-2 pr-5 h-14 ring-2 ring-white/60"
+                    >
+                      <span className="w-10 h-10 rounded-full bg-white/25 flex items-center justify-center flex-shrink-0">
+                        <Sparkles className="w-5 h-5" />
+                      </span>
+                      <span className="text-base font-bold whitespace-nowrap">EVEN IA</span>
+                    </Link>
+                  ) : (
+                    <div className="hidden sm:flex shrink-0 w-12 h-12 rounded-full bg-white/20 items-center justify-center">
+                      <Icon className="w-6 h-6" />
+                    </div>
+                  )}
                   <div className="flex-1">
                     <h3 className="text-lg md:text-xl font-bold leading-tight">{s.title}</h3>
                     <p className="mt-1 text-sm md:text-[15px] text-white/90 leading-relaxed">{s.text}</p>
