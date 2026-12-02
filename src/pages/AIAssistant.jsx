@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '../utils';
 import { fuzzySearch } from '@/components/FuzzySearch';
 import { useLanguage } from '@/components/LanguageContext';
+import { vendorInfoTopic, vendorInfo, signupPath, CONTACT } from '@/components/evenia/evenPlatformInfo';
 
 function BotBubble({ children }) {
   return (
@@ -47,10 +48,71 @@ function OptionButtons({ options, onSelect }) {
   );
 }
 
+// Reponse aux questions de PRESTATAIRES (inscription, offre de lancement, plans) : jamais une recherche de service.
+function VendorJoinCard({ topic, lang }) {
+  const navigate = useNavigate();
+  const c = vendorInfo(lang);
+  const showSteps = topic !== 'plans';
+  const showOffer = topic === 'signup' || topic === 'offer';
+  const showPlans = topic === 'plans' || topic === 'offer';
+  return (
+    <div className="text-sm">
+      <p className="mb-3">{c.intro}</p>
+      {showSteps && (
+        <div className="mb-3">
+          <p className="font-semibold mb-1">{c.stepsTitle}</p>
+          <ol className="list-decimal pl-5 space-y-1 text-stone-700">
+            {c.steps.map((x, i) => <li key={i}>{x}</li>)}
+          </ol>
+        </div>
+      )}
+      {showOffer && (
+        <div className="mb-3 rounded-xl bg-[#FFF0E8] border border-[#F4C542]/40 p-3">
+          <p className="font-semibold mb-1 text-[#FF6B35]">{c.offerTitle}</p>
+          <ul className="list-disc pl-5 space-y-1 text-stone-700">
+            {c.offer.map((x, i) => <li key={i}>{x}</li>)}
+          </ul>
+        </div>
+      )}
+      {showPlans && (
+        <div className="mb-3">
+          <p className="font-semibold mb-1">{c.plansTitle}</p>
+          <ul className="list-disc pl-5 space-y-1 text-stone-700">
+            {c.plans.map((x, i) => <li key={i}>{x}</li>)}
+          </ul>
+        </div>
+      )}
+      {topic === 'signup' && (
+        <p className="mb-3 text-stone-700"><span className="font-semibold">{c.prepTitle} :</span> {c.prep}</p>
+      )}
+      <p className="mb-3 text-stone-700">{c.help}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => navigate(signupPath())} size="sm" className="bg-[#FF6B35] hover:bg-[#e05a2b] text-white">
+          {c.signupBtn}
+        </Button>
+        <a
+          href={`${CONTACT.whatsappUrl}?text=${encodeURIComponent(c.whatsappMsg)}`}
+          target="_blank" rel="noopener noreferrer"
+          className="inline-flex items-center justify-center rounded-md text-sm font-medium h-9 px-3 bg-[#25D366] hover:bg-[#1ebe5b] text-white"
+        >
+          {c.whatsappBtn}
+        </a>
+        <a
+          href={`mailto:${CONTACT.email}`}
+          className="inline-flex items-center justify-center rounded-md text-sm font-medium h-9 px-3 border border-stone-300 text-stone-700 hover:bg-stone-50"
+        >
+          {c.emailBtn}
+        </a>
+      </div>
+    </div>
+  );
+}
+
 function ClientAssistant() {
   const navigate = useNavigate();
   const scrollRef = useRef(null);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const lang = language === 'en' ? 'en' : 'fr';
 
   const EVENT_TYPES = [
     { value: 'Wedding', label: t('aiAssistant.eventWedding') },
@@ -365,6 +427,10 @@ function ClientAssistant() {
     }
   };
 
+  const showVendorInfo = (topic) => {
+    pushBot(<VendorJoinCard topic={topic} lang={lang} />);
+  };
+
   const handleFreeQuestion = async () => {
     const question = freeQuestion.trim();
     if (!question) return;
@@ -372,6 +438,14 @@ function ClientAssistant() {
     pushUser(question);
     setFreeQuestion('');
     setFreeSearching(true);
+
+    // Question de prestataire (inscription, offre de lancement, plans) : pas une recherche de service
+    const vendorTopic = vendorInfoTopic(question);
+    if (vendorTopic) {
+      showVendorInfo(vendorTopic);
+      setFreeSearching(false);
+      return;
+    }
 
     if (isContractQuestion(question)) {
       await handleContractQuestion(question);
@@ -459,6 +533,15 @@ function ClientAssistant() {
           {step === 'event_type' && (
             <BotBubble>
               <OptionButtons options={EVENT_TYPES} onSelect={handleEventType} />
+              <div className="mt-4 pt-3 border-t border-stone-200">
+                <p className="text-xs text-stone-500 mb-2">{lang === 'en' ? 'Are you a vendor?' : 'Vous êtes prestataire ?'}</p>
+                <button
+                  onClick={() => { pushUser(lang === 'en' ? 'I am a vendor' : 'Je suis prestataire'); showVendorInfo('signup'); }}
+                  className="text-sm px-4 py-2 bg-white hover:bg-[#FF6B35] hover:text-white text-[#FF6B35] rounded-full transition-colors border border-[#FF6B35]"
+                >
+                  {lang === 'en' ? 'Join as a vendor · launch offer' : "M'inscrire comme prestataire · offre de lancement"}
+                </button>
+              </div>
             </BotBubble>
           )}
 

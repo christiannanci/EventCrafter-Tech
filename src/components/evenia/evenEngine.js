@@ -4,6 +4,7 @@ import { base44 } from "@/api/apiClient";
 import { UploadFile } from "@/api/integrations";
 import { generateEntityCode, generateSlug } from "@/components/SecurityUtils";
 import { serviceSchema, validateData } from "@/components/ValidationSchemas";
+import { vendorInfoTopic } from "./evenPlatformInfo";
 
 export const norm = (s) => (s || "").toString().toLowerCase()
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
@@ -36,6 +37,7 @@ const INTENTS = [
   { id: "greet", re: /^(salut|bonjour|bonsoir|hello|coucou|hi)\b/ },
 ];
 export function detectIntent(text) {
+  if (vendorInfoTopic(text)) return "vendor_info";
   const t = norm(text);
   for (const i of INTENTS) if (i.re.test(t)) return i.id;
   return "unknown";

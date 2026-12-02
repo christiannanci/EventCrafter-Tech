@@ -8,6 +8,7 @@ import * as E from "./evenEngine";
 import * as T from "./evenTasks";
 import * as A from "./evenAdvisor";
 import * as G from "./evenAgent";
+import { vendorInfoTopic, vendorInfoText } from "./evenPlatformInfo";
 
 const Md = ({ text }) => {
   const clean = (text || "").replace(/^\s*#{1,6}\s*/gm, "").replace(/^\s*[-*]\s+/gm, "\u2022 ");
@@ -284,6 +285,7 @@ export default function EvenIAVendorChat({ user }) {
     switch (intent) {
       case "greet": return bot("Bonjour ! Que souhaitez-vous faire ?", { chips: ["Creer un service", "Mes services", "Mon solde"] });
       case "help": return bot("Je sais : lister/evaluer vos services, creer un service complet (photos et videos comprises), masquer ou reactiver une offre, resumer vos prospects, dossiers et votre solde, donner des conseils de croissance et de prix.");
+      case "vendor_info": return bot(vendorInfoText(vendorInfoTopic(text) || "offer", "fr", { alreadyVendor: true }), { chips: ["Mes services", "Creer un service"] });
       case "create_service": return startCreate();
       case "my_services": {
         if (!sv.length) return bot("Vous n'avez pas encore de service. Voulez-vous en creer un ?", { chips: ["Creer un service"] });
