@@ -1,4 +1,5 @@
 import React from 'react';
+import { vendorSignupUrl } from '@/config/recruitment';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPageUrl } from './utils';
@@ -294,7 +295,7 @@ function LayoutContent({ children }) {
                   <Button variant="ghost" onClick={() => window.location.href = "/Login"} className="text-[#2C2C2C] hover:text-[#FF6B35]">
                     {t("nav.signIn")}
                   </Button>
-                  <Button onClick={() => window.location.href = "/Login"} className="bg-[#FF6B35] hover:bg-[#e05a2b] text-white rounded-full px-6 font-medium shadow-md hover:shadow-lg transition-all">
+                  <Button onClick={() => window.location.href = vendorSignupUrl()} className="bg-[#FF6B35] hover:bg-[#e05a2b] text-white rounded-full px-6 font-medium shadow-md hover:shadow-lg transition-all">
                     {t("nav.joinPlanner")}
                   </Button>
                 </div>
@@ -306,7 +307,7 @@ function LayoutContent({ children }) {
               {user && <NotificationBell user={user} />}
               {!user && (
                 <Button
-                  onClick={() => window.location.href = "/Login"}
+                  onClick={() => window.location.href = vendorSignupUrl()}
                   size="sm"
                   className="h-9 px-3 text-xs font-semibold whitespace-nowrap bg-[#FF6B35] hover:bg-[#e05a2b] text-white rounded-full"
                 >
