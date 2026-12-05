@@ -10,6 +10,9 @@ import { base44 } from "@/api/apiClient";
 import { FileSignature, PenLine, CheckCircle2, AlertCircle, Download } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/components/ui/use-toast";
+import ContractArticles from '@/components/dashboard/ContractArticles';
+import { loadVendorTerms, buildGeneratedClauses } from '@/components/utils/contractClauses';
+import { generateContractPDF } from '@/components/utils/contractPdf';
 
 export default function ContractManager({ booking, currentUser, onUpdate }) {
     const { toast } = useToast();
@@ -25,6 +28,7 @@ export default function ContractManager({ booking, currentUser, onUpdate }) {
     const isClient = !isProvider; // Assuming valid access
 
     const [formData, setFormData] = useState({});
+    const [vendorTerms, setVendorTerms] = useState(null);
 
     // Fetch existing contract or prepare default data
     useEffect(() => {
@@ -72,6 +76,8 @@ export default function ContractManager({ booking, currentUser, onUpdate }) {
     const fetchContract = async () => {
         setLoading(true);
         try {
+            const terms = await loadVendorTerms(booking.planner_id);
+            setVendorTerms(terms);
             const contracts = await base44.entities.Contract.filter({ booking_id: booking.id });
             if (contracts.length > 0) {
                 const existing = contracts[0];
@@ -92,11 +98,8 @@ export default function ContractManager({ booking, currentUser, onUpdate }) {
                     quantity: booking.quantity || 1,
                     negotiated_unit_measure: booking.unit_measure || "Unité",
                     contract_amount: booking.total_amount || 0,
-                    payment_terms: "Libération à 100% de l'Escrow à la fin du service",
-                    status: 'draft',
-                    jurisdiction_clause: "En cas d'impasse dans les négociations ou de litige persistant, les tribunaux compétents seront ceux du ressort du siège social de la plateforme EventCrafter.",
-                    cancellation_terms: "RESPONSABILITES ET ANNULATION :\n- Si l'échec du contrat est imputable au Client : Le Prestataire conserve les montants déjà versés à titre d'indemnité.\n- Si l'échec est imputable au Prestataire : Le Client sera remboursé des sommes versées (hors frais de service).\n- Conséquences financières : Toute annulation entraîne l'application des pénalités prévues aux CGU.",
-                    commission_clause: "COMMISSION PLATEFORME :\nLa commission de service prélevée par EventCrafter rémunère l'intermédiation et la sécurisation de la transaction. Elle reste acquise à la plateforme en toute circonstance, quel que soit le motif de l'annulation ou l'issue du litige."
+                    ...buildGeneratedClauses({ contract_amount: booking.total_amount || 0, delivery_date: booking.event_date }, terms),
+                    status: 'draft'
                 });
                 setIsEditing(true); // Force edit mode for new contract
             }
@@ -116,11 +119,13 @@ export default function ContractManager({ booking, currentUser, onUpdate }) {
         setLoading(true);
         try {
             let savedContract;
+            const data = { ...formData, ...buildGeneratedClauses(formData, vendorTerms) };
+            setFormData(data);
             if (contract) {
-                savedContract = await base44.entities.Contract.update(contract.id, formData);
+                savedContract = await base44.entities.Contract.update(contract.id, data);
                 toast({ title: "Contrat Mis à Jour", description: "Modifications sauvegardées avec succès." });
             } else {
-                savedContract = await base44.entities.Contract.create(formData);
+                savedContract = await base44.entities.Contract.create(data);
                 toast({ title: "Contrat Créé", description: "Brouillon de contrat créé." });
             }
             setContract(savedContract);
@@ -344,49 +349,11 @@ export default function ContractManager({ booking, currentUser, onUpdate }) {
                                 </div>
                                 <div className="space-y-2">
                                     <Label>Conditions de Paiement</Label>
-                                    <Input 
-                                        value={formData.payment_terms || ''} 
-                                        onChange={e => setFormData({...formData, payment_terms: e.target.value})}
-                                        disabled={!isEditing}
-                                    />
+                                    <Input disabled value="Calculées automatiquement (article 2 du contrat)" />
                                 </div>
                             </div>
                             
-                            {/* Legal Clauses Section */}
-                            <div className="my-6 border-t pt-6 bg-stone-50 p-4 rounded-md">
-                                <h3 className="font-semibold text-lg mb-4 text-stone-900">Conditions Légales</h3>
-                                <div className="space-y-4">
-                                    <div className="space-y-2">
-                                        <Label>Clause de Juridiction (Juridiction Compétente)</Label>
-                                        <Textarea 
-                                            value={formData.jurisdiction_clause || ''} 
-                                            onChange={e => setFormData({...formData, jurisdiction_clause: e.target.value})}
-                                            disabled={!isEditing}
-                                            className="h-20 text-xs"
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label>Conditions d'Annulation et de Litige</Label>
-                                        <Textarea 
-                                            value={formData.cancellation_terms || ''} 
-                                            onChange={e => setFormData({...formData, cancellation_terms: e.target.value})}
-                                            disabled={!isEditing}
-                                            className="h-32 text-xs"
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label>Clause de Commission Plateforme</Label>
-                                        <Textarea 
-                                            value={formData.commission_clause || ''} 
-                                            onChange={e => setFormData({...formData, commission_clause: e.target.value})}
-                                            disabled={true} // Always fixed
-                                            className="h-20 text-xs bg-stone-100"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-
-                             {/* Accounts - Simpler input for now */}
+                            {/* Accounts - Simpler input for now */}
                              <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
                                     <Label>ID Compte Client (Débit)</Label>
@@ -411,23 +378,10 @@ export default function ContractManager({ booking, currentUser, onUpdate }) {
 
                         {/* Signatures Section */}
                         {/* Legal View Mode */}
-                        {!isEditing && (
+                        {(
                             <div className="my-8 border-t pt-8 space-y-6">
                                 <h3 className="font-serif font-bold text-center border-b pb-2">MENTIONS LÉGALES ET CONDITIONS</h3>
-                                <div className="grid gap-6 text-sm text-justify">
-                                    <div>
-                                        <strong className="block mb-1">1. COMMISSION PLATEFORME</strong>
-                                        <p className="whitespace-pre-wrap text-stone-600">{formData.commission_clause}</p>
-                                    </div>
-                                    <div>
-                                        <strong className="block mb-1">2. RESPONSABILITÉS ET ANNULATION</strong>
-                                        <p className="whitespace-pre-wrap text-stone-600">{formData.cancellation_terms}</p>
-                                    </div>
-                                    <div>
-                                        <strong className="block mb-1">3. JURIDICTION COMPÉTENTE</strong>
-                                        <p className="whitespace-pre-wrap text-stone-600">{formData.jurisdiction_clause}</p>
-                                    </div>
-                                </div>
+                                <ContractArticles contract={formData} providerName={providerName} clientName={clientName} />
                             </div>
                         )}
 
@@ -460,7 +414,7 @@ export default function ContractManager({ booking, currentUser, onUpdate }) {
                     <div className="flex w-full justify-between items-center">
                         <div>
                              {contract?.status === 'signed' && (
-                                <Button variant="outline" className="text-stone-600">
+                                <Button variant="outline" className="text-stone-600" onClick={() => generateContractPDF(formData, providerName, clientName)}>
                                     <Download className="w-4 h-4 mr-2" /> Télécharger PDF
                                 </Button>
                              )}

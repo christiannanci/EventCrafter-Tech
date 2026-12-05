@@ -1,4 +1,5 @@
-﻿// src/components/utils/contractPdf.js
+import { contractArticlesHtml } from './contractClauses';
+// src/components/utils/contractPdf.js
 // Fonction partagee pour generer et ouvrir l'impression PDF d'un contrat.
 
 export function generateContractPDF(contract, providerName = 'Prestataire', clientName = 'Client') {
@@ -46,8 +47,7 @@ export function generateContractPDF(contract, providerName = 'Prestataire', clie
   </div>
   <div class="section">
     <h2>Conditions Legales</h2>
-    <p class="legal">${contract.cancellation_terms || ''}</p>
-    <p class="legal" style="margin-top:10px">${contract.commission_clause || ''}</p>
+        ${contractArticlesHtml(contract, providerName, clientName)}
   </div>
   <div class="signatures">
     <div class="sig-block">

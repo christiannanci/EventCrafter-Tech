@@ -11,6 +11,9 @@ import { format } from "date-fns";
 import { useToast } from "@/components/ui/use-toast";
 import { generateAndSendInvoice } from '@/components/InvoiceGenerator';
 import { NotificationService } from '@/components/NotificationService';
+import ContractArticles from '@/components/dashboard/ContractArticles';
+import { loadVendorTerms, buildGeneratedClauses } from '@/components/utils/contractClauses';
+import { generateContractPDF } from '@/components/utils/contractPdf';
 
 export default function ContractFlow({ booking, currentUser, open, onOpenChange, onComplete }) {
     const { toast } = useToast();
@@ -26,6 +29,7 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
     const isClient = !isProvider;
 
     const [formData, setFormData] = useState({});
+    const [vendorTerms, setVendorTerms] = useState(null);
 
     useEffect(() => {
         if (open && booking) {
@@ -73,6 +77,8 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
     const loadContract = async () => {
         setLoading(true);
         try {
+            const terms = await loadVendorTerms(booking.planner_id);
+            setVendorTerms(terms);
             const contracts = await base44.entities.Contract.filter({ booking_id: booking.id });
             if (contracts.length > 0) {
                 const existing = contracts[0];
@@ -104,11 +110,8 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                     quantity: booking.quantity || 1,
                     negotiated_unit_measure: booking.unit_measure || "Unit",
                     contract_amount: booking.total_amount || 0,
-                    payment_terms: "100% Escrow Release upon completion",
-                    status: 'draft',
-                    jurisdiction_clause: "En cas d'impasse dans les négociations ou de litige persistant, les tribunaux compétents seront ceux du ressort du siège social de la plateforme EventCrafter.",
-                    cancellation_terms: "RESPONSABILITES ET ANNULATION :\n- Si l'échec du contrat est imputable au Client : Le Prestataire conserve les montants déjà versés à titre d'indemnité.\n- Si l'échec est imputable au Prestataire : Le Client sera remboursé des sommes versées (hors frais de service).\n- Conséquences financières : Toute annulation entraîne l'application des pénalités prévues aux CGU.",
-                    commission_clause: "COMMISSION PLATEFORME :\nLa commission de service prélevée par EventCrafter rémunère l'intermédiation et la sécurisation de la transaction. Elle reste acquise à la plateforme en toute circonstance, quel que soit le motif de l'annulation ou l'issue du litige."
+                    ...buildGeneratedClauses({ contract_amount: booking.total_amount || 0, delivery_date: booking.event_date }, terms),
+                    status: 'draft'
                 });
                 setStep(1);
             }
@@ -123,11 +126,13 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
         setLoading(true);
         try {
             let savedContract;
+            const data = { ...formData, ...buildGeneratedClauses(formData, vendorTerms) };
             if (contract) {
-                savedContract = await base44.entities.Contract.update(contract.id, formData);
+                savedContract = await base44.entities.Contract.update(contract.id, data);
             } else {
-                savedContract = await base44.entities.Contract.create(formData);
+                savedContract = await base44.entities.Contract.create(data);
             }
+            setFormData(data);
             setContract(savedContract);
             setStep(2); // Aller à la révision
             toast({ title: "Contrat enregistré", description: "Passez à l'étape suivante" });
@@ -268,74 +273,7 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
 
     const isSignedByMe = isProvider ? !!contract?.provider_signed_at : !!contract?.client_signed_at;
 
-    const handleDownloadPDF = () => {
-        const contractHtml = `<!DOCTYPE html>
-<html lang="fr">
-<head><meta charset="UTF-8"><title>Contrat ${formData.contract_number || 'EC'}</title>
-<style>
-  body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 30px; color: #333; }
-  h1 { text-align: center; text-transform: uppercase; font-size: 22px; }
-  .subtitle { text-align: center; color: #666; margin-bottom: 30px; }
-  .section { margin: 20px 0; }
-  .section h2 { font-size: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
-  .row { display: flex; justify-content: space-between; margin: 8px 0; }
-  .label { color: #666; font-size: 13px; }
-  .value { font-weight: bold; font-size: 13px; }
-  .financial { background: #f9f9f9; padding: 15px; border-radius: 5px; }
-  .total { font-size: 18px; color: #FF6B35; font-weight: bold; }
-  .legal { font-size: 11px; color: #555; background: #f5f5f5; padding: 15px; border-radius: 5px; white-space: pre-wrap; }
-  .signatures { display: flex; justify-content: space-between; margin-top: 40px; }
-  .sig-block { border-top: 2px solid #333; padding-top: 10px; width: 45%; }
-  .footer { text-align: center; font-size: 10px; color: #999; margin-top: 30px; border-top: 1px solid #eee; padding-top: 10px; }
-  @media print { body { padding: 0; } }
-</style>
-</head>
-<body>
-  <h1>Contrat pour Services</h1>
-  <p class="subtitle">Entre <strong>${providerName}</strong> (Prestataire) et <strong>${clientName}</strong> (Client)</p>
-  <div class="section">
-    <h2>Informations Générales</h2>
-    <div class="row"><span class="label">Numéro de contrat:</span><span class="value">${formData.contract_number || 'N/A'}</span></div>
-    <div class="row"><span class="label">Point focal:</span><span class="value">${formData.focal_point_name || 'N/A'}</span></div>
-    <div class="row"><span class="label">Contact:</span><span class="value">${formData.focal_point_contact || 'N/A'}</span></div>
-    <div class="row"><span class="label">Date de livraison:</span><span class="value">${formData.delivery_date || 'N/A'}</span></div>
-    <div class="row"><span class="label">Adresse:</span><span class="value">${formData.delivery_address || 'N/A'}</span></div>
-    <div class="row"><span class="label">Délai d'exécution:</span><span class="value">${formData.execution_delay || 'N/A'}</span></div>
-  </div>
-  <div class="section">
-    <h2>Détails Financiers</h2>
-    <div class="financial">
-      <div class="row"><span class="label">Prix unitaire:</span><span class="value">${formData.negotiated_unit_price || 0} FCFA</span></div>
-      <div class="row"><span class="label">Quantité:</span><span class="value">${formData.quantity || 1} ${formData.negotiated_unit_measure || ''}</span></div>
-      <div class="row"><span class="label">Conditions de paiement:</span><span class="value">${formData.payment_terms || 'N/A'}</span></div>
-      <div class="row" style="border-top:1px solid #ddd;padding-top:10px;margin-top:10px"><span class="label">MONTANT TOTAL:</span><span class="total">${formData.contract_amount || 0} FCFA</span></div>
-    </div>
-  </div>
-  <div class="section">
-    <h2>Conditions Légales</h2>
-    <p class="legal">${formData.cancellation_terms || ''}</p>
-    <p class="legal" style="margin-top:10px">${formData.commission_clause || ''}</p>
-  </div>
-  <div class="signatures">
-    <div class="sig-block">
-      <strong>Prestataire</strong>
-      ${contract?.provider_signed_at ? `<p>Signé: ${contract.provider_signature_name || providerName}</p><p style="font-size:11px;color:#666">${new Date(contract.provider_signed_at).toLocaleDateString('fr-FR')}</p>` : '<p style="color:#999;font-style:italic">Non signé</p>'}
-    </div>
-    <div class="sig-block">
-      <strong>Client</strong>
-      ${contract?.client_signed_at ? `<p>Signé: ${contract.client_signature_name || clientName}</p><p style="font-size:11px;color:#666">${new Date(contract.client_signed_at).toLocaleDateString('fr-FR')}</p>` : '<p style="color:#999;font-style:italic">Non signé</p>'}
-    </div>
-  </div>
-  <div class="footer">Document généré par EventCrafter Marketplace - Valeur légale selon CGU</div>
-</body>
-</html>`;
-
-        const printWindow = window.open('', '_blank');
-        printWindow.document.write(contractHtml);
-        printWindow.document.close();
-        printWindow.focus();
-        setTimeout(() => printWindow.print(), 500);
-    };
+    const handleDownloadPDF = () => generateContractPDF(formData, providerName, clientName);
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -483,10 +421,7 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                                     </div>
                                     <div className="space-y-2">
                                         <Label>Conditions de paiement</Label>
-                                        <Input 
-                                            value={formData.payment_terms || ''} 
-                                            onChange={e => setFormData({...formData, payment_terms: e.target.value})}
-                                        />
+                                        <Input disabled value="Calculées automatiquement (article 2 du contrat)" />
                                     </div>
                                 </div>
                             </div>
@@ -540,20 +475,7 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
 
                                 <div className="border-t pt-4">
                                     <h3 className="font-bold mb-3">Conditions légales</h3>
-                                    <div className="space-y-3 text-sm">
-                                        <div>
-                                            <p className="font-semibold text-stone-700">1. Commission Plateforme</p>
-                                            <p className="text-stone-600 text-xs">{formData.commission_clause}</p>
-                                        </div>
-                                        <div>
-                                            <p className="font-semibold text-stone-700">2. Responsabilités et Annulation</p>
-                                            <p className="text-stone-600 text-xs whitespace-pre-line">{formData.cancellation_terms}</p>
-                                        </div>
-                                        <div>
-                                            <p className="font-semibold text-stone-700">3. Juridiction Compétente</p>
-                                            <p className="text-stone-600 text-xs">{formData.jurisdiction_clause}</p>
-                                        </div>
-                                    </div>
+                                    <ContractArticles contract={formData} providerName={providerName} clientName={clientName} />
                                 </div>
                             </div>
                         </div>
