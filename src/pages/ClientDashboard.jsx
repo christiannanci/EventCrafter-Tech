@@ -49,6 +49,7 @@ import ClientProfileForm from "@/components/dashboard/ClientProfileForm";
 import ClientBankAccountManager from "@/components/dashboard/ClientBankAccountManager";
 import RateVendorDialog from "@/components/dashboard/RateVendorDialog";
 import ServiceReceptionDialog from "@/components/dashboard/ServiceReceptionDialog";
+import ServiceProofClient from "@/components/dashboard/ServiceProofClient";
 import DisputeManager from "@/components/dashboard/DisputeManager";
 import ClientReviewsDisplay from '@/components/dashboard/ClientReviewsDisplay';
 import { useSearchParams } from 'react-router-dom';
@@ -819,6 +820,7 @@ export default function ClientDashboard() {
                                  userType="client"
                                  onComplete={() => queryClient.invalidateQueries(['bookings'])}
                                />
+                               <ServiceProofClient booking={booking} user={user} />
 
                                <div>
                                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

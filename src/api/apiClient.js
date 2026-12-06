@@ -72,6 +72,8 @@ const ENTITY_TABLE_MAP = {
   Booking: 'booking',
   Contract: 'contract',
   ServiceReception: 'service_reception',
+  ServiceCode: 'service_code',
+  ServiceProof: 'service_proof',
   Receipt: 'receipt',
   Invoice: 'invoice',
   Transaction: 'transaction',
