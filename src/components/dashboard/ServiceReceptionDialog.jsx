@@ -9,6 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/components/ui/use-toast";
 import { base44 } from "@/api/apiClient";
 import { SendEmail } from "@/api/integrations";
+import { commissionAmount } from "@/config/commerce";
+import { commissionRateForContract } from "@/lib/vendorPlan";
 import { Loader2, CheckCircle2, AlertTriangle } from "lucide-react";
 
 export default function ServiceReceptionDialog({ booking, open, onOpenChange, onSuccess }) {
@@ -73,8 +75,8 @@ export default function ServiceReceptionDialog({ booking, open, onOpenChange, on
                      await base44.entities.Booking.update(booking.id, { status: 'completed' });
                      
                      const totalAmount = contract.contract_amount || booking.total_amount || 0;
-                     const commissionRate = 0.05;
-                     const commission = totalAmount * commissionRate;
+                     const commissionRate = await commissionRateForContract(contract, booking.planner_id);
+                     const commission = commissionAmount(totalAmount, commissionRate);
                      const netAmount = totalAmount - commission;
 
                      const invoices = await base44.entities.Invoice.filter({ booking_id: booking.id });

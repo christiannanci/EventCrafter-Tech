@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { COMMISSION_BY_PLAN, formatPercent } from '@/config/commerce';
 import { InvokeLLM, SendEmail, UploadFile, SendSMS, GenerateImage, ExtractDataFromUploadedFile } from '@/api/integrations';
 import { base44 } from "@/api/apiClient";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -234,7 +235,7 @@ export default function ContractMonitoring() {
               <div>
                 <p className="text-xs text-stone-600">Commission Generee</p>
                 <p className="text-2xl font-bold text-purple-600">{totalCommission.toLocaleString()} FCFA</p>
-                <p className="text-xs text-stone-500 mt-1">5% sur payes</p>
+                <p className="text-xs text-stone-500 mt-1">selon le plan : {Object.values(COMMISSION_BY_PLAN).map((r) => formatPercent(r)).join(' / ')}</p>
               </div>
               <TrendingUp className="w-8 h-8 text-purple-400" />
             </div>
@@ -322,7 +323,7 @@ export default function ContractMonitoring() {
             <div className="space-y-3">
               {completedToday.map((booking) => {
                 const vendor = vendors[booking.planner_id];
-                const commission = (booking.total_amount || 0) * 0.05;
+                const commission = booking.commission_amount || 0;
                 const invoice = invoices.find(i => i.booking_id === booking.id);
 
                 return (
@@ -348,7 +349,7 @@ export default function ContractMonitoring() {
                 <p className="text-sm font-semibold text-stone-700">
                   Total Commission Aujourd'hui: {' '}
                   <span className="text-green-600">
-                    {completedToday.reduce((sum, b) => sum + ((b.total_amount || 0) * 0.05), 0).toLocaleString()} FCFA
+                    {completedToday.reduce((sum, b) => sum + (b.commission_amount || 0), 0).toLocaleString()} FCFA
                   </span>
                 </p>
               </div>

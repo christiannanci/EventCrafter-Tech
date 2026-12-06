@@ -1154,7 +1154,7 @@ export default function VendorDashboard() {
                />
                <StatCard 
                  icon={Crown}
-                 label="Frais Plateforme (5%)"
+                 label="Commission plateforme"
                  value={`${bookings
                    .filter(b => b.status === 'confirmed' || b.status === 'completed')
                    .reduce((acc, curr) => acc + (curr.commission_amount || 0), 0)

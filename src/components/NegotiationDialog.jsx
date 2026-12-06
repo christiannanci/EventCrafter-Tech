@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -9,11 +9,15 @@ import { Calculator, FileText, Check } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { negotiationSchema, validateData } from '@/components/ValidationSchemas';
 import { NotificationService } from '@/components/NotificationService';
+import { commissionAmount, formatPercent, COMMISSION_BY_PLAN, DEFAULT_PLAN } from '@/config/commerce';
+import { getVendorCommissionRate } from '@/lib/vendorPlan';
 
 export default function NegotiationDialog({ booking, isClient, onConfirm }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const [rate, setRate] = useState(COMMISSION_BY_PLAN[DEFAULT_PLAN]);
+  useEffect(() => { getVendorCommissionRate(booking.planner_id).then(setRate).catch(() => {}); }, [booking.planner_id]);
   
   // Form State
   const [formData, setFormData] = useState({
@@ -28,7 +32,7 @@ export default function NegotiationDialog({ booking, isClient, onConfirm }) {
   });
 
   const totalAmount = formData.unit_price * formData.quantity;
-  const commission = totalAmount * 0.05;
+  const commission = commissionAmount(totalAmount, rate);
 
   const handleSubmit = async () => {
     setLoading(true);
@@ -183,7 +187,7 @@ export default function NegotiationDialog({ booking, isClient, onConfirm }) {
                         <span className="font-medium">{totalAmount.toLocaleString()} FCFA</span>
                     </div>
                     <div className="flex justify-between mb-2 text-sm text-stone-400">
-                        <span>Frais de Plateforme (5%) :</span>
+                        <span>Commission plateforme ({formatPercent(rate)}) :</span>
                         <span>{commission.toLocaleString()} FCFA</span>
                     </div>
                     <div className="flex justify-between pt-2 border-t border-stone-200 font-bold text-lg text-stone-900">

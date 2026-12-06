@@ -11,6 +11,9 @@ import { format } from "date-fns";
 import { useToast } from "@/components/ui/use-toast";
 import { generateAndSendInvoice } from '@/components/InvoiceGenerator';
 import { NotificationService } from '@/components/NotificationService';
+import { commissionRateForPlan } from '@/config/commerce';
+import { articleCommission } from '@/config/contractClauses';
+import { getVendorPlanCode } from '@/lib/vendorPlan';
 
 export default function ContractFlow({ booking, currentUser, open, onOpenChange, onComplete }) {
     const { toast } = useToast();
@@ -88,7 +91,9 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                     setStep(3);
                 }
             } else {
-                // Initialiser nouveau contrat
+                // Initialiser nouveau contrat : le taux de commission du plan est fige a la creation
+                const planCode = await getVendorPlanCode(booking.planner_id);
+                const commissionRate = commissionRateForPlan(planCode);
                 setFormData({
                     contract_number: `CTR-${new Date().getFullYear()}-${booking.id.slice(0, 8).toUpperCase()}`,
                     booking_id: booking.id,
@@ -106,9 +111,11 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                     contract_amount: booking.total_amount || 0,
                     payment_terms: "100% Escrow Release upon completion",
                     status: 'draft',
+                    commission_rate: commissionRate,
+                    plan_code: planCode,
                     jurisdiction_clause: "En cas d'impasse dans les négociations ou de litige persistant, les tribunaux compétents seront ceux du ressort du siège social de la plateforme EventCrafter.",
                     cancellation_terms: "RESPONSABILITES ET ANNULATION :\n- Si l'échec du contrat est imputable au Client : Le Prestataire conserve les montants déjà versés à titre d'indemnité.\n- Si l'échec est imputable au Prestataire : Le Client sera remboursé des sommes versées (hors frais de service).\n- Conséquences financières : Toute annulation entraîne l'application des pénalités prévues aux CGU.",
-                    commission_clause: "COMMISSION PLATEFORME :\nLa commission de service prélevée par EventCrafter rémunère l'intermédiation et la sécurisation de la transaction. Elle reste acquise à la plateforme en toute circonstance, quel que soit le motif de l'annulation ou l'issue du litige."
+                    commission_clause: articleCommission({ rate: commissionRate, plan: planCode }),
                 });
                 setStep(1);
             }
@@ -123,10 +130,15 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
         setLoading(true);
         try {
             let savedContract;
+            // Si la migration "commission par plan" n'est pas encore appliquee, on reessaie sans les nouvelles colonnes.
+            const withoutNewCols = (({ commission_rate, plan_code, ...rest }) => rest)(formData);
+            const isMissingCol = (e) => /commission_rate|plan_code/.test(String(e?.message || e?.details || ""));
             if (contract) {
-                savedContract = await base44.entities.Contract.update(contract.id, formData);
+                try { savedContract = await base44.entities.Contract.update(contract.id, formData); }
+                catch (e) { if (!isMissingCol(e)) throw e; savedContract = await base44.entities.Contract.update(contract.id, withoutNewCols); }
             } else {
-                savedContract = await base44.entities.Contract.create(formData);
+                try { savedContract = await base44.entities.Contract.create(formData); }
+                catch (e) { if (!isMissingCol(e)) throw e; savedContract = await base44.entities.Contract.create(withoutNewCols); }
             }
             setContract(savedContract);
             setStep(2); // Aller à la révision
