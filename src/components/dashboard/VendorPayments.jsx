@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { WITHDRAWAL_FEE_FCFA, FREE_WITHDRAWALS_PER_MONTH } from "@/config/commerce";
 import { base44 } from "@/api/apiClient";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,11 @@ export default function VendorPayments({ user, vendorProfile, onUpdate }) {
     const [justCredited, setJustCredited] = useState(false);
 
     const balance = vendorProfile?.account_balance || 0;
+    // 1 retrait gratuit par mois, puis frais fixes (montant a fixer, voir src/config/commerce.js)
+    const nowD = new Date();
+    const withdrawalsThisMonth = (history || []).filter((h) => h.payment_nature === 'withdrawal' && h.transaction_status !== 'rejected' && h.created_date
+        && new Date(h.created_date).getMonth() === nowD.getMonth() && new Date(h.created_date).getFullYear() === nowD.getFullYear()).length;
+    const withdrawalFee = withdrawalsThisMonth >= FREE_WITHDRAWALS_PER_MONTH ? WITHDRAWAL_FEE_FCFA : 0;
 
     useEffect(() => {
         if (user) {
@@ -81,6 +87,10 @@ export default function VendorPayments({ user, vendorProfile, onUpdate }) {
             toast({ title: "Solde insuffisant", description: `Votre solde disponible est de ${balance.toLocaleString()} FCFA.`, variant: "destructive" });
             return;
         }
+        if (withdrawalFee > 0 && amount <= withdrawalFee) {
+            toast({ title: "Montant trop faible", description: `Des frais de ${withdrawalFee.toLocaleString()} FCFA s'appliquent à ce retrait.`, variant: "destructive" });
+            return;
+        }
         if (!selectedAccountId) {
             toast({ title: "Compte requis", description: "Veuillez choisir un compte de reception.", variant: "destructive" });
             return;
@@ -96,7 +106,7 @@ export default function VendorPayments({ user, vendorProfile, onUpdate }) {
                 provider_id: user.id,
                 payment_nature: 'withdrawal',
                 amount_paid: amount,
-                admin_fee: 0,
+                admin_fee: withdrawalFee,
                 transaction_status: 'pending_approval',
                 bank_account_id: account?.id,
                 bank_account_label: `${account?.account_label} (${account?.account_type})`
@@ -215,6 +225,10 @@ export default function VendorPayments({ user, vendorProfile, onUpdate }) {
                         <DialogTitle>Effectuer un retrait</DialogTitle>
                         <DialogDescription>
                             Solde disponible: {balance.toLocaleString()} FCFA
+                            <br />
+                            {withdrawalFee > 0
+                                ? `Frais de retrait : ${withdrawalFee.toLocaleString()} FCFA (votre retrait gratuit du mois est utilisé).`
+                                : `Ce retrait est gratuit (${FREE_WITHDRAWALS_PER_MONTH} par mois, puis des frais fixes).`}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4">

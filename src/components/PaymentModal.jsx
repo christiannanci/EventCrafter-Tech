@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -7,11 +7,11 @@ import { SendEmail, UploadFile } from "@/api/integrations";
 import { CreditCard, Loader2, CheckCircle2, Smartphone, ShieldCheck, Landmark, Copy } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { NotificationService } from '@/components/NotificationService';
-import { paymentPlan } from '@/config/commerce';
+import { paymentPlan, REPEAT_ONSITE_LIMIT } from '@/config/commerce';
 
 const MTN_MOMO_NUMBER = "670 93 43 78";
 
-export default function PaymentModal({ booking, invoice, onPaymentComplete, label = "Proceed to Payment", open, onOpenChange }) {
+export default function PaymentModal({ booking, invoice, onPaymentComplete, label = "Proceed to Payment", open, onOpenChange, amountOverride, proofPrefix = 'PROOF' }) {
   const [internalOpen, setInternalOpen] = useState(false);
   const isOpen = open !== undefined ? open : internalOpen;
   const setIsOpen = onOpenChange || setInternalOpen;
@@ -25,15 +25,25 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
   const [proofImage, setProofImage] = useState(null);
   const [uploadingProof, setUploadingProof] = useState(false);
 
+  // Client qui a annule plusieurs fois sur place : 100 % a la reservation
+  const [repeatOffender, setRepeatOffender] = useState(false);
+  useEffect(() => {
+    if (!isOpen || !booking?.created_by_id || invoice || amountOverride) return;
+    base44.entities.BookingCancellation.filter({ client_id: booking.created_by_id, kind: 'onsite_absent' })
+      .then((rows) => setRepeatOffender((rows || []).filter((r) => ['approved', 'settled'].includes(r.status)).length >= REPEAT_ONSITE_LIMIT))
+      .catch(() => {});
+  }, [isOpen, booking?.created_by_id]);
+
   // Reservation : on paie la prochaine tranche (10 / 50 / 40 selon le delai avant l'evenement)
-  const plan = !invoice && booking
+  const plan = !invoice && booking && !amountOverride
     ? paymentPlan({
+        forceFull: repeatOffender,
         total: booking.total_amount,
         paidAmount: booking.paid_amount || 0,
         daysBeforeEvent: booking.event_date ? Math.ceil((new Date(booking.event_date).getTime() - Date.now()) / 86400000) : 30,
       })
     : null;
-  const amountToPay = invoice ? invoice.amount : (plan?.next ? plan.next.amount : booking.total_amount);
+  const amountToPay = amountOverride ?? (invoice ? invoice.amount : (plan?.next ? plan.next.amount : booking.total_amount));
 
   const copyToClipboard = (text, label) => {
     navigator.clipboard.writeText(text);
@@ -78,7 +88,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
       }
 
       try {
-        const proofCode = `PROOF-${Date.now()}`;
+        const proofCode = `${proofPrefix}-${Date.now()}`;
 
         const proofData = {
           proof_code: proofCode,

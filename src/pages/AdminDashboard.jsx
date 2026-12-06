@@ -30,6 +30,7 @@ import ReviewModeration from "@/components/admin/ReviewModeration";
 import RankingDashboard from "@/components/admin/RankingDashboard";
 import LeadManagement from "@/components/admin/LeadManagement";
 import ContractMonitoring from "@/components/admin/ContractMonitoring";
+import AdminCancellationManager from "@/components/admin/AdminCancellationManager";
 import DisputeManagement from "@/components/admin/DisputeManagement";
 import ServiceModeration from "@/components/admin/ServiceModeration";
 import PlatformReviewModeration from "@/components/admin/PlatformReviewModeration";
@@ -191,6 +192,7 @@ export default function AdminDashboard() {
         { value: "ranking", label: "Système Ranking", icon: Shield, show: isSuperAdmin },
         { value: "disputes", label: "Litiges en Cours", icon: AlertTriangle, show: hasAccess('legal') },
         { value: "contracts", label: "Tour de Contrôle", icon: DollarSign, show: isSuperAdmin },
+        { value: "cancellations", label: "Annulations", icon: AlertTriangle, show: isSuperAdmin },
         { value: "leads", label: "Gestion Leads", icon: Briefcase, show: hasAccess('sales') },
     ].filter(item => item.show);
 
@@ -344,6 +346,9 @@ export default function AdminDashboard() {
                                 </TabsContent>
                                 <TabsContent value="contracts" className="mt-0">
                                     <ContractMonitoring />
+                                </TabsContent>
+                                <TabsContent value="cancellations" className="mt-0">
+                                    <AdminCancellationManager />
                                 </TabsContent>
                             </>
                         )}

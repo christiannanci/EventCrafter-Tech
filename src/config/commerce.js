@@ -53,9 +53,10 @@ export function paymentSchedule(daysBeforeEvent) {
 }
 
 // Echeancier concret d'une reservation : prochaine tranche a payer selon ce qui est deja paye.
-export function paymentPlan({ total, paidAmount = 0, daysBeforeEvent = 30 }) {
+export function paymentPlan({ total, paidAmount = 0, daysBeforeEvent = 30, forceFull = false }) {
   const T = Number(total) || 0;
-  const sch = paymentSchedule(daysBeforeEvent);
+  // Client qui annule plusieurs fois sur place : 100 % a la reservation
+  const sch = forceFull ? { mode: "express", reservation: 0, contract: 1, balance: 0 } : paymentSchedule(daysBeforeEvent);
   const steps = [];
   let cum = 0;
   const add = (label, share) => { if (share > 0) { cum = Math.min(1, cum + share); steps.push({ label, share, cumulative: cum, target: Math.round(T * cum) }); } };
@@ -134,5 +135,14 @@ export function payoutShareFromScore(score) {
 
 // ---------- Autres tarifs (valeurs de la proposition ; a valider par l'equipe) ----------
 export const FREE_WITHDRAWALS_PER_MONTH = 1;
+// Preuves et sanctions
+export const MIN_PROOF_PHOTOS = 3;           // photos minimum prises dans l'application
+export const REPEAT_ONSITE_LIMIT = 2;        // annulations "client absent" avant paiement de 100 % a la reservation
+export const PROVIDER_CANCEL_BADGE_LIMIT = 2;// annulations du prestataire avant perte du badge verifie
+export const WITHDRAWAL_FEE_FCFA = 500;      // frais fixes apres le retrait gratuit du mois (MONTANT A FIXER par l'equipe)
+// Frais indicatifs des operateurs (part du paiement client), a confirmer avec chaque operateur
+export const OPERATOR_FEES = { orange_momo: [0.015, 0.022], mtn_momo: [0.015, 0.022], cinetpay: [0.025, 0.035] };
+export const EXPRESS_VALIDATION_HOURS = 2;   // l'administrateur valide les paiements express en moins de 2 h
+
 // Part du prix a payer pour debloquer les coordonnees (messagerie)
 export const CONTACT_UNLOCK_SHARE = 0.10;
