@@ -10,6 +10,8 @@ import { SendEmail, UploadFile } from "@/api/integrations";
 import { Loader2, FileText, Upload, ShieldAlert, Gavel, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { NotificationService } from '@/components/NotificationService';
+import { commissionAmount } from '@/config/commerce';
+import { commissionRateForContract } from '@/lib/vendorPlan';
 
 export default function DisputeManager({ booking, currentUser, onClose }) {
     const { toast } = useToast();
@@ -27,6 +29,7 @@ export default function DisputeManager({ booking, currentUser, onClose }) {
     const [conclusion, setConclusion] = useState("");
     const [reportUrl, setReportUrl] = useState("");
     const [actionType, setActionType] = useState("negotiate");
+    const [vendorShare, setVendorShare] = useState(50); // litige partage : % du prix conserve par le prestataire
 
     const isVendor = currentUser?.id === booking.planner_id;
     const canArbitrate = isVendor || currentUser?.role === 'admin';
@@ -126,7 +129,8 @@ export default function DisputeManager({ booking, currentUser, onClose }) {
                 updates.is_closed = true;
                 updates.closed_date = new Date().toISOString();
 
-                const commission = booking.total_amount * 0.05;
+                const commissionRate = await commissionRateForContract(contract, booking.planner_id);
+                const commission = commissionAmount(booking.total_amount, commissionRate);
                 await base44.entities.ProviderPayout.create({
                     payment_code: `PAY-DISP-${Date.now()}`,
                     invoice_id: "FROM-DISPUTE",
@@ -153,8 +157,9 @@ export default function DisputeManager({ booking, currentUser, onClose }) {
                 const tx = txs.find(t => t.reference_id === booking.id && t.status === 'escrow_held');
                 let transactionRef = tx ? tx.id : "";
 
-                const commissionRetained = booking.total_amount * 0.05;
-                const amountRefunded = booking.total_amount - commissionRetained;
+                // Litige gagne par le client : remboursement integral, aucune commission retenue au client.
+                const commissionRetained = 0;
+                const amountRefunded = booking.total_amount;
 
                 let clientId = booking.created_by_id || "unknown";
                 if (tx) clientId = tx.user_id;
@@ -167,7 +172,7 @@ export default function DisputeManager({ booking, currentUser, onClose }) {
                     amount_refunded: amountRefunded,
                     commission_retained: commissionRetained,
                     penalty_amount: 0,
-                    reason: "Dispute Resolution: Contract Cancelled",
+                    reason: "Litige gagne par le client : remboursement integral",
                     status: "pending_approval",
                     processed_date: null,
                     transaction_reference: transactionRef
@@ -186,6 +191,61 @@ export default function DisputeManager({ booking, currentUser, onClose }) {
 
                 await base44.entities.Booking.update(booking.id, { status: "cancelled" });
                 toast({ title: "Dispute Resolved", description: "Refund request sent to Admin for approval." });
+            } else if (actionType === "resolve_partial") {
+                // Litige partage (prestation incomplete) : le prestataire garde une part decidee par l'administrateur.
+                const share = Math.min(100, Math.max(0, Number(vendorShare) || 0)) / 100;
+                const kept = Math.round(booking.total_amount * share);
+                const commissionRate = await commissionRateForContract(contract, booking.planner_id);
+                const commission = commissionAmount(kept, commissionRate); // commission sur la part conservee seulement
+                const refundAmount = booking.total_amount - kept;
+
+                updates.is_resolved = true;
+                updates.payment_authorized = kept > 0;
+                updates.refund_authorized = refundAmount > 0;
+                updates.is_closed = true;
+                updates.closed_date = new Date().toISOString();
+
+                if (kept > 0) {
+                    await base44.entities.ProviderPayout.create({
+                        payment_code: `PAY-DISP-${Date.now()}`,
+                        invoice_id: "FROM-DISPUTE",
+                        reception_id: dispute.reception_id || "FROM-DISPUTE",
+                        contract_id: contract?.id,
+                        provider_id: booking.planner_id,
+                        payment_nature: "partial",
+                        amount_paid: kept - commission,
+                        admin_fee: commission,
+                        transaction_status: "pending_approval"
+                    });
+                }
+                if (refundAmount > 0) {
+                    const txs = await base44.entities.Transaction.list();
+                    const tx = txs.find(t => t.reference_id === booking.id && t.status === 'escrow_held');
+                    await base44.entities.ClientRefund.create({
+                        refund_code: `RFD-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`,
+                        booking_id: booking.id,
+                        dispute_id: dispute.id,
+                        client_id: tx ? tx.user_id : (booking.created_by_id || "unknown"),
+                        amount_refunded: refundAmount,
+                        commission_retained: 0,
+                        penalty_amount: 0,
+                        reason: `Litige partage : le prestataire conserve ${Math.round(share * 100)} % du prix`,
+                        status: "pending_approval",
+                        processed_date: null,
+                        transaction_reference: tx ? tx.id : ""
+                    });
+                }
+                try {
+                    await NotificationService.sendToAdmins({
+                        title: "Litige partage : versements a valider",
+                        message: `Litige ${dispute.dispute_code} : prestataire ${kept.toLocaleString()} FCFA (commission ${commission.toLocaleString()}), client ${refundAmount.toLocaleString()} FCFA.`,
+                        type: "payment",
+                        link: "/AdminDashboard?tab=payouts"
+                    });
+                } catch (err) { console.error("Failed to notify admin", err); }
+
+                await base44.entities.Booking.update(booking.id, { status: "completed" });
+                toast({ title: "Litige resolu", description: "Versements envoyes a l'administrateur pour approbation." });
             } else {
                 toast({ title: "Updated", description: "Negotiation details saved." });
             }
@@ -324,13 +384,21 @@ export default function DisputeManager({ booking, currentUser, onClose }) {
                                         <SelectContent>
                                             <SelectItem value="negotiate">Save Negotiation Progress (Keep Open)</SelectItem>
                                             <SelectItem value="resolve_pay">Resolve: Authorize Payment to Provider</SelectItem>
-                                            <SelectItem value="resolve_refund">Resolve: Cancel & Refund Client (Fees deducted)</SelectItem>
+                                            <SelectItem value="resolve_refund">Resolve: Client wins (full refund, no commission)</SelectItem>
+                                            <SelectItem value="resolve_partial">Resolve: Split decision (provider keeps a share)</SelectItem>
                                         </SelectContent>
                                     </Select>
 
                                     {actionType === 'resolve_refund' && (
                                         <div className="text-xs text-amber-600 bg-amber-50 p-2 rounded">
-                                            Warning: Contract will be cancelled. 5% platform fee will be retained from the refund.
+                                            Contract will be cancelled. The client is refunded in full; no commission is withheld from the client. Any advance paid to the provider must be returned by the provider.
+                                        </div>
+                                    )}
+                                    {actionType === 'resolve_partial' && (
+                                        <div className="text-xs text-stone-700 bg-stone-50 p-2 rounded space-y-2">
+                                            <Label className="text-xs">Part du prix conservee par le prestataire (%)</Label>
+                                            <Input type="number" min="0" max="100" value={vendorShare} onChange={e => setVendorShare(e.target.value)} />
+                                            <p>La commission ne porte que sur la part conservee. Le reste est rembourse au client.</p>
                                         </div>
                                     )}
                                     {actionType === 'resolve_pay' && (
