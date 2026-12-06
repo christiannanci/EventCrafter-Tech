@@ -7,6 +7,7 @@ import { SendEmail, UploadFile } from "@/api/integrations";
 import { CreditCard, Loader2, CheckCircle2, Smartphone, ShieldCheck, Landmark, Copy } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { NotificationService } from '@/components/NotificationService';
+import { paymentPlan } from '@/config/commerce';
 
 const MTN_MOMO_NUMBER = "670 93 43 78";
 
@@ -24,7 +25,15 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
   const [proofImage, setProofImage] = useState(null);
   const [uploadingProof, setUploadingProof] = useState(false);
 
-  const amountToPay = invoice ? invoice.amount : booking.total_amount;
+  // Reservation : on paie la prochaine tranche (10 / 50 / 40 selon le delai avant l'evenement)
+  const plan = !invoice && booking
+    ? paymentPlan({
+        total: booking.total_amount,
+        paidAmount: booking.paid_amount || 0,
+        daysBeforeEvent: booking.event_date ? Math.ceil((new Date(booking.event_date).getTime() - Date.now()) / 86400000) : 30,
+      })
+    : null;
+  const amountToPay = invoice ? invoice.amount : (plan?.next ? plan.next.amount : booking.total_amount);
 
   const copyToClipboard = (text, label) => {
     navigator.clipboard.writeText(text);
@@ -180,6 +189,21 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                 <span>{invoice ? `Invoice ${invoice.invoice_number}` : 'Total'}</span>
                 <span>{amountToPay?.toLocaleString()} FCFA</span>
               </div>
+              {plan && plan.steps.length > 0 && (
+                <div className="mt-3 text-xs space-y-1 border-t pt-2">
+                  <p className="font-semibold text-stone-700">Échéancier de paiement</p>
+                  {plan.steps.map((st) => {
+                    const done = plan.paid >= st.target - 1;
+                    const current = plan.next && plan.next.target === st.target;
+                    return (
+                      <div key={st.label} className={`flex justify-between ${done ? 'text-green-700' : current ? 'font-bold text-stone-900' : 'text-stone-400'}`}>
+                        <span>{done ? '✓ ' : current ? '→ ' : ''}{st.label} ({Math.round(st.share * 100)} %)</span>
+                        <span>{Math.round(st.share * plan.total).toLocaleString()} FCFA</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
               {booking && (
                 <div className="mt-2 text-xs text-stone-500 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3 text-green-600" /> Funds held in escrow until event completion

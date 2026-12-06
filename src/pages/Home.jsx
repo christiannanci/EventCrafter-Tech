@@ -68,7 +68,7 @@ export default function Home() {
         // Sans prestataire Gold, l'ordre reste celui des plus recents.
         const planByVendor = new Map((vendorsData || []).map(v => [v.user_id, v.plan]));
         const boosted = new Set((vendorsData || []).filter(isBoostActive).map(v => v.user_id));
-        // Gold, ou publicite hebdomadaire active : mis en avant sur l'accueil
+        // Publicite hebdomadaire active : mis en avant sur l'accueil (le plan Gold n'y donne plus droit)
         const rank = (s) => (PLAN_RANK[planByVendor.get(s.planner_id)] || (boosted.has(s.planner_id) ? 1 : 0));
         const sorted = visibleServices
           .map((s, i) => ({ s, i }))
