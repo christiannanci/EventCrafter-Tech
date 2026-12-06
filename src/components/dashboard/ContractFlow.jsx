@@ -12,7 +12,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { generateAndSendInvoice } from '@/components/InvoiceGenerator';
 import { NotificationService } from '@/components/NotificationService';
 import { commissionRateForPlan } from '@/config/commerce';
-import { articleCommission } from '@/config/contractClauses';
+import { articleCommission, buildContractClauses } from '@/config/contractClauses';
 import { getVendorPlanCode } from '@/lib/vendorPlan';
 
 export default function ContractFlow({ booking, currentUser, open, onOpenChange, onComplete }) {
@@ -109,13 +109,11 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                     quantity: booking.quantity || 1,
                     negotiated_unit_measure: booking.unit_measure || "Unit",
                     contract_amount: booking.total_amount || 0,
-                    payment_terms: "100% Escrow Release upon completion",
                     status: 'draft',
                     commission_rate: commissionRate,
                     plan_code: planCode,
                     jurisdiction_clause: "En cas d'impasse dans les négociations ou de litige persistant, les tribunaux compétents seront ceux du ressort du siège social de la plateforme EventCrafter.",
-                    cancellation_terms: "RESPONSABILITES ET ANNULATION :\n- Si l'échec du contrat est imputable au Client : Le Prestataire conserve les montants déjà versés à titre d'indemnité.\n- Si l'échec est imputable au Prestataire : Le Client sera remboursé des sommes versées (hors frais de service).\n- Conséquences financières : Toute annulation entraîne l'application des pénalités prévues aux CGU.",
-                    commission_clause: articleCommission({ rate: commissionRate, plan: planCode }),
+                    ...buildContractClauses({ provider_name: providerName, client_name: clientName, service_type: booking.service_type || booking.service_name || booking.title, delivery_date: booking.event_date, event_time: booking.event_time, delivery_address: booking.event_location || booking.location, contract_amount: booking.total_amount || 0, negotiated_unit_price: booking.requested_unit_price || 0, quantity: booking.quantity || 1, commission_rate: commissionRate, plan_code: planCode }),
                 });
                 setStep(1);
             }
@@ -130,14 +128,23 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
         setLoading(true);
         try {
             let savedContract;
+            // Les 10 articles sont regeneres a chaque enregistrement (aucune clause ne peut etre retiree).
+            const clauses = buildContractClauses({
+                ...formData,
+                provider_name: providerName,
+                client_name: clientName,
+                service_type: booking.service_type || booking.service_name || booking.title,
+                event_time: booking.event_time,
+            });
+            const data = { ...formData, ...clauses };
             // Si la migration "commission par plan" n'est pas encore appliquee, on reessaie sans les nouvelles colonnes.
-            const withoutNewCols = (({ commission_rate, plan_code, ...rest }) => rest)(formData);
+            const withoutNewCols = (({ commission_rate, plan_code, ...rest }) => rest)(data);
             const isMissingCol = (e) => /commission_rate|plan_code/.test(String(e?.message || e?.details || ""));
             if (contract) {
-                try { savedContract = await base44.entities.Contract.update(contract.id, formData); }
+                try { savedContract = await base44.entities.Contract.update(contract.id, data); }
                 catch (e) { if (!isMissingCol(e)) throw e; savedContract = await base44.entities.Contract.update(contract.id, withoutNewCols); }
             } else {
-                try { savedContract = await base44.entities.Contract.create(formData); }
+                try { savedContract = await base44.entities.Contract.create(data); }
                 catch (e) { if (!isMissingCol(e)) throw e; savedContract = await base44.entities.Contract.create(withoutNewCols); }
             }
             setContract(savedContract);
@@ -494,10 +501,11 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <Label>Conditions de paiement</Label>
+                                        <Label>Conditions de paiement (automatiques)</Label>
                                         <Input 
                                             value={formData.payment_terms || ''} 
-                                            onChange={e => setFormData({...formData, payment_terms: e.target.value})}
+                                            readOnly
+                                            className="bg-stone-50"
                                         />
                                     </div>
                                 </div>
