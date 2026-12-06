@@ -108,7 +108,7 @@ export default function TermsOfService() {
 
                   <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">5.3 Commissions de la Plateforme</h3>
                   <p>
-                    EventCrafter prélève une commission sur chaque transaction réalisée via la Plateforme. Les taux de commission varient selon le type de prestation et le plan d'abonnement du Vendeur.
+                    EventCrafter prélève une commission sur la somme effectivement versée au Vendeur pour chaque transaction réalisée via la Plateforme. Le taux dépend du plan d'abonnement du Vendeur : 8 % (Basic), 6 % (Premium) ou 5 % (Gold). Le taux applicable est celui indiqué à l'article 5 du contrat signé. Aucune commission n'est retenue au Client lorsque le Vendeur est reconnu en faute. Les coordonnées des parties (téléphone, e-mail, liens) restent masquées dans la messagerie tant que 10 % du prix n'a pas été payé via la Plateforme.
                   </p>
                 </section>
 

@@ -52,6 +52,26 @@ export function paymentSchedule(daysBeforeEvent) {
   return { mode: "standard", ...PAYMENT_STEPS, balanceDueDaysBefore: DEADLINES.balanceDueDaysBefore };
 }
 
+// Echeancier concret d'une reservation : prochaine tranche a payer selon ce qui est deja paye.
+export function paymentPlan({ total, paidAmount = 0, daysBeforeEvent = 30 }) {
+  const T = Number(total) || 0;
+  const sch = paymentSchedule(daysBeforeEvent);
+  const steps = [];
+  let cum = 0;
+  const add = (label, share) => { if (share > 0) { cum = Math.min(1, cum + share); steps.push({ label, share, cumulative: cum, target: Math.round(T * cum) }); } };
+  if (sch.mode === "express" || sch.mode === "urgent") {
+    add("Paiement integral a la signature du contrat", 1);
+  } else {
+    add("Reservation", sch.reservation);
+    add("Signature du contrat", sch.contract);
+    add(`Solde (au plus tard ${DEADLINES.balanceDueDaysBefore} jours avant)`, sch.balance);
+  }
+  const paid = Number(paidAmount) || 0;
+  const nextStep = steps.find((st) => st.target - paid > 1);
+  const next = nextStep ? { ...nextStep, amount: Math.max(0, nextStep.target - paid) } : null;
+  return { mode: sch.mode, steps, next, paid, total: T, fullyPaid: !next && T > 0 };
+}
+
 // ---------- Annulation par le client : part du total conservee par le prestataire ----------
 export const CANCEL_STANDARD = [
   { key: "free_48h", label: "Dans les 48 h suivant la reservation, avant le contrat", share: 0 },
@@ -114,3 +134,5 @@ export function payoutShareFromScore(score) {
 
 // ---------- Autres tarifs (valeurs de la proposition ; a valider par l'equipe) ----------
 export const FREE_WITHDRAWALS_PER_MONTH = 1;
+// Part du prix a payer pour debloquer les coordonnees (messagerie)
+export const CONTACT_UNLOCK_SHARE = 0.10;

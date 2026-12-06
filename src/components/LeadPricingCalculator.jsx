@@ -68,13 +68,7 @@ export async function getLeadPrice(budgetCategory) {
  * LEGACY: Ancienne fonction maintenue pour compatibilite
  */
 export function calculateLeadPrice(budgetCategory) {
-  const pricing = {
-    small: 1200,
-    medium: 2400,
-    large: 6000
-  };
-
-  return pricing[budgetCategory] || pricing.medium;
+  return LEAD_PRICES_FCFA[budgetCategory] || LEAD_PRICES_FCFA.medium;
 }
 
 /**
@@ -101,13 +95,7 @@ export const determineBudgetCategory = (budgetString) => {
 export const calculateUnlockPrice = (lead) => {
   const category = lead.budget_category || determineBudgetCategory(lead.budget);
 
-  const prices = {
-    small: 1200,
-    medium: 2400,
-    large: 6000
-  };
-
-  return prices[category] || 2400;
+  return LEAD_PRICES_FCFA[category] || LEAD_PRICES_FCFA.medium;
 };
 
 /**

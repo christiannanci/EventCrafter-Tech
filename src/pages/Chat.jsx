@@ -12,6 +12,7 @@ import ContractManager from '@/components/dashboard/ContractManager';
 import { useTypingIndicator, TypingIndicator } from '@/components/TypingIndicator';
 import { NotificationService } from '@/components/NotificationService';
 import { useLanguage } from '@/components/LanguageContext';
+import { maskContacts, contactsUnlocked } from '@/lib/contactMask';
 
 export default function Chat() {
   const [conversations, setConversations] = useState([]);
@@ -159,6 +160,7 @@ export default function Chat() {
       setMessages(recentMsgs);
       scrollToBottom();
 
+      setRelatedBooking(null);
       if (activeConversation.service_id && currentUser) {
         const bookings = await base44.entities.Booking.filter({ service_id: activeConversation.service_id });
         const userBooking = bookings.find(b =>
@@ -200,7 +202,12 @@ export default function Chat() {
     e.preventDefault();
     if (!newMessage.trim() || !activeConversation || !currentUser) return;
 
-    const messageContent = newMessage;
+    // Avant 10 % de paiement, les coordonnees sont masquees dans les messages (jamais stockees)
+    const unlocked = contactsUnlocked(relatedBooking, currentUser);
+    const messageContent = unlocked ? newMessage : maskContacts(newMessage);
+    if (!unlocked && messageContent !== newMessage) {
+      toast({ title: "Coordonnées masquées", description: "Téléphone, email et liens sont masqués tant que 10 % du prix n'est pas payé sur EventCrafter." });
+    }
     setNewMessage("");
 
     setMessages([...messages, {
@@ -359,7 +366,7 @@ export default function Chat() {
                             "max-w-[80%] rounded-2xl px-4 py-2 text-sm shadow-sm",
                             isMe ? "bg-rose-600 text-white rounded-tr-none" : "bg-white text-stone-800 border border-stone-100 rounded-tl-none"
                           )}>
-                            {msg.content}
+                            {contactsUnlocked(relatedBooking, currentUser) ? msg.content : maskContacts(msg.content)}
                             <div className={cn("text-[10px] mt-1 text-right", isMe ? "text-rose-200" : "text-stone-400")}>
                               {new Date(msg.created_date).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
                             </div>
@@ -377,6 +384,11 @@ export default function Chat() {
               </div>
 
               <div className="p-4 bg-white border-t border-stone-100 rounded-b-lg flex-shrink-0">
+                {!contactsUnlocked(relatedBooking, currentUser) && (
+                  <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2 mb-2">
+                    🔒 Les téléphones, emails et liens sont masqués jusqu'au paiement de 10 % du prix sur EventCrafter (séquestre et garanties).
+                  </p>
+                )}
                 <form onSubmit={handleSendMessage} className="flex gap-2">
                   <Input
                     value={newMessage}

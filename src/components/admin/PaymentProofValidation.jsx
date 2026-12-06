@@ -192,10 +192,13 @@ export default function PaymentProofValidation() {
               await base44.entities.Invoice.update(proof.invoice_id, { status: 'paid' });
             }
 
+            // Paiement par tranches (10 / 50 / 40) : le statut depend de la somme deja versee
+            const newPaid = (booking.paid_amount || 0) + proof.amount;
+            const fullyPaid = newPaid >= (Number(booking.total_amount) || 0) - 1;
             await base44.entities.Booking.update(proof.booking_id, {
               status: 'confirmed',
-              payment_status: 'paid',
-              paid_amount: (booking.paid_amount || 0) + proof.amount
+              payment_status: fullyPaid ? 'fully_paid' : 'deposit_paid',
+              paid_amount: newPaid
             });
 
             await base44.entities.Notification.create({

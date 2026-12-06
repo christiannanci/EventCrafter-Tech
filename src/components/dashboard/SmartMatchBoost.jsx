@@ -104,7 +104,7 @@ export default function SmartMatchBoost({ vendorProfile, onUpdate }) {
           {t('vendor.boostSubtitle')}
         </p>
         <p className="text-xs text-blue-700">
-          Pendant la semaine : badge « Accès vérifié » et mise en avant sur la page d'accueil.
+          Pendant la semaine : mise en avant sur la page d'accueil. Le badge « Vérifié » est gratuit après vérification de votre identité (il ne s'achète pas).
         </p>
       </CardHeader>
       <CardContent>

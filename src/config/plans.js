@@ -5,15 +5,15 @@ export const PLAN_PRICES = {
   gold_monthly: 25000,
 };
 
-// Mise en avant sur la page d'accueil : reservee au plan Gold (voir le guide d'accueil des prestataires)
-export const PLAN_RANK = { gold: 1 };
+// Mise en avant sur la page d'accueil : uniquement via l'option publicite hebdomadaire (plus de lien avec le plan Gold).
+export const PLAN_RANK = {};
 
 // Option publicite hebdomadaire (guide d'accueil) : 10 000 FCFA par semaine.
-// Pendant la semaine payee : badge "Acces verifie" + mise en avant sur la page d'accueil.
+// Pendant la semaine payee : mise en avant sur la page d'accueil uniquement. Le badge "Verifie" est gratuit et separe.
 export const BOOST_PRICE_WEEKLY = 10000;
 export const isBoostActive = (vp) =>
   !!(vp && vp.smart_match_boost_active && vp.smart_match_boost_expiry && new Date(vp.smart_match_boost_expiry) > new Date());
 
 // Prix de deblocage d'un prospect pour un prestataire en plan Basic (FCFA),
-// conformes au guide d'accueil : 500 a 2 000 FCFA par client qui contacte le prestataire.
-export const LEAD_PRICES_FCFA = { small: 500, medium: 1000, large: 2000 };
+// proposition finale : 1 000 / 2 000 / 4 000 FCFA par client qui contacte le prestataire (a valider par l'equipe).
+export const LEAD_PRICES_FCFA = { small: 1000, medium: 2000, large: 4000 };
