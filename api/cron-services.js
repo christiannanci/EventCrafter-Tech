@@ -1,7 +1,8 @@
 // Tache planifiee quotidienne (voir vercel.json) :
 //  1) rappels de paiement du solde a J-7 et J-5 (client) ;
 //  2) alerte prestataire a J-3 si le solde n'est pas paye (droit d'annuler, article 6) ;
-//  3) liberation automatique : 72 h apres la validation du code du jour J, sans evaluation ni litige,
+//  3) "client absent" : 24 h sans contestation -> regle en faveur du prestataire (100 %, commission deduite) ;
+//  4) liberation automatique : 72 h apres la validation du code du jour J, sans evaluation ni litige,
 //     le score est de 100 % -> demande de paiement creee pour approbation admin.
 // Securite : exige l'en-tete "Authorization: Bearer <CRON_SECRET>" (Vercel l'envoie si CRON_SECRET est defini).
 import { getSupabaseAdminClient } from './_cinetpay-helpers.js';
@@ -51,7 +52,37 @@ export default async function handler(req, res) {
       } catch (e) { summary.errors.push(`rappel ${b.id}: ${e.message}`); }
     }
 
-    // 3) liberation automatique apres 72 h
+    // 3) client absent sans contestation sous 24 h : 100 % au prestataire (moins commission et avance deja versee)
+    const { data: absents } = await supabase.from('booking_cancellation').select('*')
+      .eq('kind', 'onsite_absent').eq('status', 'pending_contest').lte('contest_deadline', new Date().toISOString());
+    for (const c of absents || []) {
+      try {
+        const { data: advs } = await supabase.from('provider_payout').select('amount_paid, transaction_status')
+          .eq('contract_id', c.contract_id).eq('payment_nature', 'advance');
+        const advance = (advs || []).filter((a) => a.transaction_status !== 'rejected').reduce((t, a) => t + (Number(a.amount_paid) || 0), 0);
+        const net = Math.max(0, Number(c.retained) - Number(c.commission) - advance);
+        if (net > 0) {
+          await supabase.from('provider_payout').insert({
+            id: crypto.randomUUID(), payment_code: `PAY-${Date.now()}`, invoice_id: 'INV-MISSING', contract_id: c.contract_id,
+            provider_id: c.provider_id, payment_nature: 'partial', amount_paid: net, admin_fee: c.commission, remaining_amount: 0,
+            payment_date: new Date().toISOString(), transaction_status: 'pending_approval',
+          });
+        }
+        if (Number(c.refund) > 0) {
+          await supabase.from('client_refund').insert({
+            id: crypto.randomUUID(), refund_code: `RFD-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`, booking_id: c.booking_id,
+            client_id: c.client_id, amount_refunded: c.refund, commission_retained: 0, penalty_amount: 0,
+            reason: 'Client absent : part non conservee par le prestataire', status: 'pending_approval', transaction_reference: `CXL-${String(c.id).slice(0, 8)}`,
+          });
+        }
+        await supabase.from('booking_cancellation').update({ status: 'approved', admin_note: 'Sans contestation sous 24 h (automatique)' }).eq('id', c.id);
+        await supabase.from('booking').update({ status: 'cancelled' }).eq('id', c.booking_id);
+        await notify(supabase, c.provider_id, 'Client absent : paiement valide', 'Sans contestation du client sous 24 h, 100 % du prix (moins la commission) vous est verse.', '/VendorDashboard?tab=bookings_received');
+        summary.absentSettled = (summary.absentSettled || 0) + 1;
+      } catch (e) { summary.errors.push(`absent ${c.id}: ${e.message}`); }
+    }
+
+    // 4) liberation automatique apres 72 h
     const limit = new Date(now - DEADLINES.autoReleaseHours * 3600000).toISOString();
     const { data: proofs } = await supabase
       .from('service_proof').select('booking_id, provider_id').not('code_verified_at', 'is', null).lte('code_verified_at', limit);
@@ -68,6 +99,9 @@ export default async function handler(req, res) {
         const total = Number(contract.contract_amount || booking.total_amount || 0);
         const rate = contract.commission_rate ?? commissionRateForPlan(contract.plan_code);
         const commission = commissionAmount(total, rate);
+        // L'avance deja versee est deduite du versement final
+        const { data: advs } = await supabase.from('provider_payout').select('amount_paid, transaction_status').eq('contract_id', contract.id).eq('payment_nature', 'advance');
+        const advancePaid = (advs || []).filter((a) => a.transaction_status !== 'rejected').reduce((t, a) => t + (Number(a.amount_paid) || 0), 0);
 
         const { data: reception, error: rErr } = await supabase.from('service_reception').insert({
           id: crypto.randomUUID(),
@@ -93,7 +127,7 @@ export default async function handler(req, res) {
           contract_id: contract.id,
           provider_id: booking.planner_id,
           payment_nature: 'total',
-          amount_paid: total - commission,
+          amount_paid: Math.max(0, total - commission - advancePaid),
           admin_fee: commission,
           remaining_amount: 0,
           payment_date: new Date().toISOString(),

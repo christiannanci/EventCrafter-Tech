@@ -9,7 +9,9 @@ import { base44 } from "@/api/apiClient";
 import { SendEmail } from "@/api/integrations";
 import { commissionAmount, GRID_POINTS, GRID_LEVELS, GRID_THRESHOLDS, DEADLINES, gridScore, payoutShareFromScore } from "@/config/commerce";
 import { commissionRateForContract } from "@/lib/vendorPlan";
-import { Loader2, AlertTriangle } from "lucide-react";
+import { advancePaidForContract } from "@/lib/advance";
+import { UploadFile } from "@/api/integrations";
+import { Loader2, AlertTriangle, Clock } from "lucide-react";
 
 const LEVEL_LABEL = { conforme: "Conforme (100 %)", partiel: "Partiel (50 %)", non_conforme: "Non conforme (0 %)" };
 const pct = (x) => `${Math.round(x * 1000) / 10} %`;
@@ -20,12 +22,15 @@ export default function ServiceReceptionDialog({ booking, open, onOpenChange, on
     const [contract, setContract] = useState(null);
     const [levels, setLevels] = useState({});
     const [observations, setObservations] = useState("");
+    const [proofFile, setProofFile] = useState(null);
+    const [proof, setProof] = useState(null);
 
     useEffect(() => {
         const fetchContract = async () => {
             if (booking && open) {
                 const contracts = await base44.entities.Contract.filter({ booking_id: booking.id });
                 if (contracts && contracts.length > 0) setContract(contracts[0]);
+                try { const p = await base44.entities.ServiceProof.filter({ booking_id: booking.id }); setProof(p?.[0] || null); } catch (e) { /* table absente */ }
             }
         };
         fetchContract();
@@ -34,12 +39,19 @@ export default function ServiceReceptionDialog({ booking, open, onOpenChange, on
     const score = useMemo(() => gridScore(levels), [levels]);
     const share = payoutShareFromScore(score);
     const total = Number(contract?.contract_amount || booking?.total_amount || 0);
+    // Delai de 72 h : au-dela, la grille est fermee (validee a 100 %). Depart = validation du code, sinon date de l'evenement.
+    const gridStart = proof?.code_verified_at || booking?.event_date;
+    const gridClosed = !!gridStart && (Date.now() - new Date(gridStart).getTime()) > DEADLINES.gridFillHours * 3600000;
     const needsJustification = GRID_POINTS.some((p) => (levels[p.key] || "conforme") !== "conforme");
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!contract) {
             toast({ title: "Erreur", description: "Aucun contrat trouvé pour cette réservation.", variant: "destructive" });
+            return;
+        }
+        if (gridClosed) {
+            toast({ title: "Délai dépassé", description: `Au-delà de ${DEADLINES.gridFillHours} h, la prestation est validée à 100 %.`, variant: "destructive" });
             return;
         }
         if (needsJustification && observations.trim().length < 10) {
@@ -49,8 +61,10 @@ export default function ServiceReceptionDialog({ booking, open, onOpenChange, on
 
         setLoading(true);
         try {
+            let proofUrl = "";
+            if (proofFile) { try { proofUrl = (await UploadFile({ file: proofFile })).file_url; } catch (e) { /* preuve photo facultative si message present */ } }
             const gridLines = GRID_POINTS.map((p) => `${p.n}. ${p.label} : ${LEVEL_LABEL[levels[p.key] || "conforme"]}`).join("\n");
-            const fullObs = `${observations.trim()}\n\n[Grille d'évaluation - score ${pct(score)}]\n${gridLines}`.trim();
+            const fullObs = `${observations.trim()}${proofUrl ? `\nPreuve photo : ${proofUrl}` : ""}\n\n[Grille d'évaluation - score ${pct(score)}]\n${gridLines}`.trim();
             const dispute = share === null;
             const reception = await base44.entities.ServiceReception.create({
                 contract_id: contract.id,
@@ -83,7 +97,9 @@ export default function ServiceReceptionDialog({ booking, open, onOpenChange, on
                 const base = Math.round(total * share);
                 const commissionRate = await commissionRateForContract(contract, booking.planner_id);
                 const commission = commissionAmount(base, commissionRate);
-                const netAmount = base - commission;
+                const advancePaid = await advancePaidForContract(contract.id);
+                // La commission est prelevee une seule fois, au versement final ; l'avance deja versee est deduite
+                const netAmount = Math.max(0, base - commission - advancePaid);
                 const refund = total - base;
 
                 const invoices = await base44.entities.Invoice.filter({ booking_id: booking.id });
@@ -174,10 +190,21 @@ export default function ServiceReceptionDialog({ booking, open, onOpenChange, on
                             value={observations}
                             onChange={e => setObservations(e.target.value)}
                         />
+                        {needsJustification && (
+                            <div className="text-xs text-stone-500">
+                                Photo comme preuve (facultative si votre message est précis) :
+                                <input type="file" accept="image/*" className="ml-2" onChange={(e) => setProofFile(e.target.files?.[0] || null)} />
+                            </div>
+                        )}
                     </div>
+                    {gridClosed && (
+                        <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md p-2 flex items-center gap-2">
+                            <Clock className="w-4 h-4" /> Le délai de {DEADLINES.gridFillHours} h est dépassé : la prestation est validée à 100 % automatiquement.
+                        </p>
+                    )}
 
                     <DialogFooter>
-                        <Button type="submit" disabled={loading || !contract} className={share === null ? "bg-red-600 hover:bg-red-700" : "bg-green-600 hover:bg-green-700"}>
+                        <Button type="submit" disabled={loading || !contract || gridClosed} className={share === null ? "bg-red-600 hover:bg-red-700" : "bg-green-600 hover:bg-green-700"}>
                             {loading ? <Loader2 className="animate-spin mr-2" /> : share === null ? "Soumettre (litige)" : "Valider l'évaluation"}
                         </Button>
                     </DialogFooter>

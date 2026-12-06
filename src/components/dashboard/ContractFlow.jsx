@@ -13,6 +13,8 @@ import { generateAndSendInvoice } from '@/components/InvoiceGenerator';
 import { NotificationService } from '@/components/NotificationService';
 import { commissionRateForPlan } from '@/config/commerce';
 import { articleCommission, buildContractClauses } from '@/config/contractClauses';
+import { DEADLINES } from '@/config/commerce';
+import { getAdvanceRateForProvider } from '@/lib/advance';
 import { getVendorPlanCode } from '@/lib/vendorPlan';
 
 export default function ContractFlow({ booking, currentUser, open, onOpenChange, onComplete }) {
@@ -24,6 +26,13 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
     const [clientName, setClientName] = useState('Client');
     const [providerSignatureName, setProviderSignatureName] = useState('');
     const [clientSignatureName, setClientSignatureName] = useState('');
+    const [expressAck, setExpressAck] = useState(false);
+    const [sampleInfo, setSampleInfo] = useState({ date: '', price: 0 });
+    const [advRate, setAdvRate] = useState(null);
+    // Reservation express : le prestataire accepte volontairement, seulement s'il peut livrer a temps
+    const isExpress = booking?.event_date
+        ? (new Date(booking.event_date).getTime() - Date.now()) / 86400000 <= DEADLINES.expressMaxDays
+        : false;
 
     const isProvider = currentUser.id === booking.planner_id;
     const isClient = !isProvider;
@@ -92,6 +101,19 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                 }
             } else {
                 // Initialiser nouveau contrat : le taux de commission du plan est fige a la creation
+                // Echantillon valide : ses photos sont la reference de qualite ; ses frais sont deduits du total
+                let sampleDate = '';
+                let samplePrice = 0;
+                try {
+                    const smp = await base44.entities.BookingSample.filter({ booking_id: booking.id });
+                    if (smp?.[0]?.status === 'validated') {
+                        sampleDate = new Date(smp[0].created_date || Date.now()).toLocaleDateString('fr-FR');
+                        samplePrice = Number(smp[0].price) || 0;
+                    }
+                } catch (e) { /* table absente */ }
+                setSampleInfo({ date: sampleDate, price: samplePrice });
+                const advanceRateValue = await getAdvanceRateForProvider(booking.planner_id, (booking.event_date ? (new Date(booking.event_date).getTime() - Date.now()) / 86400000 : 30) <= DEADLINES.expressMaxDays);
+                setAdvRate(advanceRateValue);
                 const planCode = await getVendorPlanCode(booking.planner_id);
                 const commissionRate = commissionRateForPlan(planCode);
                 setFormData({
@@ -108,12 +130,12 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                     negotiated_unit_price: booking.requested_unit_price || 0,
                     quantity: booking.quantity || 1,
                     negotiated_unit_measure: booking.unit_measure || "Unit",
-                    contract_amount: booking.total_amount || 0,
+                    contract_amount: Math.max(0, (booking.total_amount || 0) - samplePrice),
                     status: 'draft',
                     commission_rate: commissionRate,
                     plan_code: planCode,
                     jurisdiction_clause: "En cas d'impasse dans les négociations ou de litige persistant, les tribunaux compétents seront ceux du ressort du siège social de la plateforme EventCrafter.",
-                    ...buildContractClauses({ provider_name: providerName, client_name: clientName, service_type: booking.service_type || booking.service_name || booking.title, delivery_date: booking.event_date, event_time: booking.event_time, delivery_address: booking.event_location || booking.location, contract_amount: booking.total_amount || 0, negotiated_unit_price: booking.requested_unit_price || 0, quantity: booking.quantity || 1, commission_rate: commissionRate, plan_code: planCode }),
+                    ...buildContractClauses({ provider_name: providerName, client_name: clientName, service_type: booking.service_type || booking.service_name || booking.title, delivery_date: booking.event_date, event_time: booking.event_time, delivery_address: booking.event_location || booking.location, sample_date: sampleDate, advance_rate: advanceRateValue, contract_amount: Math.max(0, (booking.total_amount || 0) - samplePrice), negotiated_unit_price: booking.requested_unit_price || 0, quantity: booking.quantity || 1, commission_rate: commissionRate, plan_code: planCode }),
                 });
                 setStep(1);
             }
@@ -135,6 +157,8 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                 client_name: clientName,
                 service_type: booking.service_type || booking.service_name || booking.title,
                 event_time: booking.event_time,
+                sample_date: sampleInfo.date,
+                advance_rate: advRate ?? undefined,
             });
             const data = { ...formData, ...clauses };
             // Si la migration "commission par plan" n'est pas encore appliquee, on reessaie sans les nouvelles colonnes.
@@ -146,6 +170,10 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
             } else {
                 try { savedContract = await base44.entities.Contract.create(data); }
                 catch (e) { if (!isMissingCol(e)) throw e; savedContract = await base44.entities.Contract.create(withoutNewCols); }
+            }
+            // Les frais d'echantillon valide sont deduits du total (une seule fois, a la creation du contrat)
+            if (!contract && sampleInfo.price > 0) {
+                try { await base44.entities.Booking.update(booking.id, { total_amount: data.contract_amount }); } catch (e) { /* non bloquant */ }
             }
             setContract(savedContract);
             setStep(2); // Aller à la révision
@@ -182,6 +210,11 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
         }
         if (isClient && !clientSignatureName) {
             toast({ title: "Erreur", description: "Veuillez remplir votre nom pour la signature", variant: "destructive" });
+            return;
+        }
+
+        if (isProvider && isExpress && !expressAck) {
+            toast({ title: "Commande express", description: "Cochez la case : vous acceptez seulement si vous pouvez livrer à temps.", variant: "destructive" });
             return;
         }
 
@@ -699,10 +732,18 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                         )}
 
                         {step === 3 && !isSignedByMe && contract?.status === 'pending_signatures' && (
+                            <div className="flex flex-col items-end gap-2">
+                            {isProvider && isExpress && (
+                                <label className="flex items-start gap-2 text-xs text-stone-700 max-w-sm text-left">
+                                    <input type="checkbox" checked={expressAck} onChange={(e) => setExpressAck(e.target.checked)} className="mt-0.5" />
+                                    Commande express (7 jours ou moins) : j'accepte volontairement car je peux livrer à temps. Si j'accepte puis échoue, le client est remboursé à 100 %.
+                                </label>
+                            )}
                             <Button onClick={handleSign} disabled={loading} className="bg-amber-600 hover:bg-amber-700 text-white">
                                 <FileSignature className="w-4 h-4 mr-2" />
                                 {loading ? "Signature..." : `Approuver et Signer (${isProvider ? 'Prestataire' : 'Client'})`}
                             </Button>
+                            </div>
                         )}
 
                         {step === 3 && isSignedByMe && contract?.status === 'pending_signatures' && (

@@ -6,6 +6,7 @@ import { CalendarCheck, MessageSquare, FileSignature, ChevronLeft, ChevronRight 
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import ServiceProofVendor from "./ServiceProofVendor";
+import BookingLifecycleActions from "./BookingLifecycleActions";
 
 export default function BookingTable({ 
   bookings, 
@@ -159,6 +160,7 @@ export default function BookingTable({
                   )}
                 </div>
                 <ServiceProofVendor booking={booking} user={{ id: booking.planner_id }} />
+                <BookingLifecycleActions booking={booking} role="provider" user={{ id: booking.planner_id }} />
               </div>
             </div>
           ))}

@@ -54,7 +54,7 @@ export function gridAnnex(values = {}) {
 export function buildContractClauses(c = {}) {
   const express = daysUntil(c.delivery_date) <= DEADLINES.expressMaxDays;
   const total = Number(c.contract_amount) || (Number(c.negotiated_unit_price) || 0) * (Number(c.quantity) || 1);
-  const advRate = advanceRate({ verified: !!c.provider_verified, successfulJobs: c.provider_successful_jobs || 0, express });
+  const advRate = c.advance_rate ?? advanceRate({ verified: !!c.provider_verified, successfulJobs: c.provider_successful_jobs || 0, express });
   const schedule = echeancierText(daysUntil(c.delivery_date));
   const art1 =
     `Article 1 - Objet et livrables.\nLe prestataire ${fmt(c.provider_name)} s'engage a fournir au client ${fmt(c.client_name)} la prestation "${fmt(c.service_type, "prestation convenue")}" le ${fmt(c.delivery_date)}${c.event_time ? ` a ${c.event_time}` : ""}, au lieu suivant : ${fmt(c.delivery_address)}. Les livrables sont : ${fmt(c.deliverables, "voir la reservation (quantites, personnel, materiel, duree)")}.` +

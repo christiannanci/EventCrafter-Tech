@@ -8,6 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { CheckCircle2, XCircle, Clock, Image as ImageIcon, Loader2, Bell, RotateCcw, Store, User as UserIcon, Crown, Archive, ArchiveRestore } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import { ensureAdvance } from "@/lib/advance";
+import { OPERATOR_FEES, EXPRESS_VALIDATION_HOURS, DEADLINES } from "@/config/commerce";
 
 export default function PaymentProofValidation() {
   const [proofs, setProofs] = useState([]);
@@ -173,7 +175,15 @@ export default function PaymentProofValidation() {
           reference_id: proof.booking_id
         });
 
-        if (proof.booking_id) {
+        const isSampleProof = String(proof.proof_code || '').startsWith('SAMPLE-');
+        if (isSampleProof && proof.booking_id) {
+          // Frais d'echantillon : payes sur le sequestre, sans effet sur l'echeancier de la reservation
+          const samples = await base44.entities.BookingSample.filter({ booking_id: proof.booking_id });
+          if (samples?.[0]) {
+            await base44.entities.BookingSample.update(samples[0].id, { status: 'paid' });
+            await base44.entities.Notification.create({ user_id: samples[0].provider_id, title: "Echantillon paye", message: "Le client a paye l'echantillon : vous pouvez le realiser.", type: "payment", link: "/VendorDashboard?tab=bookings_received", is_read: false });
+          }
+        } else if (proof.booking_id) {
           const booking = await base44.entities.Booking.list().then(b => b.find(bk => bk.id === proof.booking_id));
           if (booking) {
             await base44.entities.Receipt.create({
@@ -200,6 +210,12 @@ export default function PaymentProofValidation() {
               payment_status: fullyPaid ? 'fully_paid' : 'deposit_paid',
               paid_amount: newPaid
             });
+
+            // Avance au prestataire : contrat signe + tranche du contrat payee
+            try {
+              const cts = await base44.entities.Contract.filter({ booking_id: proof.booking_id });
+              if (cts?.[0]) await ensureAdvance({ ...booking, paid_amount: newPaid }, cts[0]);
+            } catch (advErr) { console.error('Avance non creee', advErr); }
 
             await base44.entities.Notification.create({
               user_id: booking.planner_id,
@@ -474,7 +490,19 @@ L'équipe EventCrafter`
     return <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin" /></div>;
   }
 
-  const visibleProofs = proofs.filter(p => showArchived ? p.is_archived : !p.is_archived);
+  const isExpressProof = (proof) => {
+    if (proof.status !== 'pending' || !proof.booking_id || String(proof.proof_code || '').startsWith('SAMPLE-')) return false;
+    const b = bookings.find(bk => bk.id === proof.booking_id);
+    return !!(b?.event_date && (new Date(b.event_date).getTime() - Date.now()) / 86400000 <= DEADLINES.expressMaxDays);
+  };
+  const feeRange = (proof) => {
+    const key = String(proof.payment_method || '').includes('mtn') ? 'mtn_momo' : String(proof.payment_method || '').includes('cinetpay') ? 'cinetpay' : 'orange_momo';
+    const [lo, hi] = OPERATOR_FEES[key];
+    return `${Math.round(proof.amount * lo).toLocaleString()} - ${Math.round(proof.amount * hi).toLocaleString()} FCFA`;
+  };
+  const visibleProofs = proofs
+    .filter(p => showArchived ? p.is_archived : !p.is_archived)
+    .sort((a, b) => (isExpressProof(b) ? 1 : 0) - (isExpressProof(a) ? 1 : 0));
 
   return (
     <div className="space-y-6">
@@ -524,7 +552,10 @@ L'équipe EventCrafter`
                           )}
                         </div>
                         <div className="text-sm text-stone-600 space-y-1">
-                          <p>Montant: <strong>{proof.amount?.toLocaleString()} FCFA</strong></p>
+                          {isExpressProof(proof) && (
+                            <p className="text-red-700 font-semibold">⚡ EXPRESS : à valider en moins de {EXPRESS_VALIDATION_HOURS} h (reçu il y a {Math.round((Date.now() - new Date(proof.created_date).getTime()) / 60000)} min)</p>
+                          )}
+                          <p>Montant: <strong>{proof.amount?.toLocaleString()} FCFA</strong> <span className="text-xs text-stone-400">(frais opérateur estimés : {feeRange(proof)})</span></p>
                           <p>Méthode: {proof.payment_method}</p>
                           <p>Téléphone: {proof.phone_number || 'Non renseigné'}</p>
                           <p>Date: {new Date(proof.created_date).toLocaleString()}</p>
