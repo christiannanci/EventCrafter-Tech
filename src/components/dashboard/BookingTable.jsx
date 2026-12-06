@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { CalendarCheck, MessageSquare, FileSignature, ChevronLeft, ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
+import ServiceProofVendor from "./ServiceProofVendor";
 
 export default function BookingTable({ 
   bookings, 
@@ -157,6 +158,7 @@ export default function BookingTable({
                     <RateClientDialog booking={booking} />
                   )}
                 </div>
+                <ServiceProofVendor booking={booking} user={{ id: booking.planner_id }} />
               </div>
             </div>
           ))}
