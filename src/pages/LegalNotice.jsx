@@ -33,12 +33,12 @@ export default function LegalNotice() {
                   </div>
                   
                   <div className="bg-stone-50 border border-stone-200 rounded-lg p-4">
-                    <p className="mb-2"><strong>Nom de la société :</strong> EventCrafter SARL</p>
+                    <p className="mb-2"><strong>Nom de la société :</strong> KEUCH SARL</p>
                     <p className="mb-2"><strong>Forme juridique :</strong> Société à Responsabilité Limitée (SARL)</p>
-                    <p className="mb-2"><strong>Capital social :</strong> 1 000 000 FCFA</p>
+                    <p className="mb-2"><strong>Capital social :</strong> 999 000 FCFA</p>
                     <p className="mb-2"><strong>Siège social :</strong> Yaoundé, Cameroun</p>
-                    <p className="mb-2"><strong>Registre du Commerce :</strong> [À COMPLÉTER]</p>
-                    <p className="mb-2"><strong>Numéro d'identification fiscale :</strong> [À COMPLÉTER]</p>
+                    <p className="mb-2"><strong>Registre du Commerce :</strong> CM-NSI-02-2026-B12-00516 du 01 juin 2026</p>
+                    <p className="mb-2"><strong>Numéro d'identification fiscale :</strong> M062618747654E</p>
                     <p className="mb-2"><strong>Email :</strong> contact@eventcrafter.com</p>
                     <p><strong>Téléphone :</strong> +237 670 93 43 78 / +237 690 17 31 93</p>
                   </div>
@@ -51,9 +51,9 @@ export default function LegalNotice() {
                   </div>
                   
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <p className="mb-2"><strong>Nom :</strong> [Nom du Directeur]</p>
+                    <p className="mb-2"><strong>Nom :</strong> KEUCH SARL</p>
                     <p className="mb-2"><strong>Fonction :</strong> Gérant</p>
-                    <p><strong>Email :</strong> direction@eventcrafter.com</p>
+                    <p><strong>Email :</strong> info@eventcrafter.com</p>
                   </div>
                 </section>
 
@@ -64,9 +64,9 @@ export default function LegalNotice() {
                   </div>
                   
                   <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                    <p className="mb-2"><strong>Hébergeur :</strong> Base44 / Supabase</p>
+                    <p className="mb-2"><strong>Hébergeur :</strong> Vercel (site web) / Supabase (base de données)</p>
                     <p className="mb-2"><strong>Adresse :</strong> Serveurs Cloud (localisation variable)</p>
-                    <p className="mb-2"><strong>Infrastructure :</strong> AWS / Google Cloud Platform</p>
+                    <p className="mb-2"><strong>Infrastructure :</strong> AWS</p>
                     <p className="text-sm text-green-700 mt-2">
                       Les données sont hébergées sur des serveurs sécurisés conformes aux standards internationaux de sécurité et de protection des données.
                     </p>
