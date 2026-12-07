@@ -263,7 +263,7 @@ export default function TermsOfService() {
                   <ul className="list-none space-y-1">
                     <li><strong>Email :</strong> support@eventcrafter.com</li>
                     <li><strong>Téléphone :</strong> +237 670 93 43 78 / +237 690 17 31 93</li>
-                    <li><strong>Adresse :</strong> Douala, Cameroun</li>
+                    <li><strong>Adresse :</strong> Yaoundé, Cameroun</li>
                   </ul>
                 </section>
 
