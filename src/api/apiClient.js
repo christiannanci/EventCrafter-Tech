@@ -74,6 +74,7 @@ const ENTITY_TABLE_MAP = {
   ServiceReception: 'service_reception',
   ServiceCode: 'service_code',
   BookingCancellation: 'booking_cancellation',
+  PlatformSetting: 'platform_setting',
   BookingSample: 'booking_sample',
   ServiceProof: 'service_proof',
   Receipt: 'receipt',

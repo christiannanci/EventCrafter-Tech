@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { flagAdvanceRepayment } from '@/lib/advance';
 import { base44 } from '@/api/apiClient';
 import { SendEmail } from '@/api/integrations';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -246,6 +247,11 @@ export default function DisputeManagement() {
             });
           }
         }
+      }
+
+      // Le client gagne : l'avance versee au prestataire doit etre rendue (compte suspendu)
+      if (vendorLostDispute && booking) {
+        await flagAdvanceRepayment(booking, `Litige gagné par le client : ${notes}`);
       }
 
       // Traiter les actions financières

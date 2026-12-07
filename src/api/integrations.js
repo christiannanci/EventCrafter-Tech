@@ -13,12 +13,12 @@ export const UploadFile = async ({ file }) => {
 };
 
 // Envoi d'email reel via la fonction serverless Vercel (api/send-email.js -> Resend)
-export const SendEmail = async ({ to, subject, body }) => {
+export const SendEmail = async ({ to, subject, body, attachments }) => {
   try {
     const response = await fetch('/api/send-email', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ to, subject, body }),
+      body: JSON.stringify({ to, subject, body, attachments }),
     });
 
     const data = await response.json();

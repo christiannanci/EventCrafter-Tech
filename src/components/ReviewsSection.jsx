@@ -13,12 +13,18 @@ export default function ReviewsSection({ serviceId, serviceTitle, onReviewAdded 
   const [user, setUser] = useState(null);
   const [newReview, setNewReview] = useState({ rating: 5, comment: "" });
   const [submitting, setSubmitting] = useState(false);
+  const [canReview, setCanReview] = useState(false);
 
   useEffect(() => {
     const init = async () => {
       try {
         const currentUser = await base44.auth.me().catch(() => null);
         setUser(currentUser);
+        // Seuls les clients ayant une reservation terminee pour ce service peuvent noter
+        if (currentUser?.id) {
+          const mine = await base44.entities.Booking.filter({ service_id: serviceId, created_by_id: currentUser.id, status: 'completed' }).catch(() => []);
+          setCanReview((mine || []).length > 0 || currentUser.role === 'admin');
+        }
         await fetchReviews();
       } catch (error) {
         console.error("Error initializing reviews:", error);
@@ -99,7 +105,11 @@ export default function ReviewsSection({ serviceId, serviceTitle, onReviewAdded 
       </div>
 
       {/* Review Form */}
-      {user ? (
+      {user && !canReview ? (
+        <div className="bg-stone-50 p-6 rounded-xl mb-8 text-center border border-stone-100">
+          <p className="text-stone-500">Seuls les clients ayant une réservation terminée pour ce service peuvent laisser un avis.</p>
+        </div>
+      ) : user ? (
         <div className="bg-stone-50 p-6 rounded-xl mb-8 border border-stone-100">
           <h3 className="font-semibold mb-4">{t('reviews.writeAReview')}</h3>
           <div className="flex items-center gap-2 mb-4">

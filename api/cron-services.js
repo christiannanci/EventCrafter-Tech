@@ -46,7 +46,7 @@ export default async function handler(req, res) {
         }
         if (days === DEADLINES.vendorMayCancelDaysBefore) {
           await notify(supabase, b.planner_id, 'Solde non paye a J-3',
-            `Le client ${b.client_name || ''} n'a pas paye le solde. Vous pouvez annuler la reservation ; l'avance reste acquise.`, '/VendorDashboard?tab=bookings_received');
+            `Le client ${b.client_name || ''} n'a pas paye le solde. Vous pouvez annuler la reservation (bouton « Annuler : solde non paye » dans vos reservations) : la retenue est calculee automatiquement et vous conservez ce qui a ete paye.`, '/VendorDashboard?tab=bookings_received');
           summary.vendorAlerts++;
         }
       } catch (e) { summary.errors.push(`rappel ${b.id}: ${e.message}`); }

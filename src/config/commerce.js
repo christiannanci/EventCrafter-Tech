@@ -136,6 +136,7 @@ export function payoutShareFromScore(score) {
 // ---------- Autres tarifs (valeurs de la proposition ; a valider par l'equipe) ----------
 export const FREE_WITHDRAWALS_PER_MONTH = 1;
 // Preuves et sanctions
+export const MIN_PROOF_PHOTOS_EXCEPTION = 1;   // exception accordee par l'administrateur (prestation sans lieu photographiable)
 export const MIN_PROOF_PHOTOS = 3;           // photos minimum prises dans l'application
 export const REPEAT_ONSITE_LIMIT = 2;        // annulations "client absent" avant paiement de 100 % a la reservation
 export const PROVIDER_CANCEL_BADGE_LIMIT = 2;// annulations du prestataire avant perte du badge verifie
