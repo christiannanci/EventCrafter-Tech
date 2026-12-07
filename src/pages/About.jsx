@@ -72,8 +72,8 @@ export default function About() {
                     <h3 className="text-xl font-bold text-rose-600 mb-4">{t('about.teamTitle')}</h3>
                     <div className="flex items-center gap-4">
                         <div className="w-16 h-16 bg-stone-200 rounded-full overflow-hidden">
-                             {/* Placeholder for Founder Image */}
-                             <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80" alt="Founder" className="w-full h-full object-cover" />
+                             
+                             <img src="/team-founder.jpg" alt="Fondateur" className="w-full h-full object-cover" />
                         </div>
                         <div>
                             <div className="font-bold text-stone-900">{t('about.founderName')}</div>
