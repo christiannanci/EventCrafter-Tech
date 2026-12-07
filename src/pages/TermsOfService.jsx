@@ -11,7 +11,7 @@ export default function TermsOfService() {
               Conditions Générales d'Utilisation (CGU)
             </CardTitle>
             <p className="text-sm text-stone-500 mt-2">
-              Dernière mise à jour : 17 février 2026
+              Dernière mise à jour : 7 décembre 2026
             </p>
           </CardHeader>
           <CardContent>
@@ -83,52 +83,55 @@ export default function TermsOfService() {
                 </section>
 
                 <section>
-                  <h2 className="text-xl font-bold text-stone-900 mb-3">5. Système de Paiement et Escrow</h2>
-                  
-                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">5.1 Paiements Clients</h3>
+                  <h2 className="text-xl font-bold text-stone-900 mb-3">5. Système de Paiement et Séquestre</h2>
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">5.1 Paiement par étapes</h3>
                   <p className="mb-2">
-                    Les paiements s'effectuent selon le cycle suivant :
+                    Le client paie sur le compte séquestre EventCrafter, selon le délai avant l'événement :
                   </p>
                   <ul className="list-disc ml-6 space-y-1">
-                    <li><strong>Acompte (30-50%)</strong> : Versé à la réservation, bloqué en escrow</li>
-                    <li><strong>Solde (50-70%)</strong> : Versé avant ou à la livraison du service</li>
-                    <li><strong>Libération</strong> : Les fonds sont libérés au prestataire après confirmation de réception par le client</li>
+                    <li><strong>30 jours ou plus</strong> : 10 % à la réservation, 50 % à la signature du contrat, 40 % au plus tard 5 jours avant l'événement</li>
+                    <li><strong>De 8 à 29 jours</strong> : 60 % à la signature du contrat, 40 % au plus tard 5 jours avant l'événement</li>
+                    <li><strong>7 jours ou moins (express) et moins de 48 h</strong> : 100 % à la signature du contrat</li>
                   </ul>
-
-                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">5.2 Système d'Escrow</h3>
-                  <p className="mb-2">
-                    EventCrafter utilise un système d'escrow (séquestre) pour sécuriser les transactions :
+                  <p className="mt-2">
+                    Dans tous les cas, 100 % du prix est sur le séquestre avant le jour de l'événement. Des rappels sont envoyés à J-7 et J-5. Sans paiement du solde à J-3, le prestataire peut annuler la réservation et conserve les sommes déjà payées.
                   </p>
-                  <ul className="list-disc ml-6 space-y-1">
-                    <li>Les paiements sont conservés en séquestre jusqu'à la livraison du service</li>
-                    <li>En cas de litige, les fonds restent bloqués jusqu'à résolution</li>
-                    <li>Aucun remboursement sans validation administrative</li>
-                  </ul>
-
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">5.2 Séquestre et libération des fonds</h3>
+                  <p className="mb-2">
+                    Les fonds restent bloqués sur le séquestre jusqu'à la prestation. Ils sont libérés au prestataire après au moins deux preuves : le code du jour J et la confirmation du client, ou l'absence de réclamation 72 heures après l'événement (article 8). Le versement final dépend de la grille d'évaluation (article 9). En cas de litige, les fonds restent bloqués jusqu'à la décision d'EventCrafter.
+                  </p>
                   <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">5.3 Commissions de la Plateforme</h3>
-                  <p>
+                  <p className="">
                     EventCrafter prélève une commission sur la somme effectivement versée au Vendeur pour chaque transaction réalisée via la Plateforme. Le taux dépend du plan d'abonnement du Vendeur : 8 % (Basic), 6 % (Premium) ou 5 % (Gold). Le taux applicable est celui indiqué à l'article 5 du contrat signé. Aucune commission n'est retenue au Client lorsque le Vendeur est reconnu en faute. Les coordonnées des parties (téléphone, e-mail, liens) restent masquées dans la messagerie tant que 10 % du prix n'a pas été payé via la Plateforme.
                   </p>
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">5.4 Avance au prestataire</h3>
+                  <p className="mb-2">
+                    Une avance permet au prestataire de faire ses achats (matières, location, transport) : 20 % du prix pour un nouveau prestataire, 30 % pour un prestataire vérifié ayant au moins 3 prestations réussies, 40 % pour une réservation express d'un prestataire vérifié. Elle est versée une fois le contrat signé et le paiement correspondant confirmé, puis déduite du versement final. Elle doit être remboursée si le prestataire annule ou perd un litige : son compte est alors suspendu jusqu'au remboursement, qui peut être prélevé sur son portefeuille et ses prochains versements.
+                  </p>
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">5.5 Échantillon</h3>
+                  <p className="mb-2">
+                    Le prestataire peut proposer un échantillon (dégustation, table témoin, essai) à un prix qu'il fixe. Les frais sont payés sur le séquestre, versés au prestataire une fois l'échantillon réalisé, puis déduits du prix si le client signe le contrat. Si le client arrête après l'échantillon, il perd ces frais mais les 10 % de réservation lui sont remboursés. Il n'y a pas d'échantillon pour les réservations express.
+                  </p>
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">5.6 Frais et paiements hors Plateforme</h3>
+                  <p className="mb-2">
+                    EventCrafter prend en charge les frais des opérateurs de paiement sur les paiements des clients. Le prestataire bénéficie d'un retrait gratuit par mois ; les retraits suivants entraînent des frais fixes, affichés avant la demande. Tout paiement effectué en dehors de la Plateforme n'est couvert ni par le séquestre ni par les garanties des présentes.
+                  </p>
+
                 </section>
 
                 <section>
                   <h2 className="text-xl font-bold text-stone-900 mb-3">6. Système de Leads et Abonnements Vendeurs</h2>
-                  
                   <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">6.1 Plans d'Abonnement</h3>
                   <ul className="list-disc ml-6 space-y-1">
-                    <li><strong>Free</strong> : Accès limité à 10 leads gratuits par mois</li>
-                    <li><strong>Premium</strong> : Accès illimité aux leads + fonctionnalités avancées</li>
-                    <li><strong>Gold</strong> : Tous les avantages Premium + priorité dans les résultats</li>
+                    <li><strong>Basic</strong> : gratuit, accès limité à 10 leads gratuits par mois, commission de 8 %</li>
+                    <li><strong>Premium</strong> : 10 000 FCFA par mois, accès illimité aux leads et fonctionnalités avancées, commission de 6 %</li>
+                    <li><strong>Gold</strong> : 25 000 FCFA par mois, tous les avantages Premium et priorité dans les résultats, commission de 5 %</li>
                   </ul>
 
                   <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">6.2 Déblocage de Leads</h3>
                   <p className="mb-2">
-                    Les Vendeurs paient pour débloquer les coordonnées des clients intéressés. Le prix varie selon :
+                    Les Vendeurs paient pour débloquer une demande de client : 1 000, 2 000 ou 4 000 FCFA selon la taille de la demande. Le déblocage donne accès à la messagerie de la Plateforme, pas aux coordonnées : téléphone et e-mail ne sont partagés qu'après le paiement de 10 % du prix via la Plateforme. Les crédits gratuits peuvent être utilisés pour débloquer sans payer.
                   </p>
-                  <ul className="list-disc ml-6 space-y-1">
-                    <li>La taille du budget événement (small: 2000 FCFA, medium: 4000 FCFA, large: 8000-10000 FCFA)</li>
-                    <li>Les crédits gratuits peuvent être utilisés pour débloquer sans payer</li>
-                  </ul>
 
                   <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">6.3 Politique de Remboursement des Leads</h3>
                   <p className="mb-2">
@@ -142,43 +145,79 @@ export default function TermsOfService() {
                   <p className="mt-2">
                     Les demandes de remboursement sont examinées par l'équipe administrative sous 48h.
                   </p>
-                </section>
-
-                <section>
-                  <h2 className="text-xl font-bold text-stone-900 mb-3">7. Litiges et Résolution</h2>
-                  
-                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">7.1 Ouverture d'un Litige</h3>
-                  <p className="mb-2">
-                    Un litige peut être ouvert par le Client ou le Prestataire en cas de :
-                  </p>
-                  <ul className="list-disc ml-6 space-y-1">
-                    <li>Non-respect du contrat</li>
-                    <li>Qualité de service insatisfaisante</li>
-                    <li>Non-paiement ou retard de paiement</li>
-                    <li>Annulation abusive</li>
-                  </ul>
-
-                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">7.2 Processus de Résolution</h3>
-                  <p className="mb-2">
-                    EventCrafter agit comme médiateur neutre :
-                  </p>
-                  <ul className="list-disc ml-6 space-y-1">
-                    <li>Phase de négociation entre les parties (7 jours)</li>
-                    <li>Intervention de l'équipe administrative si aucun accord</li>
-                    <li>Décision finale basée sur les preuves fournies</li>
-                    <li>Libération des fonds ou remboursement selon la décision</li>
-                  </ul>
-
-                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">7.3 Sanctions</h3>
-                  <p>
-                    Un Prestataire qui perd 3 litiges voit son compte <strong>suspendu automatiquement</strong>. Une révision peut être demandée mais reste à la discrétion d'EventCrafter.
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">6.4 Badge vérifié et publicité</h3>
+                  <p className="">
+                    Le badge « Vérifié » est gratuit : il est accordé après contrôle de l'équipe EventCrafter et ne peut pas être acheté. Il est retiré après deux annulations par le prestataire. La mise en avant payée (10 000 FCFA par semaine) concerne uniquement la page d'accueil.
                   </p>
                 </section>
 
                 <section>
-                  <h2 className="text-xl font-bold text-stone-900 mb-3">8. Responsabilités et Limitations</h2>
+                  <h2 className="text-xl font-bold text-stone-900 mb-3">7. Annulations, Remboursements et Litiges</h2>
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">7.1 Annulation par le client</h3>
+                  <p className="mb-2">
+                    Celui qui annule supporte le coût. Part du prix conservée par le prestataire (la commission est à sa charge sur cette part) :
+                  </p>
+                  <ul className="list-disc ml-6 space-y-1">
+                    <li>Dans les 48 heures suivant la réservation, avant le contrat : 0 %, tout est remboursé</li>
+                    <li>Après 48 heures, avant le contrat : 10 %</li>
+                    <li>Après le contrat : 30 % (30 jours ou plus avant l'événement), 50 % (de 29 à 8 jours), 70 % (de 7 jours à 72 heures), 90 % (de 72 heures à 24 heures), 100 % (moins de 24 heures)</li>
+                    <li>Réservation express : 0 % avant le versement de l'avance ; 50 % après l'avance si l'annulation a lieu plus de 24 heures avant ; 100 % en deçà</li>
+                  </ul>
+                  <p className="mt-2">
+                    Le reste est remboursé au client. La part conservée couvre toujours l'avance déjà versée.
+                  </p>
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">7.2 Annulation par le prestataire</h3>
+                  <p className="mb-2">
+                    Le client est remboursé à 100 % et le prestataire restitue l'avance. Aucune commission n'est retenue au client. Après deux annulations, le badge vérifié est retiré, et EventCrafter peut proposer un remplaçant au client.
+                  </p>
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">7.3 Client absent ou annulation sur place</h3>
+                  <p className="mb-2">
+                    Si le prestataire se présente à l'heure et au lieu convenus (check-in GPS), attend 30 minutes et ne parvient pas à joindre le client, il déclare « client absent » dans l'application avec une photo du lieu. Le client dispose de 24 heures pour contester avec des preuves. Sans contestation fondée, 100 % du prix, moins la commission, est versé au prestataire. Un client absent à plusieurs reprises paie 100 % dès la réservation.
+                  </p>
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">7.4 Force majeure</h3>
+                  <p className="mb-2">
+                    En cas de force majeure prouvée (décès, catastrophe), l'événement est reporté sans frais ; à défaut de report, le prestataire conserve uniquement l'avance et le reste est remboursé, sans commission.
+                  </p>
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">7.5 Litiges</h3>
+                  <p className="mb-2">
+                    Le client ou le prestataire peut ouvrir un litige (non-respect du contrat, qualité insuffisante, non-paiement, annulation abusive), avec photos et explication ; le versement est alors bloqué. EventCrafter agit comme médiateur et décide sous 5 jours ouvrés d'après le contrat, le code du jour J, les photos, le check-in et les messages échangés dans l'application, avec un constat de terrain si nécessaire. La partie fautive supporte la commission.
+                  </p>
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">7.6 Sanctions</h3>
+                  <p className="">
+                    Un prestataire qui perd 3 litiges voit son compte suspendu automatiquement. Un prestataire qui doit rembourser une avance est suspendu jusqu'au remboursement. Une révision peut être demandée mais reste à la discrétion d'EventCrafter.
+                  </p>
+
+                </section>
+
+                <section>
+                  <h2 className="text-xl font-bold text-stone-900 mb-3">8. Preuve de la Prestation</h2>
+                  <p className="mb-2">
+                    Le prestataire fait un check-in GPS à son arrivée, prend au moins 3 photos ou vidéos dans l'application (les images importées de la galerie ne sont pas acceptées), puis saisit le code à 6 chiffres remis au client une fois le service rendu. Pour une prestation de plusieurs jours, un code est demandé par jour ou par étape clé. Pour une livraison sans présence (gâteau, location de matériel), une photo à la livraison et le code donné par la personne qui réceptionne suffisent.
+                  </p>
+                  <p className="">
+                    Si le client refuse de donner le code sans raison, le check-in et les photos suffisent et EventCrafter tranche. Une exception au minimum de 3 photos peut être accordée par EventCrafter pour les prestations sans lieu ni objet photographiable.
+                  </p>
+
+                </section>
+
+                <section>
+                  <h2 className="text-xl font-bold text-stone-900 mb-3">9. Grille d'Évaluation</h2>
+                  <p className="mb-2">
+                    Le client évalue la prestation sur 10 points (ponctualité, personnel, quantités, qualité et conformité, matériel, durée, hygiène et sécurité, professionnalisme, communication, clôture) dans les 72 heures suivant l'événement ; sans grille remplie, le score est de 100 %. Toute note inférieure à la note maximale doit être justifiée par une explication et une preuve. Le prestataire peut contester sous 48 heures avec ses propres preuves.
+                  </p>
+                  <ul className="list-disc ml-6 space-y-1">
+                    <li>Score de 90 % ou plus : paiement intégral</li>
+                    <li>De 60 % à 89 % : paiement proportionnel au score, le reste est remboursé au client</li>
+                    <li>Moins de 60 % : litige examiné par EventCrafter</li>
+                    <li>Sans confirmation ni litige 72 heures après l'événement, le solde est libéré automatiquement</li>
+                  </ul>
+
+                </section>
+
+                <section>
+                  <h2 className="text-xl font-bold text-stone-900 mb-3">10. Responsabilités et Limitations</h2>
                   
-                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">8.1 Rôle d'EventCrafter</h3>
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">10.1 Rôle d'EventCrafter</h3>
                   <p className="mb-2">
                     EventCrafter est un <strong>intermédiaire technique</strong> :
                   </p>
@@ -188,7 +227,7 @@ export default function TermsOfService() {
                     <li>Les contrats sont conclus directement entre Clients et Prestataires</li>
                   </ul>
 
-                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">8.2 Responsabilité des Utilisateurs</h3>
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">10.2 Responsabilité des Utilisateurs</h3>
                   <p>
                     Chaque utilisateur est responsable de :
                   </p>
@@ -201,7 +240,7 @@ export default function TermsOfService() {
                 </section>
 
                 <section>
-                  <h2 className="text-xl font-bold text-stone-900 mb-3">9. Propriété Intellectuelle</h2>
+                  <h2 className="text-xl font-bold text-stone-900 mb-3">11. Propriété Intellectuelle</h2>
                   <p className="mb-2">
                     Tous les contenus de la Plateforme (logos, textes, graphiques, codes) sont protégés par les droits de propriété intellectuelle et appartiennent à EventCrafter ou à ses partenaires.
                   </p>
@@ -211,21 +250,21 @@ export default function TermsOfService() {
                 </section>
 
                 <section>
-                  <h2 className="text-xl font-bold text-stone-900 mb-3">10. Protection des Données</h2>
+                  <h2 className="text-xl font-bold text-stone-900 mb-3">12. Protection des Données</h2>
                   <p>
                     EventCrafter s'engage à protéger vos données personnelles conformément à notre <a href="/PrivacyPolicy" className="text-rose-600 hover:underline">Politique de Confidentialité</a>.
                   </p>
                 </section>
 
                 <section>
-                  <h2 className="text-xl font-bold text-stone-900 mb-3">11. Résiliation</h2>
+                  <h2 className="text-xl font-bold text-stone-900 mb-3">13. Résiliation</h2>
                   
-                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">11.1 Par l'Utilisateur</h3>
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">13.1 Par l'Utilisateur</h3>
                   <p>
                     Vous pouvez supprimer votre compte à tout moment via les paramètres de votre profil.
                   </p>
 
-                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">11.2 Par EventCrafter</h3>
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">13.2 Par EventCrafter</h3>
                   <p className="mb-2">
                     Nous nous réservons le droit de suspendre ou supprimer un compte en cas de :
                   </p>
@@ -238,14 +277,14 @@ export default function TermsOfService() {
                 </section>
 
                 <section>
-                  <h2 className="text-xl font-bold text-stone-900 mb-3">12. Modifications des CGU</h2>
+                  <h2 className="text-xl font-bold text-stone-900 mb-3">14. Modifications des CGU</h2>
                   <p>
                     EventCrafter se réserve le droit de modifier les présentes CGU à tout moment. Les modifications entreront en vigueur dès leur publication sur la Plateforme. Les utilisateurs seront informés par email des changements majeurs.
                   </p>
                 </section>
 
                 <section>
-                  <h2 className="text-xl font-bold text-stone-900 mb-3">13. Droit Applicable et Juridiction</h2>
+                  <h2 className="text-xl font-bold text-stone-900 mb-3">15. Droit Applicable et Juridiction</h2>
                   <p className="mb-2">
                     Les présentes CGU sont régies par le droit camerounais.
                   </p>
@@ -255,7 +294,7 @@ export default function TermsOfService() {
                 </section>
 
                 <section>
-                  <h2 className="text-xl font-bold text-stone-900 mb-3">14. Contact</h2>
+                  <h2 className="text-xl font-bold text-stone-900 mb-3">16. Contact</h2>
                   <p className="mb-2">
                     Pour toute question concernant ces CGU, contactez-nous :
                   </p>

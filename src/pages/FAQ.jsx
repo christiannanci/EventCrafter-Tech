@@ -66,7 +66,7 @@ export default function FAQ() {
         },
         {
           q: "Puis-je annuler une réservation ?",
-          a: "Oui, selon les conditions du contrat. Généralement : Annulation >30 jours = remboursement total. <7 jours = frais d'annulation."
+          a: "Oui. Dans les 48 h suivant la réservation et avant le contrat, vous êtes remboursé de tout ce que vous avez payé. Ensuite, le prestataire conserve une part du prix qui augmente à l'approche de l'événement : 10 % avant le contrat, puis 30 % (30 jours ou plus avant), 50 % (de 29 à 8 jours), 70 % (de 7 jours à 72 h), 90 % (de 72 h à 24 h) et 100 % (moins de 24 h). Le reste vous est remboursé. Si c'est le prestataire qui annule, vous êtes remboursé à 100 %. Le détail figure dans les CGU (article 7) et dans votre contrat."
         },
         {
           q: "Comment suivre l'avancement de ma réservation ?",

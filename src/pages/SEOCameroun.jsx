@@ -19,7 +19,7 @@ export default function SEOCameroun() {
       setServices(allServices.slice(0, 8));
       setStats({
         services: allServices.length,
-        vendors: vendors.length,
+        vendors: vendors.filter((v) => v.verification_status === 'verified').length,
         cities: cities.length
       });
     };
@@ -56,7 +56,7 @@ export default function SEOCameroun() {
     <div className="min-h-screen bg-stone-50">
       <SEOHead 
         title="EventCrafter Cameroun - Organisation d'Événements à Douala, Yaoundé | Prestataires Mariages & Fêtes"
-        description="🎉 Trouvez les meilleurs prestataires d'événements au Cameroun. Organisation de mariages traditionnels, anniversaires, corporate à Douala, Yaoundé, Bafoussam. 500+ prestataires vérifiés. Devis gratuit en 24h."
+        description="🎉 Trouvez les meilleurs prestataires d'événements au Cameroun. Organisation de mariages traditionnels, anniversaires, corporate à Douala, Yaoundé, Bafoussam. Devis gratuit en 24h."
         keywords="organisation mariage Cameroun, prestataire événement Douala, traiteur mariage Yaoundé, photographe mariage Bafoussam, DJ événement Cameroun, wedding planner Douala, décoration mariage traditionnel, dot mariage camerounais, organisateur anniversaire Yaoundé, location salle réception Douala, sonorisation événement Cameroun, vidéaste mariage, fleuriste Douala, traiteur buffet Yaoundé, animation événement enfant, corporate event Cameroun"
         url="https://www.eventcraftercm.com"
       />
@@ -74,7 +74,7 @@ export default function SEOCameroun() {
               Trouvez les meilleurs prestataires pour votre mariage, anniversaire, ou événement corporate à Douala, Yaoundé, Bafoussam et partout au Cameroun
             </p>
             <p className="text-lg mb-8 text-white/80">
-              {stats.vendors}+ prestataires vérifiés | {stats.cities}+ villes | Devis gratuit en 24h
+              {stats.vendors > 0 ? `${stats.vendors} prestataires vérifiés | ` : ''}{stats.cities}+ villes | Devis gratuit en 24h
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild size="lg" className="bg-white text-rose-600 hover:bg-stone-100 font-bold text-lg px-8">
@@ -203,8 +203,8 @@ export default function SEOCameroun() {
               <div className="bg-rose-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                 <CheckCircle2 className="w-8 h-8 text-rose-600" />
               </div>
-              <h3 className="font-bold mb-2">Prestataires Vérifiés</h3>
-              <p className="text-sm text-stone-600">Tous nos vendeurs sont vérifiés et évalués par la communauté</p>
+              <h3 className="font-bold mb-2">Prestataires Contrôlés</h3>
+              <p className="text-sm text-stone-600">Le badge « Vérifié » est accordé par notre équipe après contrôle, et les prestataires sont évalués par la communauté</p>
             </div>
 
             <div className="text-center">

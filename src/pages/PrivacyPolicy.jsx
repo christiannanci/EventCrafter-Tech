@@ -69,6 +69,15 @@ export default function PrivacyPolicy() {
                     <li>Adresse IP et type d'appareil</li>
                     <li>Historique de navigation (cookies)</li>
                   </ul>
+
+                  <h3 className="text-lg font-semibold text-stone-800 mt-4 mb-2">1.5 Données de Preuve de Prestation</h3>
+                  <p className="mb-2">Pour sécuriser les paiements, nous collectons lors de la prestation :</p>
+                  <ul className="list-disc ml-6 space-y-1">
+                    <li>La position GPS du prestataire (avec l'heure) au moment du check-in à son arrivée</li>
+                    <li>Les photos et vidéos prises dans l'application, avec leur date, heure et position</li>
+                    <li>Le code de vérification du jour J remis par le client</li>
+                  </ul>
+                  <p className="mt-2">Ces données servent uniquement à prouver la prestation, libérer le paiement et trancher les litiges. La position n'est demandée qu'au moment du check-in et de la prise de photo, avec l'autorisation de votre appareil.</p>
                 </section>
 
                 <section>
@@ -252,6 +261,7 @@ export default function PrivacyPolicy() {
                     <li><strong>Comptes fermés</strong> : 1 an après suppression (pour obligations légales)</li>
                     <li><strong>Données de transaction</strong> : 10 ans (conformité fiscale)</li>
                     <li><strong>Logs de connexion</strong> : 6 mois (sécurité)</li>
+                    <li><strong>Preuves de prestation</strong> (position GPS, photos, code du jour J) : 24 mois après la prestation, ou jusqu'à la fin d'un litige en cours</li>
                   </ul>
                 </section>
 
