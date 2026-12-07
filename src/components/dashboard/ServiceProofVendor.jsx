@@ -6,7 +6,7 @@ import { base44, supabase } from '@/api/apiClient';
 import { UploadFile } from '@/api/integrations';
 import { useToast } from '@/components/ui/use-toast';
 import CameraCapture from './CameraCapture';
-import { MIN_PROOF_PHOTOS, DEADLINES } from '@/config/commerce';
+import { MIN_PROOF_PHOTOS, MIN_PROOF_PHOTOS_EXCEPTION, DEADLINES } from '@/config/commerce';
 import { computeCancellation, onsiteContestDeadline } from '@/lib/cancellation';
 import { commissionRateForContract } from '@/lib/vendorPlan';
 import { advancePaidForContract } from '@/lib/advance';
@@ -127,11 +127,27 @@ export default function ServiceProofVendor({ booking, user, onDone }) {
     } finally { setBusy(false); }
   };
 
+  const requestException = async () => {
+    const reason = window.prompt("Pourquoi cette prestation n'est-elle pas photographiable ? (ex. animation, DJ, MC)");
+    if (!reason || reason.trim().length < 5) return;
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.rpc('request_photo_exception', { p_booking: booking.id, p_reason: reason.trim() });
+      if (error || !data) throw error || new Error('refused');
+      try { const { NotificationService } = await import('@/components/NotificationService'); await NotificationService.sendToAdmins({ title: 'Exception photos demandée', message: `Réservation ${booking.id} : ${reason.trim()}`, type: 'system', link: '/AdminDashboard?tab=cancellations' }); } catch (e) { /* non bloquant */ }
+      toast({ title: 'Demande envoyée', description: "L'administrateur va l'examiner." });
+      await load();
+    } catch (e) { toast({ title: 'Erreur', description: 'Demande impossible.', variant: 'destructive' }); }
+    finally { setBusy(false); }
+  };
+
   const done = !!proof?.code_verified_at;
   const photosN = (proof?.photos || []).length;
+  const exceptionOk = proof?.photo_exception === 'approved';
+  const minPhotos = exceptionOk ? MIN_PROOF_PHOTOS_EXCEPTION : MIN_PROOF_PHOTOS;
   const waitedMin = proof?.checkin_at ? (Date.now() - new Date(proof.checkin_at).getTime()) / 60000 : 0;
   const canDeclareAbsent = proof?.checkin_at && !done && !existingCancel && waitedMin >= DEADLINES.clientAbsentWaitMinutes && photosN >= 1;
-  const canReportCode = proof?.checkin_at && !done && !existingCancel && photosN >= MIN_PROOF_PHOTOS;
+  const canReportCode = proof?.checkin_at && !done && !existingCancel && photosN >= minPhotos;
 
   return (
     <div className="rounded-lg border bg-stone-50 p-3 text-sm space-y-2 w-full">
@@ -142,7 +158,7 @@ export default function ServiceProofVendor({ booking, user, onDone }) {
           {proof?.checkin_at ? 'Check-in fait' : 'Je suis arrivé (check-in)'}
         </Button>
         <Button size="sm" variant="outline" disabled={!proof || done || busy} onClick={() => setCamOpen(true)}>
-          <Camera className="w-4 h-4 mr-1" /> Prendre une photo ({photosN}/{MIN_PROOF_PHOTOS})
+          <Camera className="w-4 h-4 mr-1" /> Prendre une photo ({photosN}/{minPhotos})
         </Button>
       </div>
       <CameraCapture open={camOpen} onOpenChange={setCamOpen} onCapture={addPhoto} />
@@ -151,11 +167,16 @@ export default function ServiceProofVendor({ booking, user, onDone }) {
           <div className="flex items-center gap-2 flex-wrap">
             <KeyRound className="w-4 h-4" />
             <Input inputMode="numeric" maxLength={6} placeholder="Code à 6 chiffres du client" className="w-56 bg-white" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
-            <Button size="sm" onClick={verify} disabled={busy || code.length !== 6 || photosN < MIN_PROOF_PHOTOS}>Valider</Button>
+            <Button size="sm" onClick={verify} disabled={busy || code.length !== 6 || photosN < minPhotos}>Valider</Button>
           </div>
           {progress.total > 1 && <p className="text-xs text-stone-500">Codes validés : {progress.verified}/{progress.total} (un code par jour ou par étape).</p>}
           {progress.total === 0 && <p className="text-xs text-stone-500">Le client n'a pas encore généré son code.</p>}
-          {photosN < MIN_PROOF_PHOTOS && <p className="text-xs text-amber-700">Il manque {MIN_PROOF_PHOTOS - photosN} photo(s) prises dans l'application avant de valider le code.</p>}
+          {photosN < minPhotos && <p className="text-xs text-amber-700">Il manque {minPhotos - photosN} photo(s) prises dans l'application avant de valider le code.</p>}
+          {!exceptionOk && photosN < MIN_PROOF_PHOTOS && proof?.photo_exception !== 'requested' && (
+            <button type="button" className="text-xs underline text-stone-600" onClick={requestException}>Prestation sans lieu ni objet photographiable ? Demander une exception</button>
+          )}
+          {proof?.photo_exception === 'requested' && <p className="text-xs text-stone-600">Exception demandée : l'administrateur doit l'accorder (1 photo suffira).</p>}
+          {proof?.photo_exception === 'rejected' && <p className="text-xs text-red-600">Exception refusée : {MIN_PROOF_PHOTOS} photos sont nécessaires.</p>}
         </div>
       )}
       {done && <p className="text-green-700 flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> Prestation confirmée par le code du client.</p>}

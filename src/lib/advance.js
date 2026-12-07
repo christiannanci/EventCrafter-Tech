@@ -58,3 +58,31 @@ export async function ensureAdvance(booking, contract) {
   } catch (e) { /* notification non bloquante */ }
   return payout;
 }
+
+// Litige gagne par le client : l'avance versee au prestataire doit etre rendue (compte suspendu jusqu'au remboursement).
+export async function flagAdvanceRepayment(booking, reason = "Litige gagné par le client") {
+  try {
+    if (!booking) return null;
+    const contracts = await base44.entities.Contract.filter({ booking_id: booking.id });
+    const contract = contracts?.[0];
+    if (!contract) return null;
+    const advance = await advancePaidForContract(contract.id);
+    if (advance <= 0) return null;
+    const me = await base44.auth.me();
+    const row = await base44.entities.BookingCancellation.create({
+      booking_id: booking.id, contract_id: contract.id, kind: "dispute_client_win", actor_id: me.id,
+      client_id: booking.created_by_id, provider_id: booking.planner_id,
+      total: Number(contract.contract_amount || booking.total_amount) || 0, paid: Number(booking.paid_amount) || 0, advance,
+      share: 0, retained: 0, refund: Number(booking.paid_amount) || 0, commission: 0, rule_key: "dispute_client_win",
+      reason, advance_refund_due: true, status: "approved",
+    });
+    const vp = await base44.entities.VendorProfile.filter({ user_id: booking.planner_id });
+    if (vp?.[0]) await base44.entities.VendorProfile.update(vp[0].id, { account_suspended: true });
+    await base44.entities.Notification.create({
+      user_id: booking.planner_id, title: "Avance à rembourser",
+      message: `Le litige est en faveur du client : l'avance de ${advance.toLocaleString("fr-FR")} FCFA doit être remboursée. Votre compte est suspendu jusqu'au remboursement.`,
+      type: "payment", link: "/VendorDashboard?tab=payments", is_read: false,
+    });
+    return row;
+  } catch (e) { console.error("flagAdvanceRepayment", e); return null; }
+}

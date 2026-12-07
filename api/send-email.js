@@ -3,7 +3,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { to, subject, body } = req.body || {};
+  const { to, subject, body, attachments } = req.body || {};
 
   if (!to || !subject || !body) {
     return res.status(400).json({ error: 'Champs requis manquants: to, subject, body' });
@@ -21,6 +21,9 @@ export default async function handler(req, res) {
         to: [to],
         subject: subject,
         html: body,
+        ...(Array.isArray(attachments) && attachments.length
+          ? { attachments: attachments.slice(0, 3).map((a) => ({ filename: String(a.filename || 'document.pdf'), content: String(a.content || '') })) }
+          : {}),
       }),
     });
 

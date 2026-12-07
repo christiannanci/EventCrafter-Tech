@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { WITHDRAWAL_FEE_FCFA, FREE_WITHDRAWALS_PER_MONTH } from "@/config/commerce";
+import { getWithdrawalFee } from "@/lib/platformSettings";
 import { base44 } from "@/api/apiClient";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,9 @@ export default function VendorPayments({ user, vendorProfile, onUpdate }) {
     const nowD = new Date();
     const withdrawalsThisMonth = (history || []).filter((h) => h.payment_nature === 'withdrawal' && h.transaction_status !== 'rejected' && h.created_date
         && new Date(h.created_date).getMonth() === nowD.getMonth() && new Date(h.created_date).getFullYear() === nowD.getFullYear()).length;
-    const withdrawalFee = withdrawalsThisMonth >= FREE_WITHDRAWALS_PER_MONTH ? WITHDRAWAL_FEE_FCFA : 0;
+    const [feeAmount, setFeeAmount] = useState(WITHDRAWAL_FEE_FCFA);
+    useEffect(() => { getWithdrawalFee().then(setFeeAmount); }, []);
+    const withdrawalFee = withdrawalsThisMonth >= FREE_WITHDRAWALS_PER_MONTH ? feeAmount : 0;
 
     useEffect(() => {
         if (user) {

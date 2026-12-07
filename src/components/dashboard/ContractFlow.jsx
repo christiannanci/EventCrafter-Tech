@@ -283,6 +283,25 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                         });
                     }
                     
+                    // Contrat signe + annexe en PDF, envoye automatiquement aux deux parties
+                    try {
+                        const { buildContractPdfBase64 } = await import('@/lib/contractPdf');
+                        const signedContract = { ...contract, ...updateData, ...formData, cancellation_terms: contract.cancellation_terms || formData.cancellation_terms };
+                        const pdf = await buildContractPdfBase64({ contract: signedContract, providerName, clientName });
+                        const vendorUser = allUsers.find(u => u.id === booking.planner_id);
+                        const recipients = [clientUser?.email, vendorUser?.email].filter(Boolean);
+                        for (const to of recipients) {
+                            await SendEmail({
+                                to,
+                                subject: `Contrat signé ${contract.contract_number || ''} (PDF)`,
+                                body: `Bonjour,\n\nVeuillez trouver ci-joint le contrat ${contract.contract_number || ''} signé par les deux parties, avec son annexe (grille d'évaluation).\n\nCordialement,\nL'équipe EventCrafter`,
+                                attachments: [{ filename: `contrat-${contract.contract_number || 'EventCrafter'}.pdf`, content: pdf }],
+                            });
+                        }
+                    } catch (pdfError) {
+                        console.error('Contract PDF email failed:', pdfError);
+                    }
+
                     toast({ 
                         title: "Contrat Signé & Facture Envoyée!", 
                         description: "La facture a été générée et envoyée par email aux deux parties"

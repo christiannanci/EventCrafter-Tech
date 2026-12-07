@@ -6,6 +6,7 @@ import { base44 } from '@/api/apiClient';
 import { UploadFile } from '@/api/integrations';
 import CancelBookingDialog from './CancelBookingDialog';
 import SampleManager from './SampleManager';
+import ExceptionalCaseActions from './ExceptionalCaseActions';
 import { DEADLINES } from '@/config/commerce';
 import { XCircle, Scale } from 'lucide-react';
 
@@ -73,6 +74,7 @@ export default function BookingLifecycleActions({ booking, role, user, onChange 
           <Button size="sm" onClick={contest} disabled={busy}>Contester la note</Button>
         </div>
       )}
+      <ExceptionalCaseActions booking={booking} role={role} user={user} onChange={onChange} />
       {canCancel && (
         <>
           <Button size="sm" variant="outline" className="border-red-200 text-red-700 hover:bg-red-50" onClick={() => setCancelOpen(true)}>
