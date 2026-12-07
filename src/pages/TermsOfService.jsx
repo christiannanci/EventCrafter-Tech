@@ -1,6 +1,5 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function TermsOfService() {
   return (
@@ -16,7 +15,7 @@ export default function TermsOfService() {
             </p>
           </CardHeader>
           <CardContent>
-            <ScrollArea className="h-[70vh] pr-4">
+            <div className="legal-scroll h-[70vh] pr-4">
               <div className="space-y-6 text-stone-700">
                 
                 <section>
@@ -274,7 +273,7 @@ export default function TermsOfService() {
                 </div>
 
               </div>
-            </ScrollArea>
+            </div>
           </CardContent>
         </Card>
       </div>
