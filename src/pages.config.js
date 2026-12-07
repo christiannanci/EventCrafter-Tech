@@ -51,7 +51,6 @@ import { lazy } from 'react';
 const About = lazy(() => import('./pages/About'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 const AdminGeo = lazy(() => import('./pages/AdminGeo'));
-const AdminMigration = lazy(() => import('./pages/AdminMigration'));
 const AdminPayouts = lazy(() => import('./pages/AdminPayouts'));
 const AdminServiceTypes = lazy(() => import('./pages/AdminServiceTypes'));
 const BudgetTool = lazy(() => import('./pages/BudgetTool'));
@@ -84,7 +83,6 @@ export const PAGES = {
     "About": About,
     "AdminDashboard": AdminDashboard,
     "AdminGeo": AdminGeo,
-    "AdminMigration": AdminMigration,
     "AdminPayouts": AdminPayouts,
     "AdminServiceTypes": AdminServiceTypes,
     "BudgetTool": BudgetTool,

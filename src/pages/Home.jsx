@@ -375,7 +375,7 @@ export default function Home() {
       {/* Vendor Success Section (Stage 2: Interest) */}
       <section className="py-10 sm:py-20 bg-stone-900 text-white" style={{contentVisibility: 'auto', containIntrinsicSize: '0 600px'}}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
+          <div className="grid grid-cols-1 gap-8 sm:gap-12 items-center max-w-3xl mx-auto">
             <div>
               <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6">{t('home.growBusiness')}</h2>
               <p className="text-stone-300 text-lg mb-8">
@@ -414,26 +414,6 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="bg-stone-800 p-5 sm:p-8 rounded-2xl border border-stone-700 relative">
-              <div className="absolute -top-6 -right-6 bg-rose-500 text-white px-4 py-2 rounded-lg font-bold shadow-lg transform rotate-3">
-                {t('home.vendorStory')}
-              </div>
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-16 h-16 bg-stone-600 rounded-full overflow-hidden">
-                  <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=128&h=128&fit=crop&q=75" alt="Prestataire vérifié EventCrafter" loading="lazy" width={64} height={64} />
-                </div>
-                <div>
-                  <div className="font-bold text-xl">Sarah N.</div>
-                  <div className="text-stone-400">{t('home.vendorSpotlightRole')}</div>
-                </div>
-              </div>
-              <p className="text-stone-300 italic text-lg leading-relaxed">
-                "{t('home.vendorQuote')}"
-              </p>
-              <div className="mt-6 flex items-center gap-2 text-rose-400 font-medium">
-                <CheckCircle2 className="w-5 h-5" /> {t('home.verifiedProvider')}
-              </div>
-            </div>
           </div>
         </div>
       </section>
