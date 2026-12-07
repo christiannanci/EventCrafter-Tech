@@ -297,7 +297,7 @@ export default function PrivacyPolicy() {
                       </li>
                       <li className="flex items-center gap-2">
                         <span className="text-xl">📍</span>
-                        <span><strong>Adresse :</strong> Douala, Cameroun</span>
+                        <span><strong>Adresse :</strong> Yaoundé, Cameroun</span>
                       </li>
                     </ul>
                   </div>

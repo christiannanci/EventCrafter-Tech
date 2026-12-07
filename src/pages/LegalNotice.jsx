@@ -37,7 +37,7 @@ export default function LegalNotice() {
                     <p className="mb-2"><strong>Nom de la société :</strong> EventCrafter SARL</p>
                     <p className="mb-2"><strong>Forme juridique :</strong> Société à Responsabilité Limitée (SARL)</p>
                     <p className="mb-2"><strong>Capital social :</strong> 1 000 000 FCFA</p>
-                    <p className="mb-2"><strong>Siège social :</strong> Douala, Cameroun</p>
+                    <p className="mb-2"><strong>Siège social :</strong> Yaoundé, Cameroun</p>
                     <p className="mb-2"><strong>Registre du Commerce :</strong> [À COMPLÉTER]</p>
                     <p className="mb-2"><strong>Numéro d'identification fiscale :</strong> [À COMPLÉTER]</p>
                     <p className="mb-2"><strong>Email :</strong> contact@eventcrafter.com</p>
@@ -235,7 +235,7 @@ export default function LegalNotice() {
                       <li><strong>⚖️ Email juridique :</strong> legal@eventcrafter.com</li>
                       <li><strong>🔒 Email confidentialité :</strong> privacy@eventcrafter.com</li>
                       <li><strong>📞 Téléphone :</strong> +237 670 93 43 78 / +237 690 17 31 93</li>
-                      <li><strong>📍 Adresse postale :</strong> Douala, Cameroun</li>
+                      <li><strong>📍 Adresse postale :</strong> Yaoundé, Cameroun</li>
                     </ul>
                   </div>
                 </section>

@@ -292,7 +292,7 @@ export default function SEOCameroun() {
                 <li>📞 +237 670 93 43 78</li>
                 <li>📞 +237 690 17 31 93</li>
                 <li>📧 contact@eventcrafter.cm</li>
-                <li>📍 Douala, Cameroun</li>
+                <li>📍 Yaoundé, Cameroun</li>
               </ul>
             </div>
           </div>
