@@ -10,7 +10,6 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
-import AfrikpayChecklist from './pages/AfrikpayChecklist';
 import AIAssistant from './pages/AIAssistant';
 import ResetPassword from './pages/ResetPassword';
 import ForgotPassword from './pages/ForgotPassword';
@@ -71,14 +70,6 @@ const AuthenticatedApp = () => {
             }
           />
         ))}
-        <Route
-          path="/AfrikpayChecklist"
-          element={
-            <LayoutWrapper currentPageName="AfrikpayChecklist">
-              <AfrikpayChecklist />
-            </LayoutWrapper>
-          }
-        />
         <Route
           path="/AIAssistant"
           element={
