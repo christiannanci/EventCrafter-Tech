@@ -1,5 +1,5 @@
 import './App.css'
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
@@ -24,6 +24,19 @@ const MainPage = mainPageKey ? Pages[mainPageKey] : <></>;
 const LayoutWrapper = ({ children, currentPageName }) => Layout ?
   <Layout currentPageName={currentPageName}>{children}</Layout>
   : <>{children}</>;
+
+// Pages reservees aux membres inscrits : un visiteur non connecte est renvoye vers la page de connexion/inscription.
+// Pour ouvrir de nouveau une page au public, retirez simplement son nom de cette liste.
+const MEMBERS_ONLY_PAGES = ['About', 'LegalNotice', 'TermsOfService', 'PrivacyPolicy', 'SEOCameroun'];
+
+const MembersOnly = ({ children }) => {
+  const { isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
+  useEffect(() => {
+    if (!isLoadingAuth && !isAuthenticated) navigateToLogin();
+  }, [isLoadingAuth, isAuthenticated]);
+  if (isLoadingAuth || !isAuthenticated) return <PageFallback />;
+  return children;
+};
 
 const PageFallback = () => (
   <div className="fixed inset-0 flex items-center justify-center">
@@ -65,7 +78,7 @@ const AuthenticatedApp = () => {
             path={`/${path}`}
             element={
               <LayoutWrapper currentPageName={path}>
-                <Page />
+                {MEMBERS_ONLY_PAGES.includes(path) ? <MembersOnly><Page /></MembersOnly> : <Page />}
               </LayoutWrapper>
             }
           />
