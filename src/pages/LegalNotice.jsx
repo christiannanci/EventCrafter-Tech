@@ -1,6 +1,5 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Building2, Users, Scale, Globe } from "lucide-react";
 
 export default function LegalNotice() {
@@ -24,7 +23,7 @@ export default function LegalNotice() {
             </div>
           </CardHeader>
           <CardContent>
-            <ScrollArea className="h-[70vh] pr-4">
+            <div className="legal-scroll h-[70vh] pr-4">
               <div className="space-y-6 text-stone-700">
                 
                 <section>
@@ -247,7 +246,7 @@ export default function LegalNotice() {
                 </div>
 
               </div>
-            </ScrollArea>
+            </div>
           </CardContent>
         </Card>
       </div>
