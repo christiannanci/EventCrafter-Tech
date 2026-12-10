@@ -11,6 +11,7 @@ import { NotificationService } from '@/components/NotificationService';
 const BANK_DETAILS = {
   accountHolder: "IMMOBILIERE SONAN",
   bank: "RIB SONAN",
+  accountNumber: "06401341228",
   iban: "CM21 10003 04000 06401341228 80",
   swift: "SGCMCMCX"
 };
@@ -26,10 +27,17 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
   const { toast } = useToast();
 
   const [activeMethod, setActiveMethod] = useState("bank");
+  const [momoOperator, setMomoOperator] = useState("orange");
   const [proofImage, setProofImage] = useState(null);
   const [uploadingProof, setUploadingProof] = useState(false);
 
   const amountToPay = invoice ? invoice.amount : booking.total_amount;
+  const MOMO = {
+    orange: { label: "Orange Money", code: `#150*47*974936*${amountToPay}#` },
+    mtn: { label: "MTN Mobile Money", code: `*126*1*670934378*${amountToPay}#` }
+  };
+  const momo = MOMO[momoOperator];
+  const methodLabel = activeMethod === "bank" ? "Virement Bancaire" : momo.label;
 
   const copyToClipboard = (text, label) => {
     navigator.clipboard.writeText(text);
@@ -80,7 +88,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
           proof_code: proofCode,
           user_id: currentUser.id,
           amount: Number(amountToPay),
-          payment_method: activeMethod === "bank" ? "bank_transfer" : "orange_momo",
+          payment_method: activeMethod === "bank" ? "bank_transfer" : (momoOperator === "mtn" ? "mtn_momo" : "orange_momo"),
           proof_image_url: proofImage,
           phone_number: "",
           status: 'pending'
@@ -110,7 +118,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
           await SendEmail({
             to: admin.email,
             subject: "💰 Nouvelle preuve de paiement à valider",
-            body: `Bonjour ${admin.full_name},\n\nUne nouvelle preuve de paiement nécessite votre validation:\n\nMontant: ${amountToPay?.toLocaleString()} FCFA\nMéthode: ${activeMethod === "bank" ? "Virement Bancaire" : "Mobile Money"}\nType: ${booking ? 'Réservation' : 'Abonnement'}\nCode: ${proofCode}\n\nAccéder au back office: ${window.location.origin}/AdminDashboard\n\nCordialement,\nL'équipe EventCrafter`
+            body: `Bonjour ${admin.full_name},\n\nUne nouvelle preuve de paiement nécessite votre validation:\n\nMontant: ${amountToPay?.toLocaleString()} FCFA\nMéthode: ${methodLabel}\nType: ${booking ? 'Réservation' : 'Abonnement'}\nCode: ${proofCode}\n\nAccéder au back office: ${window.location.origin}/AdminDashboard\n\nCordialement,\nL'équipe EventCrafter`
           });
         }
 
@@ -210,6 +218,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                       {[
                         { label: "Titulaire du compte", value: BANK_DETAILS.accountHolder },
                         { label: "Banque", value: BANK_DETAILS.bank },
+                        { label: "Numéro de compte", value: BANK_DETAILS.accountNumber },
                         { label: "IBAN / RIB", value: BANK_DETAILS.iban },
                         { label: "Code SWIFT / BIC", value: BANK_DETAILS.swift }
                       ].map((field) => (
@@ -247,13 +256,28 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                     <div className="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-orange-200 rounded-lg p-4 space-y-3">
                       <div className="flex items-center gap-2 text-orange-700 font-semibold">
                         <Smartphone className="w-4 h-4" />
-                        Code de paiement USSD Orange Money
+                        Code de paiement USSD {momo.label}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        {[{ id: "orange", name: "Orange" }, { id: "mtn", name: "MTN" }].map((op) => (
+                          <Button
+                            key={op.id}
+                            type="button"
+                            size="sm"
+                            variant={momoOperator === op.id ? "default" : "outline"}
+                            className={momoOperator === op.id ? (op.id === "mtn" ? "bg-yellow-500 hover:bg-yellow-600 text-black" : "bg-orange-500 hover:bg-orange-600 text-white") : ""}
+                            onClick={() => setMomoOperator(op.id)}
+                          >
+                            {op.name}
+                          </Button>
+                        ))}
                       </div>
 
                       <div className="bg-white rounded-lg p-4 border-2 border-orange-300">
                         <p className="text-xs text-stone-600 mb-2">Composez ce code sur votre téléphone:</p>
                         <code className="text-2xl font-bold text-orange-600 block select-all">
-                          #150*47*974936*{amountToPay}#
+                          {momo.code}
                         </code>
                       </div>
 
@@ -266,7 +290,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                         variant="outline"
                         size="sm"
                         className="w-full"
-                        onClick={() => copyToClipboard(`#150*47*974936*${amountToPay}#`, "Code USSD")}
+                        onClick={() => copyToClipboard(momo.code, "Code USSD")}
                       >
                         Copier le code
                       </Button>
