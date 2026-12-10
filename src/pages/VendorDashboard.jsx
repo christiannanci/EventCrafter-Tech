@@ -62,6 +62,7 @@ import { withRateLimit } from '@/components/RateLimiter';
 import { compressImage, isImage, formatFileSize } from '@/components/ImageCompressor';
 import { generateEntityCode, generateSlug } from '@/components/SecurityUtils';
 import { useLanguage } from '@/components/LanguageContext';
+import ProfileCompletionCard from '@/components/ProfileCompletionCard';
 
 export default function VendorDashboard() {
   const [user, setUser] = useState(null);
@@ -616,6 +617,14 @@ export default function VendorDashboard() {
             Publier mon premier service
           </Button>
         </div>
+      )}
+
+      {vendorProfile && (
+        <ProfileCompletionCard
+          vendorProfile={vendorProfile}
+          services={myServices}
+          onAction={(tab, openNew) => { setActiveTab(tab); if (openNew) setIsNewServiceOpen(true); }}
+        />
       )}
 
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-6">
