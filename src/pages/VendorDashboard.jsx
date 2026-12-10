@@ -67,6 +67,10 @@ export default function VendorDashboard() {
   const [user, setUser] = useState(null);
   const [isMembershipDialogOpen, setIsMembershipDialogOpen] = useState(false);
   const [isNewServiceOpen, setIsNewServiceOpen] = useState(false);
+  // Arrivee juste apres l'inscription (?first=1) : on ouvre le catalogue et le formulaire du premier service
+  const isFirstVisit = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('first') === '1';
+  const [activeTab, setActiveTab] = useState(isFirstVisit ? 'listings' : 'dossiers');
+  const [firstServicePrompted, setFirstServicePrompted] = useState(false);
   const [editingService, setEditingService] = useState(null);
   const [sharingService, setSharingService] = useState(null);
   const [justPublished, setJustPublished] = useState(false);
@@ -106,6 +110,17 @@ export default function VendorDashboard() {
     setBookings,
     setLeads
   } = useVendorData(user);
+
+  // Le profil n'est visible des clients que s'il a au moins un service publie (non masque, non suspendu)
+  const visibleServicesCount = (myServices || []).filter(sv => !sv.is_hidden && !sv.is_suspended).length;
+  const profileNotVisible = !loading && !!vendorProfile && visibleServicesCount === 0;
+
+  useEffect(() => {
+    if (isFirstVisit && !loading && vendorProfile && !firstServicePrompted) {
+      setFirstServicePrompted(true);
+      if ((myServices || []).length === 0) setIsNewServiceOpen(true);
+    }
+  }, [isFirstVisit, loading, vendorProfile, myServices, firstServicePrompted]);
 
   const [newService, setNewService] = useState({
     title: "",
@@ -586,7 +601,23 @@ export default function VendorDashboard() {
         vendorProfile={vendorProfile}
         onUpgradeClick={() => setIsMembershipDialogOpen(true)}
       />
-      
+
+      {profileNotVisible && (
+        <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+          <AlertCircle className="w-6 h-6 text-amber-600 shrink-0" />
+          <div className="flex-1">
+            <p className="font-semibold text-amber-900">Votre profil n'est pas encore visible par les clients.</p>
+            <p className="text-sm text-amber-800">Un compte cree ne suffit pas : publiez votre premier service pour apparaitre dans les recherches.</p>
+          </div>
+          <Button
+            className="bg-rose-600 hover:bg-rose-700 shrink-0"
+            onClick={() => { setActiveTab('listings'); setIsNewServiceOpen(true); }}
+          >
+            Publier mon premier service
+          </Button>
+        </div>
+      )}
+
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-6">
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -793,7 +824,7 @@ export default function VendorDashboard() {
         onSuccess={refetch}
       />
 
-      <Tabs defaultValue="dossiers" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="mb-6 overflow-x-auto -mx-4 px-4">
         <TabsList className="w-max min-w-full justify-start bg-stone-100 p-1 gap-0">
           <TabsTrigger value="dossiers" className="px-3 sm:px-6 text-xs sm:text-sm whitespace-nowrap">{t('vendor.tabDossiers')}</TabsTrigger>
