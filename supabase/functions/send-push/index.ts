@@ -34,7 +34,21 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { user_id, title, body, url } = await req.json();
+    // Securite : seul un utilisateur connecte peut declencher une notification.
+    const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    const authClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const { data: authData, error: authErr } = await authClient.auth.getUser(jwt);
+    if (authErr || !authData?.user) {
+      return new Response(JSON.stringify({ error: "Non autorise" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    const input = await req.json();
+    const user_id = input.user_id;
+    const title = String(input.title ?? "").slice(0, 120);
+    const body = String(input.body ?? "").slice(0, 300);
+    // Le lien doit rester un chemin interne du site (pas d'adresse externe).
+    const rawUrl = String(input.url ?? "/");
+    const url = /^\/(?!\/)/.test(rawUrl) ? rawUrl.slice(0, 300) : "/";
 
     if (!user_id || !title) {
       return new Response(

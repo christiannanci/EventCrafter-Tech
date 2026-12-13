@@ -4,9 +4,15 @@ import { supabase } from './apiClient';
 // Upload de fichiers -> implemente via Supabase Storage (bucket "uploads")
 export const UploadFile = async ({ file }) => {
   if (!file) throw new Error('Aucun fichier fourni');
-  const fileExt = file.name.split('.').pop();
+  // Securite : formats et taille limites (le bucket doit aussi les imposer cote Supabase).
+  const ALLOWED = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', pdf: 'application/pdf', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' };
+  const MIME_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'application/pdf': 'pdf', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
+  let fileExt = String(String(file.name || '').split('.').pop() || '').toLowerCase();
+  if (!ALLOWED[fileExt]) fileExt = MIME_EXT[file.type] || fileExt;
+  if (!ALLOWED[fileExt]) throw new Error('Format de fichier non autorise (JPG, PNG, WEBP, PDF, MP4 uniquement)');
+  if (file.size > 60 * 1024 * 1024) throw new Error('Fichier trop volumineux (60 Mo maximum)');
   const fileName = `${crypto.randomUUID()}.${fileExt}`;
-  const { error } = await supabase.storage.from('uploads').upload(fileName, file);
+  const { error } = await supabase.storage.from('uploads').upload(fileName, file, { contentType: ALLOWED[fileExt] });
   if (error) throw error;
   const { data } = supabase.storage.from('uploads').getPublicUrl(fileName);
   return { file_url: data.publicUrl };
@@ -15,9 +21,12 @@ export const UploadFile = async ({ file }) => {
 // Envoi d'email reel via la fonction serverless Vercel (api/send-email.js -> Resend)
 export const SendEmail = async ({ to, subject, body, attachments }) => {
   try {
+    const { data: sess } = await supabase.auth.getSession();
+    const headers = { 'Content-Type': 'application/json' };
+    if (sess?.session?.access_token) headers.Authorization = `Bearer ${sess.session.access_token}`;
     const response = await fetch('/api/send-email', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ to, subject, body, attachments }),
     });
 

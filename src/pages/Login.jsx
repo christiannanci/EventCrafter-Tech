@@ -8,6 +8,7 @@ import { captureRecruitmentParams } from '@/config/recruitment';
 import SocialAuthButtons from '@/components/SocialAuthButtons';
 import { Loader2, Eye, EyeOff } from 'lucide-react';
 
+import { safeInternalLink } from '@/lib/safeLink';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Login() {
@@ -54,7 +55,7 @@ export default function Login() {
       navigate('/AdminDashboard');
     } else {
       const nextUrl = new URLSearchParams(window.location.search).get('next') || '/';
-      navigate(nextUrl);
+      navigate(safeInternalLink(nextUrl));
     }
   };
 

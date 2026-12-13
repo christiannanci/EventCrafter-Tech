@@ -7,6 +7,7 @@ import { base44, supabase } from "@/api/apiClient";
 import { SendEmail } from "@/api/integrations";
 import { toast } from "sonner";
 
+import { safeInternalLink } from '@/lib/safeLink';
 class RealtimeNotificationSystem {
   constructor() {
     this.channels = [];
@@ -68,7 +69,7 @@ class RealtimeNotificationSystem {
           duration: 5000,
           action: notification.link ? {
             label: "Voir",
-            onClick: () => window.location.href = notification.link
+            onClick: () => window.location.href = safeInternalLink(notification.link)
           } : undefined
         });
 
@@ -370,7 +371,7 @@ class RealtimeNotificationSystem {
       if (link) {
         notification.onclick = () => {
           window.focus();
-          window.location.href = link;
+          window.location.href = safeInternalLink(link);
           notification.close();
         };
       }

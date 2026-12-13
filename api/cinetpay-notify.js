@@ -8,8 +8,13 @@ export default async function handler(req, res) {
   try {
     // CinetPay peut envoyer differents noms de champ selon le format ; on couvre les cas courants.
     const body = req.body || {};
-    const merchantTransactionId =
-      body.merchant_transaction_id || body.cpm_trans_id || body.transaction_id;
+    const merchantTransactionId = String(
+      body.merchant_transaction_id || body.cpm_trans_id || body.transaction_id || ''
+    );
+    // Securite : seuls les identifiants que nous generons (BK-/INV- + lettres, chiffres, tirets) sont acceptes.
+    if (merchantTransactionId && !/^(BK|INV)-[A-Za-z0-9]{1,20}-\d{1,8}$/.test(merchantTransactionId)) {
+      return res.status(200).json({ received: true });
+    }
 
     if (!merchantTransactionId) {
       console.error('Notify CinetPay recu sans identifiant de transaction:', body);
@@ -32,6 +37,8 @@ export default async function handler(req, res) {
     }
 
     const supabase = await getSupabaseAdminClient();
+    const paidAmount = Number(statusData.amount ?? statusData.paid_amount ?? NaN);
+    const amountCovers = (expected) => !Number.isFinite(paidAmount) || !Number.isFinite(Number(expected)) || paidAmount + 1 >= Number(expected);
 
     // Le prefixe (BK ou INV) a ete encode dans le merchant_transaction_id lors de l'initialisation.
     const isBooking = merchantTransactionId.startsWith('BK-');
@@ -47,7 +54,7 @@ export default async function handler(req, res) {
         .limit(1);
 
       const booking = bookings && bookings[0];
-      if (booking && booking.status !== 'confirmed' && booking.status !== 'completed') {
+      if (booking && booking.status !== 'confirmed' && booking.status !== 'completed' && amountCovers(booking.total_amount)) {
         await supabase
           .from('booking')
           .update({ status: 'confirmed', payment_status: 'paid' })
@@ -67,12 +74,12 @@ export default async function handler(req, res) {
 
       const { data: invoices } = await supabase
         .from('invoice')
-        .select('id, membership_id, status')
+        .select('*')
         .ilike('id', `${refId}%`)
         .limit(1);
 
       const invoice = invoices && invoices[0];
-      if (invoice && invoice.status !== 'paid') {
+      if (invoice && invoice.status !== 'paid' && amountCovers(invoice.amount ?? invoice.total_amount ?? invoice.amount_due)) {
         await supabase
           .from('invoice')
           .update({ status: 'paid' })

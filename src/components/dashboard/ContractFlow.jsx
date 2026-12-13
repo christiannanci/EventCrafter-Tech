@@ -17,6 +17,9 @@ import { DEADLINES } from '@/config/commerce';
 import { getAdvanceRateForProvider } from '@/lib/advance';
 import { getVendorPlanCode } from '@/lib/vendorPlan';
 
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 export default function ContractFlow({ booking, currentUser, open, onOpenChange, onComplete }) {
     const { toast } = useToast();
     const [step, setStep] = useState(1); // 1: Edit/Create, 2: Review, 3: Sign
@@ -259,7 +262,7 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                     await NotificationService.sendToVendor({
                         vendorId: booking.planner_id,
                         title: "✅ Contrat Signé & Facture Générée",
-                        message: `Le contrat ${contract.contract_number} a été signé par les deux parties. La facture a été envoyée par email.`,
+                        message: `Le contrat ${esc(contract.contract_number)} a été signé par les deux parties. La facture a été envoyée par email.`,
                         type: "contract",
                         link: "/VendorDashboard?tab=dossiers"
                     });
@@ -268,7 +271,7 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                         await base44.entities.Notification.create({
                             user_id: clientUser.id,
                             title: "✅ Contrat Signé - Paiement Requis",
-                            message: `Le contrat ${contract.contract_number} est finalisé. Veuillez procéder au paiement pour confirmer votre réservation.`,
+                            message: `Le contrat ${esc(contract.contract_number)} est finalisé. Veuillez procéder au paiement pour confirmer votre réservation.`,
                             type: "contract",
                             link: "/ClientDashboard",
                             is_read: false
@@ -279,7 +282,7 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                         await SendEmail({
                             to: clientUser.email,
                             subject: "✅ Contrat signé - Paiement requis",
-                            body: `Bonjour ${clientUser.full_name || ''},\n\nLe contrat ${contract.contract_number} a été signé par les deux parties.\n\nVeuillez procéder au paiement pour confirmer votre réservation.\n\nCordialement,\nL'équipe EventCrafter`
+                            body: `Bonjour ${clientUser.full_name || ''},\n\nLe contrat ${esc(contract.contract_number)} a été signé par les deux parties.\n\nVeuillez procéder au paiement pour confirmer votre réservation.\n\nCordialement,\nL'équipe EventCrafter`
                         });
                     }
                     
@@ -293,9 +296,9 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                         for (const to of recipients) {
                             await SendEmail({
                                 to,
-                                subject: `Contrat signé ${contract.contract_number || ''} (PDF)`,
-                                body: `Bonjour,\n\nVeuillez trouver ci-joint le contrat ${contract.contract_number || ''} signé par les deux parties, avec son annexe (grille d'évaluation).\n\nCordialement,\nL'équipe EventCrafter`,
-                                attachments: [{ filename: `contrat-${contract.contract_number || 'EventCrafter'}.pdf`, content: pdf }],
+                                subject: `Contrat signé ${esc(contract.contract_number || '')} (PDF)`,
+                                body: `Bonjour,\n\nVeuillez trouver ci-joint le contrat ${esc(contract.contract_number || '')} signé par les deux parties, avec son annexe (grille d'évaluation).\n\nCordialement,\nL'équipe EventCrafter`,
+                                attachments: [{ filename: `contrat-${esc(contract.contract_number || 'EventCrafter')}.pdf`, content: pdf }],
                             });
                         }
                     } catch (pdfError) {
@@ -342,7 +345,7 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
     const handleDownloadPDF = () => {
         const contractHtml = `<!DOCTYPE html>
 <html lang="fr">
-<head><meta charset="UTF-8"><title>Contrat ${formData.contract_number || 'EC'}</title>
+<head><meta charset="UTF-8"><title>Contrat ${esc(formData.contract_number || 'EC')}</title>
 <style>
   body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 30px; color: #333; }
   h1 { text-align: center; text-transform: uppercase; font-size: 22px; }
@@ -363,38 +366,38 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
 </head>
 <body>
   <h1>Contrat pour Services</h1>
-  <p class="subtitle">Entre <strong>${providerName}</strong> (Prestataire) et <strong>${clientName}</strong> (Client)</p>
+  <p class="subtitle">Entre <strong>${esc(providerName)}</strong> (Prestataire) et <strong>${esc(clientName)}</strong> (Client)</p>
   <div class="section">
     <h2>Informations Générales</h2>
-    <div class="row"><span class="label">Numéro de contrat:</span><span class="value">${formData.contract_number || 'N/A'}</span></div>
-    <div class="row"><span class="label">Point focal:</span><span class="value">${formData.focal_point_name || 'N/A'}</span></div>
-    <div class="row"><span class="label">Contact:</span><span class="value">${formData.focal_point_contact || 'N/A'}</span></div>
-    <div class="row"><span class="label">Date de livraison:</span><span class="value">${formData.delivery_date || 'N/A'}</span></div>
-    <div class="row"><span class="label">Adresse:</span><span class="value">${formData.delivery_address || 'N/A'}</span></div>
-    <div class="row"><span class="label">Délai d'exécution:</span><span class="value">${formData.execution_delay || 'N/A'}</span></div>
+    <div class="row"><span class="label">Numéro de contrat:</span><span class="value">${esc(formData.contract_number || 'N/A')}</span></div>
+    <div class="row"><span class="label">Point focal:</span><span class="value">${esc(formData.focal_point_name || 'N/A')}</span></div>
+    <div class="row"><span class="label">Contact:</span><span class="value">${esc(formData.focal_point_contact || 'N/A')}</span></div>
+    <div class="row"><span class="label">Date de livraison:</span><span class="value">${esc(formData.delivery_date || 'N/A')}</span></div>
+    <div class="row"><span class="label">Adresse:</span><span class="value">${esc(formData.delivery_address || 'N/A')}</span></div>
+    <div class="row"><span class="label">Délai d'exécution:</span><span class="value">${esc(formData.execution_delay || 'N/A')}</span></div>
   </div>
   <div class="section">
     <h2>Détails Financiers</h2>
     <div class="financial">
-      <div class="row"><span class="label">Prix unitaire:</span><span class="value">${formData.negotiated_unit_price || 0} FCFA</span></div>
-      <div class="row"><span class="label">Quantité:</span><span class="value">${formData.quantity || 1} ${formData.negotiated_unit_measure || ''}</span></div>
-      <div class="row"><span class="label">Conditions de paiement:</span><span class="value">${formData.payment_terms || 'N/A'}</span></div>
-      <div class="row" style="border-top:1px solid #ddd;padding-top:10px;margin-top:10px"><span class="label">MONTANT TOTAL:</span><span class="total">${formData.contract_amount || 0} FCFA</span></div>
+      <div class="row"><span class="label">Prix unitaire:</span><span class="value">${esc(formData.negotiated_unit_price || 0)} FCFA</span></div>
+      <div class="row"><span class="label">Quantité:</span><span class="value">${esc(formData.quantity || 1)} ${esc(formData.negotiated_unit_measure || '')}</span></div>
+      <div class="row"><span class="label">Conditions de paiement:</span><span class="value">${esc(formData.payment_terms || 'N/A')}</span></div>
+      <div class="row" style="border-top:1px solid #ddd;padding-top:10px;margin-top:10px"><span class="label">MONTANT TOTAL:</span><span class="total">${esc(formData.contract_amount || 0)} FCFA</span></div>
     </div>
   </div>
   <div class="section">
     <h2>Conditions Légales</h2>
-    <p class="legal">${formData.cancellation_terms || ''}</p>
-    <p class="legal" style="margin-top:10px">${formData.commission_clause || ''}</p>
+    <p class="legal">${esc(formData.cancellation_terms || '')}</p>
+    <p class="legal" style="margin-top:10px">${esc(formData.commission_clause || '')}</p>
   </div>
   <div class="signatures">
     <div class="sig-block">
       <strong>Prestataire</strong>
-      ${contract?.provider_signed_at ? `<p>Signé: ${contract.provider_signature_name || providerName}</p><p style="font-size:11px;color:#666">${new Date(contract.provider_signed_at).toLocaleDateString('fr-FR')}</p>` : '<p style="color:#999;font-style:italic">Non signé</p>'}
+      ${contract?.provider_signed_at ? `<p>Signé: ${esc(contract.provider_signature_name || providerName)}</p><p style="font-size:11px;color:#666">${new Date(contract.provider_signed_at).toLocaleDateString('fr-FR')}</p>` : '<p style="color:#999;font-style:italic">Non signé</p>'}
     </div>
     <div class="sig-block">
       <strong>Client</strong>
-      ${contract?.client_signed_at ? `<p>Signé: ${contract.client_signature_name || clientName}</p><p style="font-size:11px;color:#666">${new Date(contract.client_signed_at).toLocaleDateString('fr-FR')}</p>` : '<p style="color:#999;font-style:italic">Non signé</p>'}
+      ${contract?.client_signed_at ? `<p>Signé: ${esc(contract.client_signature_name || clientName)}</p><p style="font-size:11px;color:#666">${new Date(contract.client_signed_at).toLocaleDateString('fr-FR')}</p>` : '<p style="color:#999;font-style:italic">Non signé</p>'}
     </div>
   </div>
   <div class="footer">Document généré par EventCrafter Marketplace - Valeur légale selon CGU</div>
