@@ -1,3 +1,4 @@
+import { rateLimit } from "./_auth.js";
 // Vercel serverless : proxy securise vers le modele de langage pour EVEN IA (agent avec outils + streaming).
 // Variables d'environnement Vercel : ANTHROPIC_API_KEY (obligatoire)
 //   SUPABASE_URL / SUPABASE_ANON_KEY (ou VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY)
@@ -11,7 +12,6 @@
 
 export const config = { maxDuration: 60 };
 
-const hits = new Map(); // limite par utilisateur (best effort, en memoire)
 
 const obj = (properties = {}, required = []) => ({ type: "object", properties, required, additionalProperties: false });
 const S = (description) => ({ type: "string", description });
@@ -139,9 +139,7 @@ export default async function handler(req, res) {
     const user = await u.json();
 
     const limit = parseInt(process.env.EVEN_AI_HOURLY_LIMIT || "80", 10);
-    const now = Date.now(), arr = (hits.get(user.id) || []).filter(t => now - t < 3600e3);
-    if (arr.length >= limit) return res.status(429).json({ error: "Limite atteinte pour cette heure, reessayez plus tard" });
-    arr.push(now); hits.set(user.id, arr);
+    if (!(await rateLimit(`ai:${user.id}`, limit, 3600e3))) return res.status(429).json({ error: "Limite atteinte pour cette heure, reessayez plus tard" });
 
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     const messages = sanitizeMessages(body.messages);

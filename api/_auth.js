@@ -2,8 +2,8 @@
 
 const buckets = new Map();
 
-// Limiteur simple en memoire (par instance serverless) : suffisant contre les abus basiques.
-export function rateLimit(key, max, windowMs) {
+// Repli local (par instance) utilise si la limitation partagee est indisponible.
+function memoryLimit(key, max, windowMs) {
   const now = Date.now();
   const arr = (buckets.get(key) || []).filter((t) => now - t < windowMs);
   if (arr.length >= max) { buckets.set(key, arr); return false; }
@@ -11,6 +11,24 @@ export function rateLimit(key, max, windowMs) {
   buckets.set(key, arr);
   if (buckets.size > 5000) { for (const [k, v] of buckets) if (!v.length || now - v[v.length - 1] > windowMs) buckets.delete(k); }
   return true;
+}
+
+// Limitation de debit PARTAGEE entre toutes les instances (fonction SQL check_rate_limit dans Supabase).
+// Si la base est injoignable ou la fonction absente, on retombe sur la limite locale : le service reste disponible.
+export async function rateLimit(key, max, windowMs) {
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || process.env.URL_SUPABASE_VITE;
+  const svc = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (url && svc) {
+    try {
+      const r = await fetch(`${url}/rest/v1/rpc/check_rate_limit`, {
+        method: 'POST',
+        headers: { apikey: svc, Authorization: `Bearer ${svc}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_key: String(key).slice(0, 200), p_max: max, p_window_seconds: Math.round(windowMs / 1000) }),
+      });
+      if (r.ok) return (await r.json()) === true;
+    } catch { /* repli local */ }
+  }
+  return memoryLimit(key, max, windowMs);
 }
 
 export function clientIp(req) {
