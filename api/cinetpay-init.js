@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     // Securite : connexion obligatoire ; le montant est relu en base, jamais pris tel quel du navigateur.
     const user = await getAuthUser(req);
     if (!user) return res.status(401).json({ error: 'Connexion requise' });
-    if (!rateLimit(`pay:${user.id}`, 20, 3600e3)) return res.status(429).json({ error: 'Trop de tentatives, reessayez plus tard' });
+    if (!await rateLimit(`pay:${user.id}`, 20, 3600e3)) return res.status(429).json({ error: 'Trop de tentatives, reessayez plus tard' });
 
     const {
       amount: _clientAmount,

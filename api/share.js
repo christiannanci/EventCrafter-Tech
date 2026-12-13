@@ -1,12 +1,15 @@
 // Page de partage d'un service : renvoie les balises Open Graph (titre, description, photo)
 // lues par Facebook / WhatsApp, puis redirige les visiteurs vers la fiche du service.
 // Utilisation : https://www.eventcraftercm.com/api/share?id=<id du service>
+import { rateLimit, clientIp } from "./_auth.js";
+
 const SITE = process.env.SITE_URL || "https://www.eventcraftercm.com";
 const FALLBACK_IMG = "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&q=80";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export default async function handler(req, res) {
+  if (!(await rateLimit(`share:${clientIp(req)}`, 120, 60e3))) { res.statusCode = 429; res.setHeader("Retry-After", "60"); return res.end("Trop de requetes"); }
   const id = String(req.query?.id || "").trim();
   const valid = /^[A-Za-z0-9_-]{1,64}$/.test(id);
   const target = valid ? `${SITE}/ServiceDetails?id=${encodeURIComponent(id)}` : SITE;

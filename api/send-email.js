@@ -31,10 +31,10 @@ export default async function handler(req, res) {
     if (!PUBLIC_RECIPIENTS.has(recipient)) {
       return res.status(401).json({ error: 'Connexion requise' });
     }
-    if (!rateLimit(`anon:${clientIp(req)}`, 5, 3600e3)) {
+    if (!await rateLimit(`anon:${clientIp(req)}`, 5, 3600e3)) {
       return res.status(429).json({ error: 'Trop de messages, reessayez plus tard' });
     }
-  } else if (!rateLimit(`user:${user.id}`, 60, 3600e3)) {
+  } else if (!await rateLimit(`user:${user.id}`, 60, 3600e3)) {
     return res.status(429).json({ error: 'Limite d\'envoi atteinte, reessayez plus tard' });
   }
 
