@@ -11,6 +11,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useLanguage } from '@/components/LanguageContext';
 
+import { safeInternalLink } from '@/lib/safeLink';
 export default function NotificationBell({ user }) {
   const { t } = useLanguage();
   const [notifications, setNotifications] = useState([]);
@@ -133,7 +134,7 @@ export default function NotificationBell({ user }) {
   const handleNotificationClick = (notification) => {
     markAsRead(notification);
     if (notification.link) {
-      window.location.href = notification.link;
+      window.location.href = safeInternalLink(notification.link);
     }
   };
 

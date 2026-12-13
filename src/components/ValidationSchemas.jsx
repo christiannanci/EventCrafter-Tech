@@ -92,7 +92,7 @@ export function validateData(schema, data) {
     return { success: true, errors: null };
   } catch (error) {
     const errors = {};
-    error.errors.forEach(err => {
+    (error.issues || error.errors || []).forEach(err => {
       errors[err.path[0]] = err.message;
     });
     return { success: false, errors };

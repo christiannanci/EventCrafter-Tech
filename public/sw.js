@@ -114,7 +114,8 @@ self.addEventListener('push', (event) => {
 // Clic sur la notification : ouvre l'app sur la bonne page, ou focus un onglet existant
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = event.notification.data?.url || '/';
+  const rawUrl = String(event.notification.data?.url || '/');
+  const targetUrl = /^\/(?![\/\\])/.test(rawUrl) ? rawUrl : '/'; // securite : pages internes uniquement
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
