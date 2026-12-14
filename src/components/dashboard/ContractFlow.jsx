@@ -16,6 +16,7 @@ import { articleCommission, buildContractClauses } from '@/config/contractClause
 import { DEADLINES } from '@/config/commerce';
 import { getAdvanceRateForProvider } from '@/lib/advance';
 import { getVendorPlanCode } from '@/lib/vendorPlan';
+import LocationPicker from '@/components/LocationPicker';
 
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -165,8 +166,8 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
             });
             const data = { ...formData, ...clauses };
             // Si la migration "commission par plan" n'est pas encore appliquee, on reessaie sans les nouvelles colonnes.
-            const withoutNewCols = (({ commission_rate, plan_code, ...rest }) => rest)(data);
-            const isMissingCol = (e) => /commission_rate|plan_code/.test(String(e?.message || e?.details || ""));
+            const withoutNewCols = (({ commission_rate, plan_code, delivery_lat, delivery_lng, ...rest }) => rest)(data);
+            const isMissingCol = (e) => /commission_rate|plan_code|delivery_lat|delivery_lng/.test(String(e?.message || e?.details || ""));
             if (contract) {
                 try { savedContract = await base44.entities.Contract.update(contract.id, data); }
                 catch (e) { if (!isMissingCol(e)) throw e; savedContract = await base44.entities.Contract.update(contract.id, withoutNewCols); }
@@ -513,6 +514,13 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                                         <Input 
                                             value={formData.delivery_address || ''} 
                                             onChange={e => setFormData({...formData, delivery_address: e.target.value})}
+                                        />
+                                    </div>
+                                    <div className="col-span-2 space-y-2">
+                                        <Label>Lieu exact sur la carte (sert à vérifier l'arrivée du prestataire)</Label>
+                                        <LocationPicker
+                                            value={formData.delivery_lat != null && formData.delivery_lng != null ? { lat: formData.delivery_lat, lng: formData.delivery_lng } : null}
+                                            onChange={(p) => setFormData({ ...formData, delivery_lat: p.lat, delivery_lng: p.lng })}
                                         />
                                     </div>
                                 </div>

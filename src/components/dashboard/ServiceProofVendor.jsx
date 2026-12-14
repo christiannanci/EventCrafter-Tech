@@ -49,10 +49,24 @@ export default function ServiceProofVendor({ booking, user, onDone }) {
     const c = await getPos();
     if (!c) { setBusy(false); toast({ title: 'Position refusée', description: "Autorisez la localisation pour faire le check-in.", variant: 'destructive' }); return; }
     try {
-      const data = { checkin_at: new Date().toISOString(), checkin_lat: c.latitude, checkin_lng: c.longitude, checkin_accuracy: c.accuracy };
-      if (proof) await base44.entities.ServiceProof.update(proof.id, data);
-      else await base44.entities.ServiceProof.create({ booking_id: booking.id, provider_id: user.id, ...data });
-      toast({ title: 'Check-in enregistré', description: 'Votre arrivée est horodatée.' });
+      // Le serveur fixe l'heure, controle la precision et la distance au lieu : le navigateur ne decide plus.
+      const { data: r, error } = await supabase.rpc('record_checkin', { p_booking: booking.id, p_lat: c.latitude, p_lng: c.longitude, p_accuracy: c.accuracy });
+      if (error) throw error;
+      if (r?.status === 'refused') {
+        const msg = {
+          precision: `Signal GPS trop faible (${Math.round(r.accuracy || 0)} m de marge). Sortez à l'air libre et réessayez.`,
+          distance: `Vous êtes à ${r.distance_m >= 1000 ? (r.distance_m / 1000).toFixed(1).replace('.', ',') + ' km' : r.distance_m + ' m'} du lieu de la prestation. Rendez-vous sur place pour faire le check-in.`,
+          window: "Le check-in n'est possible que le jour de l'événement (à partir de 3 h avant).",
+          not_allowed: "Vous n'êtes pas le prestataire de cette réservation.",
+        }[r.reason] || 'Check-in refusé.';
+        toast({ title: 'Check-in refusé', description: msg, variant: 'destructive' });
+      } else if (r?.status === 'far') {
+        toast({ title: 'Check-in enregistré (position éloignée)', description: `Vous êtes à ${r.distance_m} m du lieu indiqué. L'arbitre en sera informé.` });
+      } else if (r?.status === 'unverified') {
+        toast({ title: 'Check-in enregistré', description: "Le lieu exact n'est pas renseigné : la position n'a pas pu être vérifiée." });
+      } else {
+        toast({ title: 'Check-in validé', description: `Votre arrivée est horodatée (à ${r?.distance_m ?? 0} m du lieu).` });
+      }
       await load();
     } catch (e) { toast({ title: 'Erreur', description: "Check-in impossible.", variant: 'destructive' }); }
     finally { setBusy(false); }

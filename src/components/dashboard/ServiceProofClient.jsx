@@ -98,7 +98,7 @@ export default function ServiceProofClient({ booking, user }) {
         )}
         {proof && (
           <ul className="text-xs text-stone-700 space-y-1 pt-1 border-t border-amber-200">
-            <li className="flex items-center gap-1"><MapPin className="w-3 h-3" /> Check-in : {proof.checkin_at ? new Date(proof.checkin_at).toLocaleString('fr-FR') : 'pas encore'}</li>
+            <li className="flex items-center gap-1"><MapPin className="w-3 h-3" /> Check-in : {proof.checkin_at ? new Date(proof.checkin_at).toLocaleString('fr-FR') : 'pas encore'}{proof.checkin_at && proof.checkin_status === 'ok' ? ' - sur place (' + (proof.checkin_distance_m ?? 0) + ' m du lieu)' : ''}{proof.checkin_status === 'far' ? ' - position éloignée (' + proof.checkin_distance_m + ' m du lieu)' : ''}{proof.checkin_at && proof.checkin_status === 'unverified' ? ' - position non vérifiée (lieu non placé sur la carte)' : ''}</li>
             <li className="flex items-center gap-1"><Camera className="w-3 h-3" /> Photos : {photosN} (minimum {MIN_PROOF_PHOTOS})</li>
             <li className="flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Code validé : {proof.code_verified_at ? new Date(proof.code_verified_at).toLocaleString('fr-FR') : 'non'}</li>
           </ul>
