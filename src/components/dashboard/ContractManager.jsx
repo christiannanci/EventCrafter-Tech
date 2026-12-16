@@ -10,6 +10,10 @@ import { base44 } from "@/api/apiClient";
 import { FileSignature, PenLine, CheckCircle2, AlertCircle, Download } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/components/ui/use-toast";
+import { buildContractClauses } from "@/config/contractClauses";
+import { commissionRateForPlan, DEADLINES } from "@/config/commerce";
+import { getAdvanceRateForProvider } from "@/lib/advance";
+import { getVendorPlanCode } from "@/lib/vendorPlan";
 
 export default function ContractManager({ booking, currentUser, onUpdate }) {
     const { toast } = useToast();
@@ -116,11 +120,21 @@ export default function ContractManager({ booking, currentUser, onUpdate }) {
         setLoading(true);
         try {
             let savedContract;
+            if (contract?.status === 'signed') throw new Error('Un contrat signe ne peut plus etre modifie.');
+            const planCode = formData.plan_code || await getVendorPlanCode(booking.planner_id);
+            const commissionRate = Number(formData.commission_rate) > 0 ? Number(formData.commission_rate) : commissionRateForPlan(planCode);
+            const advanceRateValue = Number(formData.advance_rate) > 0 ? Number(formData.advance_rate) : await getAdvanceRateForProvider(booking.planner_id, booking.event_date ? (new Date(booking.event_date).getTime() - Date.now()) / 86400000 <= DEADLINES.expressMaxDays : false);
+            const mandatoryClauses = buildContractClauses({ ...formData, provider_name: providerName, client_name: clientName,
+                service_type: booking.service_type || booking.service_name || booking.title, event_time: booking.event_time,
+                delivery_date: formData.delivery_date || booking.event_date, delivery_address: formData.delivery_address || booking.event_location || booking.location,
+                deliverables: booking.deliverables || booking.description || booking.details || formData.deliverables || '',
+                commission_rate: commissionRate, plan_code: planCode, advance_rate: advanceRateValue });
+            const data = { ...formData, ...mandatoryClauses, commission_rate: commissionRate, plan_code: planCode, advance_rate: advanceRateValue };
             if (contract) {
-                savedContract = await base44.entities.Contract.update(contract.id, formData);
+                savedContract = await base44.entities.Contract.update(contract.id, data);
                 toast({ title: "Contrat Mis à Jour", description: "Modifications sauvegardées avec succès." });
             } else {
-                savedContract = await base44.entities.Contract.create(formData);
+                savedContract = await base44.entities.Contract.create(data);
                 toast({ title: "Contrat Créé", description: "Brouillon de contrat créé." });
             }
             setContract(savedContract);
