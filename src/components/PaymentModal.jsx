@@ -46,7 +46,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
       .catch(() => {});
   }, [isOpen, booking?.created_by_id]);
 
-  // Reservation : on paie la prochaine tranche (10 / 50 / 40 selon le delai avant l'evenement)
+  // Les réservations marketplace utilisent le plan fixe 10 / 50 / 40 (hors règle client récidiviste).
   const plan = !invoice && booking && !amountOverride
     ? paymentPlan({
         forceFull: repeatOffender,
@@ -55,7 +55,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
         daysBeforeEvent: booking.event_date ? Math.ceil((new Date(booking.event_date).getTime() - Date.now()) / 86400000) : 30,
       })
     : null;
-  const fixedInstallment = !invoice && !amountOverride && booking?.installment_plan === '10_50_40';
+  const fixedInstallment = !invoice && !amountOverride && !repeatOffender && booking?.installment_plan === '10_50_40';
   const fixedTotal = Number(booking?.total_amount) || 0;
   const fixedPaid = Number(booking?.paid_amount) || 0;
   const firstTarget = Math.round(fixedTotal * 0.10);
