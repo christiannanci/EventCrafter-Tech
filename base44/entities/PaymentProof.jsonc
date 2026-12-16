@@ -32,7 +32,11 @@
     },
     "proof_image_url": {
       "type": "string",
-      "description": "URL to the payment receipt/proof image"
+      "description": "URL to the payment receipt/proof file"
+    },
+    "proof_file_type": {
+      "type": "string",
+      "description": "MIME type of the uploaded payment proof (image or PDF)"
     },
     "phone_number": {
       "type": "string",
