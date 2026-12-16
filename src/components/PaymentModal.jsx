@@ -137,9 +137,6 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
         if (invoice?.membership_id) proofData.membership_id = invoice.membership_id;
 
         await base44.entities.PaymentProof.create(proofData);
-        if (booking?.id) {
-          await base44.entities.Booking.update(booking.id, { payment_status: 'proof_pending' });
-        }
 
         const allUsers = await base44.entities.User.list();
         const adminUsers = allUsers.filter(u => u.role === 'admin');
