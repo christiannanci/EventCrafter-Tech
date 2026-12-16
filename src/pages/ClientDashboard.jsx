@@ -857,8 +857,10 @@ export default function ClientDashboard() {
                                           {vendor?.business_name || t('clientDashboard.vendor')}
                                         </p>
                                         {booking.total_amount > 0 && (
-                                          <p className="text-sm font-semibold text-green-600">
-                                            {booking.total_amount?.toLocaleString()}
+                                           <p className="text-sm font-semibold text-green-600">
+                                             {booking.total_amount?.toLocaleString()} FCFA
+                                           </p>
+                                         )}
                                          {hasPendingPaymentProof && <p className="text-xs font-medium text-amber-700">Justificatif en attente de validation</p>} FCFA
                                           </p>
                                         )}
@@ -1010,18 +1012,7 @@ export default function ClientDashboard() {
                                   <DollarSign className="w-4 h-4 mr-2" /> Payer la prochaine échéance
                                 </Button>
                               )}
-                              {booking.event_time && <p className="text-sm text-stone-600">Heure de l’événement : {booking.event_time}</p>}
-                              {booking.installment_plan === '10_50_40' && (
-                                <div className="mt-2 text-xs text-stone-500">
-                                  Payé : {(Number(booking.paid_amount) || 0).toLocaleString()} / {(Number(booking.total_amount) || 0).toLocaleString()} FCFA
-                                  {booking.payment_status === 'proof_pending' && <span className="ml-2 font-semibold text-amber-700">Preuve en attente de validation</span>}
-                                </div>
-                              )}
-                              {booking.installment_plan === '10_50_40' && Number(booking.paid_amount || 0) < Number(booking.total_amount || 0) && booking.payment_status !== 'proof_pending' && (
-                                <Button size="sm" className="mt-3 bg-green-600 hover:bg-green-700 text-white" onClick={() => setSelectedPaymentBooking(booking)}>
-                                  <DollarSign className="w-4 h-4 mr-2" /> Payer la prochaine échéance
-                                </Button>
-                              )}
+
                             </div>
                           </div>
                         </div>
