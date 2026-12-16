@@ -496,6 +496,7 @@ L'équipe EventCrafter`
     return !!(b?.event_date && (new Date(b.event_date).getTime() - Date.now()) / 86400000 <= DEADLINES.expressMaxDays);
   };
   const feeRange = (proof) => {
+    if (proof.payment_method === "bank_transfer") return "Frais bancaires à confirmer";
     const key = String(proof.payment_method || '').includes('mtn') ? 'mtn_momo' : String(proof.payment_method || '').includes('cinetpay') ? 'cinetpay' : 'orange_momo';
     const [lo, hi] = OPERATOR_FEES[key];
     return `${Math.round(proof.amount * lo).toLocaleString()} - ${Math.round(proof.amount * hi).toLocaleString()} FCFA`;
@@ -556,7 +557,7 @@ L'équipe EventCrafter`
                             <p className="text-red-700 font-semibold">⚡ EXPRESS : à valider en moins de {EXPRESS_VALIDATION_HOURS} h (reçu il y a {Math.round((Date.now() - new Date(proof.created_date).getTime()) / 60000)} min)</p>
                           )}
                           <p>Montant: <strong>{proof.amount?.toLocaleString()} FCFA</strong> <span className="text-xs text-stone-400">(frais opérateur estimés : {feeRange(proof)})</span></p>
-                          <p>Méthode: {proof.payment_method}</p>
+                          <p>Méthode: {proof.payment_method === "bank_transfer" ? "Virement bancaire" : proof.payment_method === "mtn_momo" ? "MTN Mobile Money" : proof.payment_method === "orange_momo" ? "Orange Money" : proof.payment_method}</p>
                           <p>Téléphone: {proof.phone_number || 'Non renseigné'}</p>
                           <p>Date: {new Date(proof.created_date).toLocaleString()}</p>
                         </div>
@@ -616,7 +617,7 @@ L'équipe EventCrafter`
                     </div>
                   )}
                   <div><strong>Montant:</strong> {selectedProof.amount?.toLocaleString()} FCFA</div>
-                  <div><strong>Méthode:</strong> {selectedProof.payment_method}</div>
+                  <div><strong>Méthode:</strong> {selectedProof.payment_method === "bank_transfer" ? "Virement bancaire" : selectedProof.payment_method === "mtn_momo" ? "MTN Mobile Money" : selectedProof.payment_method === "orange_momo" ? "Orange Money" : selectedProof.payment_method}</div>
                   <div><strong>Téléphone:</strong> {selectedProof.phone_number || 'Non renseigné'}</div>
                   <div><strong>Date:</strong> {new Date(selectedProof.created_date).toLocaleString()}</div>
                 </div>
@@ -625,15 +626,11 @@ L'équipe EventCrafter`
               <div>
                 <h4 className="font-semibold mb-2">Preuve de paiement:</h4>
                 {selectedProof.proof_image_url && !proofImageError ? (
-                  <img
-                    src={selectedProof.proof_image_url}
-                    alt="Payment proof"
-                    className="w-full rounded-lg border max-h-[500px] object-contain bg-stone-50"
-                    onError={() => {
-                      console.error("Failed to load image:", selectedProof.proof_image_url);
-                      setProofImageError(true);
-                    }}
-                  />
+                  selectedProof.payment_method === "bank_transfer" && /\.pdf($|\?)/i.test(selectedProof.proof_image_url) ? (
+                    <a href={selectedProof.proof_image_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-blue-700 underline"><ImageIcon className="w-4 h-4" /> Ouvrir le justificatif bancaire PDF</a>
+                  ) : (
+                    <img src={selectedProof.proof_image_url} alt="Payment proof" className="w-full rounded-lg border max-h-[500px] object-contain bg-stone-50" onError={() => setProofImageError(true)} />
+                  )
                 ) : selectedProof.proof_image_url && proofImageError ? (
                   <div className="p-8 text-center text-red-500 border border-red-200 rounded-lg bg-red-50">
                     <p>⚠️ Impossible de charger l'image</p>
