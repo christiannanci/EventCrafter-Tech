@@ -139,7 +139,7 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                     commission_rate: commissionRate,
                     plan_code: planCode,
                     jurisdiction_clause: "En cas d'impasse dans les négociations ou de litige persistant, les tribunaux compétents seront ceux du ressort du siège social de la plateforme EventCrafter.",
-                    ...buildContractClauses({ provider_name: providerName, client_name: clientName, service_type: booking.service_type || booking.service_name || booking.title, delivery_date: booking.event_date, event_time: booking.event_time, delivery_address: booking.event_location || booking.location, sample_date: sampleDate, advance_rate: advanceRateValue, contract_amount: Math.max(0, (booking.total_amount || 0) - samplePrice), negotiated_unit_price: booking.requested_unit_price || 0, quantity: booking.quantity || 1, commission_rate: commissionRate, plan_code: planCode }),
+                    ...buildContractClauses({ provider_name: providerName, client_name: clientName, service_type: booking.service_type || booking.service_name || booking.title, delivery_date: booking.event_date, event_time: booking.event_time, delivery_address: booking.event_location || booking.location, deliverables: booking.deliverables || booking.description || booking.details || '', sample_date: sampleDate, advance_rate: advanceRateValue, contract_amount: Math.max(0, (booking.total_amount || 0) - samplePrice), negotiated_unit_price: booking.requested_unit_price || 0, quantity: booking.quantity || 1, commission_rate: commissionRate, plan_code: planCode }),
                 });
                 setStep(1);
             }

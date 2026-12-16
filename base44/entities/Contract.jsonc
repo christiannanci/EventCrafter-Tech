@@ -112,9 +112,17 @@
     "cancellation_terms": {
       "type": "string"
     },
-    "commission_clause": {
-      "type": "string"
-    }
+    "commission_clause": { "type": "string" },
+    "commission_rate": { "type": "number" },
+    "plan_code": { "type": "string", "enum": ["basic", "premium", "gold"] },
+    "advance_rate": { "type": "number" },
+    "event_time": { "type": "string" },
+    "deliverables": { "type": "string" },
+    "sample_date": { "type": "string" },
+    "delivery_lat": { "type": "number" },
+    "delivery_lng": { "type": "number" },
+    "provider_signature_name": { "type": "string" },
+    "client_signature_name": { "type": "string" }
   },
   "required": [
     "contract_number"

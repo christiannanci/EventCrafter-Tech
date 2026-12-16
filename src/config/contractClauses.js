@@ -1,6 +1,6 @@
 // Clauses ajoutees automatiquement a chaque contrat (modele de la proposition finale).
 // Les taux et delais viennent de src/config/commerce.js : ne jamais les ecrire en dur ici.
-import { formatPercent } from "@/config/commerce";
+import { formatPercent, commissionRateForPlan, MIN_PROOF_PHOTOS } from "@/config/commerce";
 
 const PLAN_LABEL = { basic: "Basic", premium: "Premium", gold: "Gold" };
 
@@ -8,7 +8,7 @@ const PLAN_LABEL = { basic: "Basic", premium: "Premium", gold: "Gold" };
 export function articleCommission({ rate, plan }) {
   return (
     `Article 5 - Commission.\n` +
-    `EventCrafter percoit une commission de ${formatPercent(rate)} (plan ${PLAN_LABEL[plan] || "Basic"}) sur la somme effectivement versee au prestataire. ` +
+    `EventCrafter percoit une commission de ${formatPercent(Number(rate) > 0 ? Number(rate) : commissionRateForPlan(plan))} (plan ${PLAN_LABEL[plan] || "Basic"}) sur la somme effectivement versee au prestataire. ` +
     `Aucune commission n'est retenue au client lorsque le prestataire est reconnu en faute.`
   );
 }
@@ -62,7 +62,7 @@ export function buildContractClauses(c = {}) {
   const art2 =
     `Article 2 - Prix et echeancier.\nLe prix total est de ${fcfa(total)}. Le client paie sur le compte sequestre EventCrafter selon l'echeancier suivant : ${schedule}. Le prestataire recoit une avance de ${pct(advRate)}, soit ${fcfa(total * advRate)}, a la signature du contrat. Le solde est verse apres la prestation, selon l'article 4.`;
   const art3 =
-    "Article 3 - Preuve de la prestation.\nLe prestataire effectue un check-in GPS a son arrivee, prend des photos dans l'application et saisit le code a 6 chiffres remis par le client une fois le service rendu.";
+    `Article 3 - Preuve de la prestation.\nLe prestataire effectue un check-in GPS a son arrivee, prend au moins ${MIN_PROOF_PHOTOS} photos directement dans l'application pendant la prestation et saisit le code a 6 chiffres remis par le client une fois le service rendu.`;
   const art4 =
     `Article 4 - Grille d'evaluation.\nLa prestation est evaluee selon la grille de 10 points annexee au present contrat. Le client la remplit dans les ${DEADLINES.gridFillHours} h suivant l'evenement ; a defaut, le score est de 100 %. Score de ${pct(GRID_THRESHOLDS.full)} ou plus : paiement integral. De ${pct(GRID_THRESHOLDS.proportional)} a ${pct(GRID_THRESHOLDS.full - 0.01)} : paiement proportionnel, le reste etant rembourse au client. Moins de ${pct(GRID_THRESHOLDS.proportional)} : litige examine par EventCrafter. Toute note inferieure doit etre justifiee par une preuve ; le prestataire peut contester sous ${DEADLINES.vendorContestHours} h.`;
   const art5 = articleCommission({ rate: c.commission_rate, plan: c.plan_code });
