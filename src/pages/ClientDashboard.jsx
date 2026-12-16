@@ -740,12 +740,12 @@ export default function ClientDashboard() {
           {selectedPaymentBooking && (
             <PaymentModal
               booking={selectedPaymentBooking}
-              isOpen={!!selectedPaymentBooking}
-              onClose={() => setSelectedPaymentBooking(null)}
-              onSuccess={() => {
+              open={!!selectedPaymentBooking}
+              onOpenChange={(open) => { if (!open) setSelectedPaymentBooking(null); }}
+              onPaymentComplete={() => {
                 setSelectedPaymentBooking(null);
                 queryClient.invalidateQueries(['bookings']);
-                toast({ title: t('clientDashboard.paymentSuccess') });
+                toast({ title: "Preuve de paiement envoyée", description: "Votre paiement sera visible après validation par l'équipe." });
               }}
             />
           )}
@@ -883,7 +883,7 @@ export default function ClientDashboard() {
 
                                       {booking.status !== 'draft' && (
                                        <>
-                                         {(booking.status === 'awaiting_payment' || booking.status === 'contract_pending') && (
+                                         {(booking.status === 'awaiting_payment' || booking.status === 'contract_pending' || (booking.installment_plan === '10_50_40' && Number(booking.paid_amount || 0) < Number(booking.total_amount || 0) && booking.payment_status !== 'proof_pending')) && (
                                            <Button 
                                              size="sm" 
                                              className="bg-green-600 hover:bg-green-700 text-white w-full md:w-auto justify-center"
@@ -990,6 +990,18 @@ export default function ClientDashboard() {
                                 <p className="text-xs text-stone-400 mt-2 bg-stone-100 p-2 rounded italic">
                                   "{booking.notes}"
                                 </p>
+                              )}
+                              {booking.event_time && <p className="text-sm text-stone-600">Heure de l’événement : {booking.event_time}</p>}
+                              {booking.installment_plan === '10_50_40' && (
+                                <div className="mt-2 text-xs text-stone-500">
+                                  Payé : {(Number(booking.paid_amount) || 0).toLocaleString()} / {(Number(booking.total_amount) || 0).toLocaleString()} FCFA
+                                  {booking.payment_status === 'proof_pending' && <span className="ml-2 font-semibold text-amber-700">Preuve en attente de validation</span>}
+                                </div>
+                              )}
+                              {booking.installment_plan === '10_50_40' && Number(booking.paid_amount || 0) < Number(booking.total_amount || 0) && booking.payment_status !== 'proof_pending' && (
+                                <Button size="sm" className="mt-3 bg-green-600 hover:bg-green-700 text-white" onClick={() => setSelectedPaymentBooking(booking)}>
+                                  <DollarSign className="w-4 h-4 mr-2" /> Payer la prochaine échéance
+                                </Button>
                               )}
                             </div>
                           </div>
