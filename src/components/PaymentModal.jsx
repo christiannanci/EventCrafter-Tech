@@ -432,7 +432,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                   </div>
                 </div>
 
-                <Button type="submit" className="w-full bg-rose-600 hover:bg-rose-700 h-11 mt-6" disabled={loading || (fixedInstallment && amountToPay <= 0)}
+                <Button type="submit" className="w-full bg-rose-600 hover:bg-rose-700 h-11 mt-6" disabled={loading || (fixedInstallment && amountToPay <= 0)}>
                   {loading ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...
