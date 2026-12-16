@@ -10,6 +10,7 @@ import { NotificationService } from '@/components/NotificationService';
 import { paymentPlan, REPEAT_ONSITE_LIMIT } from '@/config/commerce';
 
 const MTN_MOMO_NUMBER = "670 93 43 78";
+const BANK_ACCOUNT_NUMBER = "06401341228";
 
 export default function PaymentModal({ booking, invoice, onPaymentComplete, label = "Proceed to Payment", open, onOpenChange, amountOverride, proofPrefix = 'PROOF' }) {
   const [internalOpen, setInternalOpen] = useState(false);
@@ -23,6 +24,8 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
 
   const [activeMethod, setActiveMethod] = useState("orange");
   const [proofImage, setProofImage] = useState(null);
+  const [proofMimeType, setProofMimeType] = useState("");
+  const [proofFileName, setProofFileName] = useState("");
   const [uploadingProof, setUploadingProof] = useState(false);
 
   // Client qui a annule plusieurs fois sur place : 100 % a la reservation
@@ -53,12 +56,20 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
   const handleProofUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    const allowed = file.type.startsWith("image/") || file.type === "application/pdf";
+    if (!allowed || file.size > 10 * 1024 * 1024) {
+      toast({ title: "Fichier non valide", description: "Choisissez une image ou un PDF de 10 Mo maximum.", variant: "destructive" });
+      e.target.value = "";
+      return;
+    }
 
     setUploadingProof(true);
     try {
       const { file_url } = await UploadFile({ file });
       setProofImage(file_url);
-      toast({ title: "Image téléchargée", description: "Preuve de paiement enregistrée" });
+      setProofMimeType(file.type);
+      setProofFileName(file.name);
+      toast({ title: "Preuve téléchargée", description: "Votre justificatif est enregistré." });
     } catch (error) {
       toast({
         title: "Erreur de téléchargement",
@@ -94,8 +105,9 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
           proof_code: proofCode,
           user_id: currentUser.id,
           amount: Number(amountToPay),
-          payment_method: activeMethod === "mtn" ? "mtn_momo" : "orange_momo",
+          payment_method: activeMethod === "mtn" ? "mtn_momo" : activeMethod === "bank" ? "bank_transfer" : "orange_momo",
           proof_image_url: proofImage,
+          proof_file_type: proofMimeType,
           phone_number: "",
           status: 'pending'
         };
@@ -109,9 +121,8 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
         const allUsers = await base44.entities.User.list();
         const adminUsers = allUsers.filter(u => u.role === 'admin');
 
-        const notificationMessage = booking
-          ? `Nouvelle preuve de paiement de ${amountToPay?.toLocaleString()} FCFA pour une réservation. Cliquez pour valider.`
-          : `Nouvelle preuve de paiement de ${amountToPay?.toLocaleString()} FCFA pour un abonnement. Cliquez pour valider.`;
+        const methodLabel = activeMethod === "mtn" ? "MTN Mobile Money" : activeMethod === "bank" ? "Virement bancaire" : "Orange Money";
+        const notificationMessage = `Nouvelle preuve de paiement (${methodLabel}) de ${amountToPay?.toLocaleString()} FCFA. Cliquez pour valider.`;
 
         await NotificationService.sendToAdmins({
           title: "💰 Nouvelle preuve de paiement",
@@ -124,7 +135,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
           await SendEmail({
             to: admin.email,
             subject: "💰 Nouvelle preuve de paiement à valider",
-            body: `Bonjour ${admin.full_name},\n\nUne nouvelle preuve de paiement nécessite votre validation:\n\nMontant: ${amountToPay?.toLocaleString()} FCFA\nMéthode: ${activeMethod === "mtn" ? "MTN Mobile Money" : "Orange Money"}\nType: ${booking ? 'Réservation' : 'Abonnement'}\nCode: ${proofCode}\n\nAccéder au back office: ${window.location.origin}/AdminDashboard\n\nCordialement,\nL'équipe EventCrafter`
+            body: `Bonjour ${admin.full_name},\n\nUne nouvelle preuve de paiement nécessite votre validation:\n\nMontant: ${amountToPay?.toLocaleString()} FCFA\nMéthode: ${methodLabel}\nType: ${booking ? 'Réservation' : 'Abonnement'}\nCode: ${proofCode}\n\nAccéder au back office: ${window.location.origin}/AdminDashboard\n\nCordialement,\nL'équipe EventCrafter`
           });
         }
 
@@ -139,6 +150,8 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
           if (onPaymentComplete) onPaymentComplete();
           setSuccess(false);
           setProofImage(null);
+          setProofMimeType("");
+          setProofFileName("");
         }, 3500);
         return;
       } catch (proofError) {
@@ -222,9 +235,10 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
             </div>
 
             <Tabs value={activeMethod} onValueChange={setActiveMethod} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-4">
+              <TabsList className="grid w-full grid-cols-3 mb-4">
                 <TabsTrigger value="orange">Orange Money</TabsTrigger>
                 <TabsTrigger value="mtn">MTN Mobile Money</TabsTrigger>
+                <TabsTrigger value="bank">Virement bancaire</TabsTrigger>
               </TabsList>
 
               <form onSubmit={handlePayment}>
@@ -270,39 +284,30 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                 </TabsContent>
 
                 <TabsContent value="mtn" className="space-y-4">
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                    <div className="bg-gradient-to-br from-yellow-50 to-amber-50 border-2 border-yellow-300 rounded-lg p-4 space-y-3">
-                      <div className="flex items-center gap-2 text-yellow-800 font-semibold">
-                        <Smartphone className="w-4 h-4" />
-                        Paiement MTN Mobile Money
-                      </div>
-
-                      <div className="bg-white rounded-lg p-4 border-2 border-yellow-300">
-                        <p className="text-xs text-stone-600 mb-2">Envoyez le montant par MTN Mobile Money au numéro :</p>
-                        <code className="text-2xl font-bold text-yellow-700 block select-all">
-                          {MTN_MOMO_NUMBER}
-                        </code>
-                      </div>
-
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="w-full"
-                        onClick={() => copyToClipboard("670934378", "Numéro MTN")}
-                      >
-                        Copier le numéro
-                      </Button>
-
-                      <div className="pt-2 border-t border-yellow-200">
-                        <p className="text-xs text-stone-700">
-                          <strong>Montant à envoyer :</strong> {amountToPay?.toLocaleString()} FCFA
-                        </p>
-                        <p className="text-xs text-stone-600 mt-1">
-                          Après le transfert, téléchargez votre preuve ci-dessous. Notre équipe validera votre paiement sous 24 heures.
-                        </p>
-                      </div>
+                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 space-y-3">
+                    <div className="font-semibold text-yellow-800 flex items-center gap-2"><Smartphone className="w-4 h-4" /> Paiement MTN Mobile Money</div>
+                    <p className="text-sm text-stone-700">Composez ce code USSD sur votre téléphone, puis confirmez le transfert :</p>
+                    <div className="bg-white rounded-lg border-2 border-yellow-300 p-4">
+                      <code className="text-xl sm:text-2xl font-bold text-yellow-800 block break-all select-all">*126*3**1*670934378*{amountToPay}#</code>
+                      <p className="text-xs text-stone-500 mt-2">Numéro bénéficiaire : {MTN_MOMO_NUMBER}</p>
                     </div>
+                    <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => copyToClipboard(`*126*3**1*670934378*${amountToPay}#`, "Code USSD MTN")}>Copier le code USSD</Button>
+                    <p className="text-sm text-stone-700"><strong>Montant :</strong> {amountToPay?.toLocaleString()} FCFA</p>
+                    <p className="text-xs text-stone-600">Après confirmation du transfert, joignez votre reçu ou la capture du SMS de confirmation ci-dessous.</p>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="bank" className="space-y-4">
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3">
+                    <div className="font-semibold text-blue-800 flex items-center gap-2"><Landmark className="w-4 h-4" /> Virement bancaire</div>
+                    <p className="text-sm text-stone-700">Effectuez un virement du montant exact sur le compte bancaire EventCrafter ci-dessous.</p>
+                    <div className="bg-white rounded-lg border-2 border-blue-200 p-4">
+                      <p className="text-xs text-stone-500 mb-1">Numéro de compte</p>
+                      <code className="text-2xl font-bold text-blue-800 block select-all">{BANK_ACCOUNT_NUMBER}</code>
+                    </div>
+                    <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => copyToClipboard(BANK_ACCOUNT_NUMBER, "Numéro de compte")}>Copier le numéro de compte</Button>
+                    <p className="text-sm text-stone-700"><strong>Montant à virer :</strong> {amountToPay?.toLocaleString()} FCFA</p>
+                    <p className="text-xs text-stone-600">Une fois le virement effectué, téléchargez le reçu bancaire (image ou PDF) ci-dessous. Le paiement restera en attente jusqu'à vérification par notre équipe.</p>
                   </div>
                 </TabsContent>
 
@@ -328,28 +333,22 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                     {proofImage ? (
                       <div className="space-y-3">
                         <div className="relative inline-block">
-                          <img
-                            src={proofImage}
-                            alt="Proof"
-                            className="max-h-64 mx-auto rounded-lg border-2 border-green-200 shadow-md"
-                            onError={(e) => {
-                              console.error("Image failed to load:", proofImage);
-                              e.target.style.display = 'none';
-                            }}
-                          />
-                          <div className="absolute -top-2 -right-2 bg-green-500 text-white rounded-full p-1">
-                            <CheckCircle2 className="w-4 h-4" />
-                          </div>
+                          {proofMimeType === "application/pdf" ? (
+                            <a href={proofImage} target="_blank" rel="noreferrer" className="text-blue-700 underline break-all">{proofFileName || "Ouvrir le reçu PDF"}</a>
+                          ) : (
+                            <img src={proofImage} alt="Preuve de paiement" className="max-h-64 mx-auto rounded-lg border-2 border-green-200 shadow-md" />
+                          )}
+                          <div className="absolute -top-2 -right-2 bg-green-500 text-white rounded-full p-1"><CheckCircle2 className="w-4 h-4" /></div>
                         </div>
                         <div className="space-y-2">
                           <p className="text-sm text-green-700 font-semibold">Preuve téléchargée avec succès</p>
-                          <p className="text-xs text-stone-500">Cette image sera envoyée à notre équipe de validation</p>
+                          <p className="text-xs text-stone-500">{proofFileName || "Votre justificatif sera transmis à l'équipe de validation."}</p>
                           <Button
                             type="button"
                             size="sm"
                             variant="outline"
                             className="border-rose-300 text-rose-600 hover:bg-rose-50"
-                            onClick={() => setProofImage(null)}
+                            onClick={() => { setProofImage(null); setProofMimeType(""); setProofFileName(""); }}
                           >
                             Changer l'image
                           </Button>
@@ -359,7 +358,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                       <label className="cursor-pointer block">
                         <input
                           type="file"
-                          accept="image/*"
+                          accept="image/*,application/pdf"
                           className="hidden"
                           onChange={handleProofUpload}
                           disabled={uploadingProof}
@@ -387,7 +386,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                             <span>•</span>
                             <span>PNG</span>
                             <span>•</span>
-                            <span>HEIC</span>
+                            <span>HEIC / PDF</span>
                           </div>
                         </div>
                       </label>
