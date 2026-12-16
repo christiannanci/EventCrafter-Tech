@@ -7,6 +7,7 @@
 // Securite : exige l'en-tete "Authorization: Bearer <CRON_SECRET>" (Vercel l'envoie si CRON_SECRET est defini).
 import { getSupabaseAdminClient } from './_cinetpay-helpers.js';
 import { DEADLINES, commissionRateForPlan, commissionAmount } from '../src/config/commerce.js';
+import { processSubscriptions } from './_subscriptions.js';
 
 const DAY = 86400000;
 const PAID = ['paid', 'fully_paid'];
@@ -138,6 +139,9 @@ export default async function handler(req, res) {
         summary.released++;
       } catch (e) { summary.errors.push(`liberation ${p.booking_id}: ${e.message}`); }
     }
+    // 5) expiration des abonnements Premium / Gold et e-mail au prestataire
+    await processSubscriptions(supabase, notify, summary, now);
+
     return res.status(200).json(summary);
   } catch (e) {
     console.error('cron-services', e);
