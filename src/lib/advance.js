@@ -28,9 +28,11 @@ export async function ensureAdvance(booking, contract) {
   if (total <= 0) return null;
   const days = booking.event_date ? Math.ceil((new Date(booking.event_date).getTime() - Date.now()) / 86400000) : 30;
   const plan = paymentPlan({ total, paidAmount: 0, daysBeforeEvent: days });
-  const contractStep = plan.steps.find((s) => /contrat/i.test(s.label)) || plan.steps[0];
+  const contractTarget = booking.installment_plan === "10_50_40"
+    ? Math.round(total * 0.60)
+    : (plan.steps.find((s) => /contrat/i.test(s.label)) || plan.steps[0])?.target;
   const paid = Number(booking.paid_amount) || 0;
-  if (!contractStep || paid < contractStep.target - 1) return null;
+  if (!contractTarget || paid < contractTarget - 1) return null;
   if ((await advancePaidForContract(contract.id)) > 0) return null;
   const express = days <= DEADLINES.expressMaxDays;
   const rate = await getAdvanceRateForProvider(booking.planner_id, express);
