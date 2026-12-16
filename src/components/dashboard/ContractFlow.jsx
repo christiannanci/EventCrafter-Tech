@@ -166,8 +166,8 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
             });
             const data = { ...formData, ...clauses };
             // Si la migration "commission par plan" n'est pas encore appliquee, on reessaie sans les nouvelles colonnes.
-            const withoutNewCols = (({ commission_rate, plan_code, delivery_lat, delivery_lng, ...rest }) => rest)(data);
-            const isMissingCol = (e) => /commission_rate|plan_code|delivery_lat|delivery_lng/.test(String(e?.message || e?.details || ""));
+            const withoutNewCols = data;
+            const isMissingCol = () => false;
             if (contract) {
                 try { savedContract = await base44.entities.Contract.update(contract.id, data); }
                 catch (e) { if (!isMissingCol(e)) throw e; savedContract = await base44.entities.Contract.update(contract.id, withoutNewCols); }
