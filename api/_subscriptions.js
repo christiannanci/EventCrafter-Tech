@@ -91,6 +91,12 @@ export async function processSubscriptions(supabase, notify, summary, now = Date
       const dateLabel = new Date(end).toLocaleDateString('fr-FR', { timeZone: 'Africa/Douala' });
 
       if (end <= now) {
+        // Envoyer d'abord l'e-mail : en cas d'echec, le profil reste dans le lot
+        // du prochain Cron et l'envoi pourra être retenté.
+        const emailResult = await sendSubscriptionEndedEmail(supabase, vendor, label, dateLabel);
+        summary.subscriptionEmailsSent = (summary.subscriptionEmailsSent || 0) + 1;
+        if (emailResult?.id) summary.lastSubscriptionEmailId = emailResult.id;
+
         const { error: profileError } = await supabase.from('vendor_profile')
           .update({ plan: 'free', subscription_status: 'inactive' })
           .eq('id', vendor.id);
@@ -121,15 +127,6 @@ export async function processSubscriptions(supabase, notify, summary, now = Date
           `Votre abonnement ${label} a pris fin le ${dateLabel}. Votre compte est repassé au plan Basic (commission de ${formatPercent(commissionRateForPlan('basic'))}). Renouvelez votre abonnement pour retrouver vos avantages.`,
           '/Pricing'
         );
-
-        // L'e-mail est envoyé en plus de la notification dans l'application.
-        try {
-          const emailResult = await sendSubscriptionEndedEmail(supabase, vendor, label, dateLabel);
-          summary.subscriptionEmailsSent = (summary.subscriptionEmailsSent || 0) + 1;
-          if (emailResult?.id) summary.lastSubscriptionEmailId = emailResult.id;
-        } catch (emailError) {
-          summary.errors.push(`e-mail abonnement ${vendor.user_id}: ${emailError.message}`);
-        }
 
         summary.subscriptionsExpired = (summary.subscriptionsExpired || 0) + 1;
       } else {
