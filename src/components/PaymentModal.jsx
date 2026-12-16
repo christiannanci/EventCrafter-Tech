@@ -107,6 +107,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
           amount: Number(amountToPay),
           payment_method: activeMethod === "mtn" ? "mtn_momo" : activeMethod === "bank" ? "bank_transfer" : "orange_momo",
           proof_image_url: proofImage,
+          proof_file_type: proofMimeType,
           phone_number: "",
           status: 'pending'
         };
