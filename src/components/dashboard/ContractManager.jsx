@@ -11,7 +11,7 @@ import { FileSignature, PenLine, CheckCircle2, AlertCircle, Download } from "luc
 import { format } from "date-fns";
 import { useToast } from "@/components/ui/use-toast";
 import { buildContractClauses } from "@/config/contractClauses";
-import { commissionRateForPlan } from "@/config/commerce";
+import { commissionRateForPlan, DEADLINES } from "@/config/commerce";
 import { getAdvanceRateForProvider } from "@/lib/advance";
 import { getVendorPlanCode } from "@/lib/vendorPlan";
 
@@ -123,7 +123,7 @@ export default function ContractManager({ booking, currentUser, onUpdate }) {
             if (contract?.status === 'signed') throw new Error('Un contrat signe ne peut plus etre modifie.');
             const planCode = formData.plan_code || await getVendorPlanCode(booking.planner_id);
             const commissionRate = Number(formData.commission_rate) > 0 ? Number(formData.commission_rate) : commissionRateForPlan(planCode);
-            const advanceRateValue = Number(formData.advance_rate) > 0 ? Number(formData.advance_rate) : await getAdvanceRateForProvider(booking.planner_id, false);
+            const advanceRateValue = Number(formData.advance_rate) > 0 ? Number(formData.advance_rate) : await getAdvanceRateForProvider(booking.planner_id, booking.event_date ? (new Date(booking.event_date).getTime() - Date.now()) / 86400000 <= DEADLINES.expressMaxDays : false);
             const mandatoryClauses = buildContractClauses({ ...formData, provider_name: providerName, client_name: clientName,
                 service_type: booking.service_type || booking.service_name || booking.title, event_time: booking.event_time,
                 delivery_date: formData.delivery_date || booking.event_date, delivery_address: formData.delivery_address || booking.event_location || booking.location,
