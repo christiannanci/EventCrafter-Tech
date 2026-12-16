@@ -156,6 +156,7 @@ export default function ServiceDetails() {
       const selectedTime = selectedSlot ? format(finalDate, 'HH:mm') : eventTime;
       const newBooking = await base44.entities.Booking.create({
         service_id: service.id,
+        service_title: service.title,
         planner_id: plannerId,
         client_name: client.full_name || client.user_metadata?.full_name || client.email || session.user.email,
         event_date: format(finalDate, 'yyyy-MM-dd'),
