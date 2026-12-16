@@ -65,6 +65,7 @@
       "type": "string",
       "enum": [
         "unpaid",
+        "proof_pending",
         "deposit_paid",
         "fully_paid",
         "refunded"
