@@ -285,14 +285,6 @@ export default function PaymentProofValidation() {
           duration: 4000
         });
       } else {
-        if (proof.booking_id) {
-          const booking = bookings.find(item => item.id === proof.booking_id);
-          if (booking) {
-            await base44.entities.Booking.update(proof.booking_id, {
-              payment_status: Number(booking.paid_amount || 0) > 0 ? 'deposit_paid' : 'unpaid'
-            });
-          }
-        }
         await base44.entities.Notification.create({
           user_id: proof.user_id,
           title: "Paiement Rejeté ❌",
