@@ -626,7 +626,7 @@ L'équipe EventCrafter`
               <div>
                 <h4 className="font-semibold mb-2">Preuve de paiement:</h4>
                 {selectedProof.proof_image_url && !proofImageError ? (
-                  selectedProof.payment_method === "bank_transfer" && /\.pdf($|\?)/i.test(selectedProof.proof_image_url) ? (
+                  selectedProof.proof_file_type === "application/pdf" ? (
                     <a href={selectedProof.proof_image_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-blue-700 underline"><ImageIcon className="w-4 h-4" /> Ouvrir le justificatif bancaire PDF</a>
                   ) : (
                     <img src={selectedProof.proof_image_url} alt="Payment proof" className="w-full rounded-lg border max-h-[500px] object-contain bg-stone-50" onError={() => setProofImageError(true)} />
