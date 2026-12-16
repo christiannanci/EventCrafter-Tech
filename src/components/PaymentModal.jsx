@@ -46,7 +46,18 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
         daysBeforeEvent: booking.event_date ? Math.ceil((new Date(booking.event_date).getTime() - Date.now()) / 86400000) : 30,
       })
     : null;
-  const amountToPay = amountOverride ?? (invoice ? invoice.amount : (plan?.next ? plan.next.amount : booking.total_amount));
+  const fixedInstallment = !invoice && !amountOverride && booking?.installment_plan === '10_50_40';
+  const fixedTotal = Number(booking?.total_amount) || 0;
+  const fixedPaid = Number(booking?.paid_amount) || 0;
+  const fixedTargets = [
+    { number: 1, label: 'Réservation (10 %)', target: Math.round(fixedTotal * 0.10) },
+    { number: 2, label: 'Contrat signé (50 %)', target: Math.round(fixedTotal * 0.60) },
+    { number: 3, label: 'Solde avant J-5 (40 %)', target: fixedTotal }
+  ];
+  const fixedNext = fixedTargets.find(step => step.target - fixedPaid > 1);
+  const amountToPay = amountOverride ?? (invoice ? invoice.amount : fixedInstallment ? Math.max(0, fixedNext ? fixedNext.target - fixedPaid : 0) : (plan?.next ? plan.next.amount : booking.total_amount));
+  const installmentNumber = fixedInstallment ? fixedNext?.number : null;
+  const installmentLabel = fixedInstallment ? fixedNext?.label : null;
 
   const copyToClipboard = (text, label) => {
     navigator.clipboard.writeText(text);
@@ -108,6 +119,8 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
           payment_method: activeMethod === "mtn" ? "mtn_momo" : activeMethod === "bank" ? "bank_transfer" : "orange_momo",
           proof_image_url: proofImage,
           proof_file_type: proofMimeType,
+          installment_number: installmentNumber,
+          installment_label: installmentLabel,
           phone_number: "",
           status: 'pending'
         };
@@ -122,20 +135,22 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
         const adminUsers = allUsers.filter(u => u.role === 'admin');
 
         const methodLabel = activeMethod === "mtn" ? "MTN Mobile Money" : activeMethod === "bank" ? "Virement bancaire" : "Orange Money";
-        const notificationMessage = `Nouvelle preuve de paiement (${methodLabel}) de ${amountToPay?.toLocaleString()} FCFA. Cliquez pour valider.`;
+        const reservationContext = booking ? `Réservation de ${booking.service_title || 'service'} — client : ${booking.client_name || currentUser.full_name || currentUser.email}. ` : '';
+        const stageContext = installmentLabel ? `Échéance ${installmentNumber}/3 : ${installmentLabel}. ` : '';
+        const notificationMessage = `${reservationContext}${stageContext}Nouvelle preuve de paiement (${methodLabel}) de ${amountToPay?.toLocaleString()} FCFA. Cliquez pour valider.`;
 
         await NotificationService.sendToAdmins({
           title: "💰 Nouvelle preuve de paiement",
           message: notificationMessage,
           type: "payment",
-          link: "/AdminDashboard"
+          link: booking ? "/AdminDashboard?tab=reservations" : "/AdminDashboard?tab=payment_proofs"
         });
 
         for (const admin of adminUsers) {
           await SendEmail({
             to: admin.email,
             subject: "💰 Nouvelle preuve de paiement à valider",
-            body: `Bonjour ${admin.full_name},\n\nUne nouvelle preuve de paiement nécessite votre validation:\n\nMontant: ${amountToPay?.toLocaleString()} FCFA\nMéthode: ${methodLabel}\nType: ${booking ? 'Réservation' : 'Abonnement'}\nCode: ${proofCode}\n\nAccéder au back office: ${window.location.origin}/AdminDashboard\n\nCordialement,\nL'équipe EventCrafter`
+            body: `Bonjour ${admin.full_name},\n\nUne nouvelle preuve de paiement nécessite votre validation:\n\nMontant: ${amountToPay?.toLocaleString()} FCFA\nMéthode: ${methodLabel}\nType: ${booking ? 'Réservation' : 'Abonnement'}\nService: ${booking?.service_title || '—'}\nClient: ${booking?.client_name || currentUser.full_name || currentUser.email}\nÉchéance: ${installmentLabel || '—'}\nDate: ${booking?.event_date || '—'} à ${booking?.event_time || '—'}\nCode: ${proofCode}\n\nAccéder au back office: ${window.location.origin}/AdminDashboard\n\nCordialement,\nL'équipe EventCrafter`
           });
         }
 
@@ -206,7 +221,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
             <div className="bg-stone-50 p-4 rounded-lg mb-4">
               <div className="flex justify-between text-sm mb-2">
                 <span className="text-stone-500">Service</span>
-                <span className="font-medium text-stone-900">{booking?.service_title || invoice?.type === 'subscription' ? 'Subscription Payment' : 'Event Service'}</span>
+                <span className="font-medium text-stone-900">{booking?.service_title || (invoice?.type === 'subscription' ? 'Subscription Payment' : 'Event Service')}</span>
               </div>
               <div className="flex justify-between text-lg font-bold">
                 <span>{invoice ? `Invoice ${invoice.invoice_number}` : 'Total'}</span>
