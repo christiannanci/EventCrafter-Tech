@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { format, isSameDay, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
+import PaymentModal from "@/components/PaymentModal";
 import ReviewsSection from '@/components/ReviewsSection';
 import { useLanguage } from '@/components/LanguageContext';
 import { useCurrency } from '@/components/CurrencyContext';
@@ -55,6 +56,9 @@ export default function ServiceDetails() {
   const [bookingNotes, setBookingNotes] = useState("");
   const [isBooking, setIsBooking] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [eventTime, setEventTime] = useState("");
+  const [activeBooking, setActiveBooking] = useState(null);
+  const [paymentOpen, setPaymentOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
 
   const [availableSlots, setAvailableSlots] = useState([]);
@@ -142,26 +146,27 @@ export default function ServiceDetails() {
       base44.auth.redirectToLogin();
       return;
     }
-    if (!bookingDate) return;
+    if (!bookingDate || (!selectedSlot && !eventTime)) return;
 
     setIsBooking(true);
     try {
       const plannerId = service.planner_id || service.created_by;
-
-      let finalDate = bookingDate;
-      if (selectedSlot) {
-          finalDate = parseISO(selectedSlot.start_time);
-      }
-
+      const client = await base44.auth.me();
+      const finalDate = selectedSlot ? parseISO(selectedSlot.start_time) : bookingDate;
+      const selectedTime = selectedSlot ? format(finalDate, 'HH:mm') : eventTime;
       const newBooking = await base44.entities.Booking.create({
         service_id: service.id,
         planner_id: plannerId,
-        client_name: session.user.email,
-        event_date: finalDate.toISOString(),
-        status: "pending",
-        notes: selectedSlot
-            ? `${t('serviceDetails.slotLabel')} : ${format(finalDate, 'HH:mm')} - ${format(parseISO(selectedSlot.end_time), 'HH:mm')}\n\n${bookingNotes}`
-            : bookingNotes
+        client_name: client.full_name || client.user_metadata?.full_name || client.email || session.user.email,
+        event_date: format(finalDate, 'yyyy-MM-dd'),
+        event_time: selectedTime,
+        total_amount: Number(service.price_min) || 0,
+        paid_amount: 0,
+        amount_released: 0,
+        installment_plan: '10_50_40',
+        status: 'awaiting_deposit',
+        payment_status: 'unpaid',
+        notes: selectedSlot ? `${t('serviceDetails.slotLabel')} : ${format(finalDate, 'HH:mm')} - ${format(parseISO(selectedSlot.end_time), 'HH:mm')}\n\n${bookingNotes}` : bookingNotes
       });
 
       await base44.entities.Notification.create({
@@ -187,7 +192,9 @@ export default function ServiceDetails() {
         console.error("Erreur envoi email (non bloquant):", emailError);
       }
 
+      setActiveBooking(newBooking);
       setBookingSuccess(true);
+      setPaymentOpen(true);
     } catch (error) {
       console.error("Booking failed", error);
     } finally {
@@ -452,7 +459,7 @@ export default function ServiceDetails() {
                             <Calendar
                               mode="single"
                               selected={bookingDate}
-                              onSelect={(d) => { setBookingDate(d); setSelectedSlot(null); }}
+                              onSelect={(d) => { setBookingDate(d); setSelectedSlot(null); setEventTime(""); }}
                               initialFocus
                               disabled={(date) => date < new Date()}
                               modifiers={{
@@ -480,7 +487,7 @@ export default function ServiceDetails() {
                                              {daysSlots.map(slot => (
                                                  <div
                                                     key={slot.id}
-                                                    onClick={() => setSelectedSlot(selectedSlot?.id === slot.id ? null : slot)}
+                                                    onClick={() => { const nextSlot = selectedSlot?.id === slot.id ? null : slot; setSelectedSlot(nextSlot); setEventTime(nextSlot ? format(parseISO(nextSlot.start_time), 'HH:mm') : ''); }}
                                                     className={cn(
                                                         "text-sm border rounded p-2 text-center cursor-pointer transition-colors",
                                                         selectedSlot?.id === slot.id
@@ -501,6 +508,11 @@ export default function ServiceDetails() {
                       )}
 
                       <div className="space-y-2">
+                        <Label>Heure de l'événement</Label>
+                        <Input type="time" value={eventTime} onChange={(e) => { setEventTime(e.target.value); setSelectedSlot(null); }} disabled={!!selectedSlot} required />
+                        <p className="text-xs text-stone-500">Choisissez un créneau disponible ou indiquez l’heure souhaitée.</p>
+                      </div>
+                      <div className="space-y-2">
                         <Label>{t('serviceDetails.messageToProviderLabel')}</Label>
                         <Textarea
                           placeholder={t('serviceDetails.messagePlaceholder')}
@@ -513,9 +525,9 @@ export default function ServiceDetails() {
                       <Button
                         className="w-full bg-rose-600 hover:bg-rose-700 h-12 text-lg"
                         onClick={handleBooking}
-                        disabled={isBooking || !bookingDate}
+                        disabled={isBooking || !bookingDate || (!selectedSlot && !eventTime) || !(Number(service.price_min) > 0)}
                       >
-                        {isBooking ? t('serviceDetails.sending') : t('serviceDetails.requestBook')}
+                        {isBooking ? "Préparation..." : "Réserver et payer 10 %"}
                       </Button>
 
                       {!currentUser && (
@@ -576,15 +588,9 @@ export default function ServiceDetails() {
                  >
                    <MessageSquare className="w-4 h-4 mr-2" /> {t('serviceDetails.messageVendor')}
                  </Button>
-                 {planner?.phone && (
-                   <Button
-                     variant="outline"
-                     className="w-full border-green-500 text-green-600 hover:bg-green-50"
-                     onClick={() => window.open(`https://wa.me/${planner.phone.replace(/[^0-9]/g, '')}`, '_blank')}
-                   >
-                     <MessageSquare className="w-4 h-4 mr-2" /> {t('serviceDetails.whatsappChat')}
-                   </Button>
-                 )}
+                 <Button className="w-full bg-rose-600 hover:bg-rose-700 text-white" onClick={handleBooking} disabled={isBooking || !bookingDate || (!selectedSlot && !eventTime) || !(Number(service.price_min) > 0)}>
+                   <CreditCard className="w-4 h-4 mr-2" /> Réserver
+                 </Button>
                  <Button
                    variant={isInCart ? "default" : "outline"}
                    className={isInCart
@@ -610,7 +616,10 @@ export default function ServiceDetails() {
 
         </div>
       </div>
-      <ShareServiceDialog service={service} open={shareOpen} onOpenChange={setShareOpen} />
+      <ShareServiceDialog service={service} open={shareOpen} onOpenChange={setShareOpen} />      {activeBooking && (
+        <PaymentModal booking={activeBooking} open={paymentOpen} onOpenChange={setPaymentOpen}
+          label="Payer l’acompte de réservation" onPaymentComplete={() => setBookingSuccess(true)} />
+      )}
     </div>
   );
 }
