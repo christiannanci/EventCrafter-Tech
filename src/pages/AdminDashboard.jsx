@@ -25,6 +25,7 @@ import TechDashboard from "@/components/admin/TechDashboard";
 import AdminPayouts from "@/pages/AdminPayouts";
 import VerificationRequests from "@/components/admin/VerificationRequests";
 import PaymentProofValidation from "@/components/admin/PaymentProofValidation";
+import AdminReservations from "@/components/admin/AdminReservations";
 import LaunchOfferManager from "@/components/admin/LaunchOfferManager";
 import ReviewModeration from "@/components/admin/ReviewModeration";
 import RankingDashboard from "@/components/admin/RankingDashboard";
@@ -184,6 +185,7 @@ export default function AdminDashboard() {
         { value: "tech", label: "Technical / Maint.", icon: Wrench, show: hasAccess('tech') },
         { value: "users", label: "User Roles", icon: Users, show: isSuperAdmin },
         { value: "verifications", label: "Vérifications", icon: Shield, show: isSuperAdmin },
+        { value: "reservations", label: "Réservations", icon: Briefcase, show: isSuperAdmin },
         { value: "payment_proofs", label: "Preuves Paiement", icon: Shield, show: isSuperAdmin },
         { value: "launch_offer", label: "Offre de lancement", icon: Gift, show: isSuperAdmin },
         { value: "payouts", label: "Payouts", icon: DollarSign, show: isSuperAdmin },
@@ -319,6 +321,9 @@ export default function AdminDashboard() {
                                 </TabsContent>
                                 <TabsContent value="verifications" className="mt-0">
                                     <VerificationRequests />
+                                </TabsContent>
+                                <TabsContent value="reservations" className="mt-0">
+                                    <AdminReservations />
                                 </TabsContent>
                                 <TabsContent value="payment_proofs" className="mt-0">
                                     <PaymentProofValidation />

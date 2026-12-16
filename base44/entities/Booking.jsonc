@@ -29,6 +29,18 @@
       "type": "string",
       "format": "date"
     },
+    "event_time": {
+      "type": "string",
+      "description": "Heure locale de l’événement au format HH:mm"
+    },
+    "service_title": {
+      "type": "string",
+      "description": "Nom du service au moment de la réservation"
+    },
+    "installment_plan": {
+      "type": "string",
+      "description": "Échéancier de paiement, par exemple 10_50_40"
+    },
     "status": {
       "type": "string",
       "enum": [

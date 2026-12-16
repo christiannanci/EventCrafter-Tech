@@ -164,6 +164,13 @@ export default function ClientDashboard() {
     enabled: !!user,
   });
 
+  const { data: myPaymentProofs = [] } = useQuery({
+    queryKey: ['payment-proofs', user?.id],
+    queryFn: () => base44.entities.PaymentProof.filter({ user_id: user.id }, '-created_date'),
+    enabled: !!user?.id,
+    staleTime: 30000,
+  });
+
   const { data: myLeads = [] } = useQuery({
     queryKey: ['leads', user?.id],
     queryFn: () => base44.entities.Lead.filter({ client_id: user.id }, '-created_date', 50),
@@ -740,12 +747,13 @@ export default function ClientDashboard() {
           {selectedPaymentBooking && (
             <PaymentModal
               booking={selectedPaymentBooking}
-              isOpen={!!selectedPaymentBooking}
-              onClose={() => setSelectedPaymentBooking(null)}
-              onSuccess={() => {
+              open={!!selectedPaymentBooking}
+              onOpenChange={(open) => { if (!open) setSelectedPaymentBooking(null); }}
+              onPaymentComplete={() => {
                 setSelectedPaymentBooking(null);
                 queryClient.invalidateQueries(['bookings']);
-                toast({ title: t('clientDashboard.paymentSuccess') });
+                queryClient.invalidateQueries(['payment-proofs', user?.id]);
+                toast({ title: "Preuve de paiement envoyée", description: "Votre paiement sera visible après validation par l'équipe." });
               }}
             />
           )}
@@ -804,6 +812,7 @@ export default function ClientDashboard() {
                           {eventBookings.map(booking => {
                            const service = services[booking.service_id];
                            const vendor = vendors[booking.planner_id];
+                           const hasPendingPaymentProof = myPaymentProofs.some(proof => proof.booking_id === booking.id && proof.status === 'pending');
 
                            const dossier = {
                              id: booking.id,
@@ -848,10 +857,11 @@ export default function ClientDashboard() {
                                           {vendor?.business_name || t('clientDashboard.vendor')}
                                         </p>
                                         {booking.total_amount > 0 && (
-                                          <p className="text-sm font-semibold text-green-600">
-                                            {booking.total_amount?.toLocaleString()} FCFA
-                                          </p>
-                                        )}
+                                           <p className="text-sm font-semibold text-green-600">
+                                             {booking.total_amount?.toLocaleString()} FCFA
+                                           </p>
+                                         )}
+                                         {hasPendingPaymentProof && <p className="text-xs font-medium text-amber-700">Justificatif en attente de validation</p>}
                                       </div>
                                     </div>
                                   </div>
@@ -883,7 +893,7 @@ export default function ClientDashboard() {
 
                                       {booking.status !== 'draft' && (
                                        <>
-                                         {(booking.status === 'awaiting_payment' || booking.status === 'contract_pending') && (
+                                         {(!hasPendingPaymentProof && (booking.status === 'awaiting_payment' || booking.status === 'contract_pending' || (booking.installment_plan === '10_50_40' && Number(booking.paid_amount || 0) < Number(booking.total_amount || 0)))) && (
                                            <Button 
                                              size="sm" 
                                              className="bg-green-600 hover:bg-green-700 text-white w-full md:w-auto justify-center"
@@ -915,7 +925,6 @@ export default function ClientDashboard() {
                                     </div>
                                   </div>
                                 </div>
-                              </div>
                               </div>
                             );
                           })}
@@ -952,6 +961,7 @@ export default function ClientDashboard() {
                   {myBookings.filter(b => !b.event_id).map(booking => {
                     const service = services[booking.service_id];
                     const vendor = vendors[booking.planner_id];
+                    const hasPendingPaymentProof = myPaymentProofs.some(proof => proof.booking_id === booking.id && proof.status === 'pending');
                     
                     return (
                     <div key={booking.id} className="p-6 hover:bg-stone-50 transition-colors">
@@ -991,6 +1001,15 @@ export default function ClientDashboard() {
                                   "{booking.notes}"
                                 </p>
                               )}
+                              {booking.event_time && <p className="text-sm text-stone-600">Heure de l’événement : {booking.event_time}</p>}
+                              {booking.installment_plan === '10_50_40' && <p className="mt-2 text-xs text-stone-500">Payé : {(Number(booking.paid_amount) || 0).toLocaleString()} / {(Number(booking.total_amount) || 0).toLocaleString()} FCFA</p>}
+                              {hasPendingPaymentProof && <p className="mt-2 text-xs font-medium text-amber-700">Justificatif en attente de validation</p>}
+                              {!hasPendingPaymentProof && booking.installment_plan === '10_50_40' && Number(booking.paid_amount || 0) < Number(booking.total_amount || 0) && (
+                                <Button size="sm" className="mt-3 bg-green-600 hover:bg-green-700 text-white" onClick={() => setSelectedPaymentBooking(booking)}>
+                                  <DollarSign className="w-4 h-4 mr-2" /> Payer la prochaine échéance
+                                </Button>
+                              )}
+
                             </div>
                           </div>
                         </div>

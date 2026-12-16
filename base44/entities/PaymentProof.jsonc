@@ -38,6 +38,14 @@
       "type": "string",
       "description": "MIME type of the uploaded payment proof (image or PDF)"
     },
+    "installment_number": {
+      "type": "number",
+      "description": "Numéro de l’échéance de réservation (1 à 3)"
+    },
+    "installment_label": {
+      "type": "string",
+      "description": "Libellé de l’échéance 10/50/40"
+    },
     "phone_number": {
       "type": "string",
       "description": "Phone number used for payment"
