@@ -30,6 +30,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
   const [contractSigned, setContractSigned] = useState(false);
 
   useEffect(() => {
+    setContractSigned(false);
     if (!isOpen || !booking?.id || booking?.installment_plan !== '10_50_40') return;
     base44.entities.Contract.filter({ booking_id: booking.id })
       .then(rows => setContractSigned((rows || []).some(row => row.status === 'signed')))
@@ -156,7 +157,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
           await SendEmail({
             to: admin.email,
             subject: "💰 Nouvelle preuve de paiement à valider",
-            body: `Bonjour ${admin.full_name},\n\nUne nouvelle preuve de paiement nécessite votre validation:\n\nMontant: ${amountToPay?.toLocaleString()} FCFA\nMéthode: ${methodLabel}\nType: ${booking ? 'Réservation' : 'Abonnement'}\nService: ${booking?.service_title || '—'}\nClient: ${booking?.client_name || currentUser.full_name || currentUser.email}\nÉchéance: ${installmentLabel || '—'}\nDate: ${booking?.event_date || '—'} à ${booking?.event_time || '—'}\nCode: ${proofCode}\n\nAccéder au back office: ${window.location.origin}/AdminDashboard\n\nCordialement,\nL'équipe EventCrafter`
+            body: `Bonjour ${admin.full_name},\n\nUne nouvelle preuve de paiement nécessite votre validation:\n\nMontant: ${amountToPay?.toLocaleString()} FCFA\nMéthode: ${methodLabel}\nType: ${booking ? 'Réservation' : 'Abonnement'}\nService: ${booking?.service_title || '—'}\nClient: ${booking?.client_name || currentUser.full_name || currentUser.email}\nÉchéance: ${installmentLabel || '—'}\nDate: ${booking?.event_date || '—'} à ${booking?.event_time || '—'}\nCode: ${proofCode}\n\nAccéder au back office: ${window.location.origin}/AdminDashboard?tab=reservations\n\nCordialement,\nL'équipe EventCrafter`
           });
         }
 
