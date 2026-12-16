@@ -2,7 +2,7 @@
 import { base44 } from "@/api/apiClient";
 import { advanceRate, paymentPlan, DEADLINES } from "@/config/commerce";
 
-export async function getAdvanceRateForProvider(providerId, express) {
+export async function getAdvanceRateForProvider(providerId, express, fixedInstallmentPlan = false) {
   let verified = false, jobs = 0;
   try {
     const vp = await base44.entities.VendorProfile.filter({ user_id: providerId });
@@ -10,7 +10,7 @@ export async function getAdvanceRateForProvider(providerId, express) {
     const done = await base44.entities.Booking.filter({ planner_id: providerId, status: "completed" });
     jobs = done?.length || 0;
   } catch (e) { /* on retombe sur le taux nouveau prestataire */ }
-  return advanceRate({ verified, successfulJobs: jobs, express });
+  return advanceRate({ verified, successfulJobs: jobs, express: fixedInstallmentPlan ? false : express });
 }
 
 // Somme des avances deja creees pour un contrat (hors refusees)
@@ -35,7 +35,7 @@ export async function ensureAdvance(booking, contract) {
   if (!contractTarget || paid < contractTarget - 1) return null;
   if ((await advancePaidForContract(contract.id)) > 0) return null;
   const express = days <= DEADLINES.expressMaxDays;
-  const rate = await getAdvanceRateForProvider(booking.planner_id, express);
+  const rate = await getAdvanceRateForProvider(booking.planner_id, express, booking.installment_plan === '10_50_40');
   const amount = Math.round(total * rate);
   if (amount <= 0) return null;
   const payout = await base44.entities.ProviderPayout.create({
