@@ -165,15 +165,11 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                 advance_rate: advRate ?? undefined,
             });
             const data = { ...formData, ...clauses };
-            // Si la migration "commission par plan" n'est pas encore appliquee, on reessaie sans les nouvelles colonnes.
-            const withoutNewCols = data;
-            const isMissingCol = () => false;
+            // Les champs commerciaux font partie du schema Contract : ne jamais les retirer silencieusement.
             if (contract) {
-                try { savedContract = await base44.entities.Contract.update(contract.id, data); }
-                catch (e) { if (!isMissingCol(e)) throw e; savedContract = await base44.entities.Contract.update(contract.id, withoutNewCols); }
+                savedContract = await base44.entities.Contract.update(contract.id, data);
             } else {
-                try { savedContract = await base44.entities.Contract.create(data); }
-                catch (e) { if (!isMissingCol(e)) throw e; savedContract = await base44.entities.Contract.create(withoutNewCols); }
+                savedContract = await base44.entities.Contract.create(data);
             }
             // Les frais d'echantillon valide sont deduits du total (une seule fois, a la creation du contrat)
             if (!contract && sampleInfo.price > 0) {
