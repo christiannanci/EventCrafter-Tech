@@ -861,9 +861,7 @@ export default function ClientDashboard() {
                                              {booking.total_amount?.toLocaleString()} FCFA
                                            </p>
                                          )}
-                                         {hasPendingPaymentProof && <p className="text-xs font-medium text-amber-700">Justificatif en attente de validation</p>} FCFA
-                                          </p>
-                                        )}
+                                         {hasPendingPaymentProof && <p className="text-xs font-medium text-amber-700">Justificatif en attente de validation</p>}
                                       </div>
                                     </div>
                                   </div>
