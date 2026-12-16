@@ -17,21 +17,27 @@ export default function AdminReservations() {
   const [services, setServices] = useState([]);
   const [proofs, setProofs] = useState([]);
   const [users, setUsers] = useState([]);
+  const [contracts, setContracts] = useState([]);
+  const [payouts, setPayouts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
     setLoading(true);
     try {
-      const [bookingRows, serviceRows, proofRows, userRows] = await Promise.all([
+      const [bookingRows, serviceRows, proofRows, userRows, contractRows, payoutRows] = await Promise.all([
         base44.entities.Booking.list("-created_date"),
         base44.entities.Service.list(),
         base44.entities.PaymentProof.list("-created_date"),
-        base44.entities.User.list()
+        base44.entities.User.list(),
+        base44.entities.Contract.list(),
+        base44.entities.ProviderPayout.list()
       ]);
       setBookings(bookingRows || []);
       setServices(serviceRows || []);
       setProofs(proofRows || []);
       setUsers(userRows || []);
+      setContracts(contractRows || []);
+      setPayouts(payoutRows || []);
     } catch (error) {
       console.error("Chargement des réservations impossible", error);
     } finally {
@@ -58,8 +64,12 @@ export default function AdminReservations() {
         const client = userById.get(booking.created_by_id);
         const relatedProofs = proofs.filter(proof => proof.booking_id === booking.id);
         const paid = Number(booking.paid_amount) || 0;
-        const released = Number(booking.amount_released) || 0;
-        const escrow = Math.max(0, paid - released);
+        const bookingContracts = contracts.filter(contract => contract.booking_id === booking.id);
+        const contractIds = bookingContracts.map(contract => contract.id);
+        const approvedPayouts = payouts.filter(payout => contractIds.includes(payout.contract_id) && payout.transaction_status === 'approved' && payout.payment_nature !== 'withdrawal');
+        const released = approvedPayouts.reduce((sum, payout) => sum + (Number(payout.amount_paid) || 0), 0);
+        const commission = approvedPayouts.reduce((sum, payout) => sum + (Number(payout.admin_fee) || 0), 0);
+        const escrow = Math.max(0, paid - released - commission);
         const total = Number(booking.total_amount) || 0;
         const nextMilestone = paid < total * 0.10 ? "Réservation : 10 %" : paid < total * 0.60 ? "Contrat signé : 50 %" : paid < total ? "Solde avant J-5 : 40 %" : "Paiement complet";
         return (
@@ -78,10 +88,11 @@ export default function AdminReservations() {
                 <div><p className="text-stone-400">Montant du service</p><p className="font-semibold">{money(total)}</p></div>
               </div>
               <div className="rounded-lg bg-stone-50 p-3 text-sm"><p className="text-stone-500">Prochaine étape</p><p className="font-semibold">{nextMilestone}</p></div>
-              <div className="grid gap-3 sm:grid-cols-3 rounded-lg border p-3 text-sm">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 rounded-lg border p-3 text-sm">
                 <div><p className="text-stone-500">Payé par le client</p><p className="font-bold">{money(paid)}</p></div>
                 <div><p className="text-stone-500">Conservé en séquestre</p><p className="font-bold text-amber-700">{money(escrow)}</p></div>
-                <div><p className="text-stone-500">Déjà versé au prestataire</p><p className="font-bold text-emerald-700">{money(released)}</p></div>
+                <div><p className="text-stone-500">Versé au prestataire</p><p className="font-bold text-emerald-700">{money(released)}</p></div>
+                <div><p className="text-stone-500">Commission prélevée</p><p className="font-bold">{money(commission)}</p></div>
               </div>
               <div>
                 <h3 className="font-semibold text-sm mb-2">Preuves de paiement ({relatedProofs.length})</h3>
