@@ -36,7 +36,7 @@ export default async function handler(req, res) {
       .gte('event_date', dayKey(now))
       .lte('event_date', dayKey(now + 8 * DAY));
     for (const b of upcoming || []) {
-      if (PAID.includes(b.payment_status) || b.payment_status === 'proof_pending') continue;
+      if (PAID.includes(b.payment_status)) continue;
       const days = Math.round((new Date(dayKey(b.event_date)).getTime() - new Date(dayKey(now)).getTime()) / DAY);
       try {
         if (DEADLINES.reminderDaysBefore.includes(days)) {
