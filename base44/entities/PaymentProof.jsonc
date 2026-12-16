@@ -28,7 +28,7 @@
     },
     "payment_method": {
       "type": "string",
-      "description": "Payment method used (MTN, Orange, etc.)"
+      "description": "Payment method used (MTN, Orange, bank transfer, etc.)"
     },
     "proof_image_url": {
       "type": "string",
