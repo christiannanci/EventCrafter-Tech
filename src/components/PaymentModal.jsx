@@ -27,6 +27,14 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
   const [proofMimeType, setProofMimeType] = useState("");
   const [proofFileName, setProofFileName] = useState("");
   const [uploadingProof, setUploadingProof] = useState(false);
+  const [contractSigned, setContractSigned] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || !booking?.id || booking?.installment_plan !== '10_50_40') return;
+    base44.entities.Contract.filter({ booking_id: booking.id })
+      .then(rows => setContractSigned((rows || []).some(row => row.status === 'signed')))
+      .catch(error => console.error('Impossible de vérifier la signature du contrat', error));
+  }, [isOpen, booking?.id, booking?.installment_plan]);
 
   // Client qui a annule plusieurs fois sur place : 100 % a la reservation
   const [repeatOffender, setRepeatOffender] = useState(false);
@@ -49,15 +57,13 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
   const fixedInstallment = !invoice && !amountOverride && booking?.installment_plan === '10_50_40';
   const fixedTotal = Number(booking?.total_amount) || 0;
   const fixedPaid = Number(booking?.paid_amount) || 0;
-  const fixedTargets = [
-    { number: 1, label: 'Réservation (10 %)', target: Math.round(fixedTotal * 0.10) },
-    { number: 2, label: 'Contrat signé (50 %)', target: Math.round(fixedTotal * 0.60) },
-    { number: 3, label: 'Solde avant J-5 (40 %)', target: fixedTotal }
-  ];
-  const fixedNext = fixedTargets.find(step => step.target - fixedPaid > 1);
-  const amountToPay = amountOverride ?? (invoice ? invoice.amount : fixedInstallment ? Math.max(0, fixedNext ? fixedNext.target - fixedPaid : 0) : (plan?.next ? plan.next.amount : booking.total_amount));
-  const installmentNumber = fixedInstallment ? fixedNext?.number : null;
-  const installmentLabel = fixedInstallment ? fixedNext?.label : null;
+  const firstTarget = Math.round(fixedTotal * 0.10);
+  const secondTarget = Math.round(fixedTotal * 0.60);
+  const fixedCandidate = fixedPaid < firstTarget - 1 ? 1 : fixedPaid < secondTarget - 1 ? 2 : fixedPaid < fixedTotal - 1 ? 3 : null;
+  const fixedNext = fixedCandidate === 2 && !contractSigned ? null : fixedCandidate;
+  const amountToPay = amountOverride ?? (invoice ? invoice.amount : fixedInstallment ? (fixedNext === 1 ? firstTarget - fixedPaid : fixedNext === 2 ? secondTarget - fixedPaid : fixedNext === 3 ? fixedTotal - fixedPaid : 0) : (plan?.next ? plan.next.amount : booking.total_amount));
+  const installmentNumber = fixedInstallment ? fixedNext : null;
+  const installmentLabel = fixedInstallment ? (fixedNext === 1 ? 'Réservation (10 %)' : fixedNext === 2 ? 'Contrat signé (50 %)' : fixedNext === 3 ? 'Solde avant J-5 (40 %)' : 'En attente de signature du contrat') : null;
 
   const copyToClipboard = (text, label) => {
     navigator.clipboard.writeText(text);
@@ -205,7 +211,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
       )}
       <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Secure Payment (Escrow)</DialogTitle>
+          <DialogTitle>Paiement sécurisé (séquestre)</DialogTitle>
         </DialogHeader>
 
         {success ? (
@@ -227,7 +233,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                 <span>{invoice ? `Invoice ${invoice.invoice_number}` : 'Total'}</span>
                 <span>{amountToPay?.toLocaleString()} FCFA</span>
               </div>
-              {plan && plan.steps.length > 0 && (
+              {!fixedInstallment && plan && plan.steps.length > 0 && (
                 <div className="mt-3 text-xs space-y-1 border-t pt-2">
                   <p className="font-semibold text-stone-700">Échéancier de paiement</p>
                   {plan.steps.map((st) => {
@@ -240,6 +246,16 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                       </div>
                     );
                   })}
+                </div>
+              )}
+              {fixedInstallment && (
+                <div className="mt-3 text-xs space-y-1 border-t pt-2">
+                  <p className="font-semibold text-stone-700">Échéancier de paiement 10 / 50 / 40</p>
+                  <p>1. Réservation — 10 % : {Math.round(fixedTotal * 0.10).toLocaleString()} FCFA</p>
+                  <p>2. Après signature du contrat — 50 % : {Math.round(fixedTotal * 0.50).toLocaleString()} FCFA</p>
+                  <p>3. Au plus tard à J-5 — 40 % : {(fixedTotal - Math.round(fixedTotal * 0.60)).toLocaleString()} FCFA</p>
+                  <p className="text-stone-600 pt-2">Après la signature, avance au prestataire : 30 % pour un prestataire vérifié ayant au moins 3 prestations réussies, sinon 20 %. Le reste demeure en séquestre. La commission est prélevée une seule fois au versement final.</p>
+                  {!fixedNext && fixedCandidate === 2 && !contractSigned && <p className="font-medium text-amber-700">La deuxième échéance sera disponible après signature du contrat par les deux parties.</p>}
                 </div>
               )}
               {booking && (
@@ -415,7 +431,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                   </div>
                 </div>
 
-                <Button type="submit" className="w-full bg-rose-600 hover:bg-rose-700 h-11 mt-6" disabled={loading}>
+                <Button type="submit" className="w-full bg-rose-600 hover:bg-rose-700 h-11 mt-6" disabled={loading || (fixedInstallment && amountToPay <= 0)}
                   {loading ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...
