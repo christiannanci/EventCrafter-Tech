@@ -31,7 +31,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
 
   useEffect(() => {
     setContractSigned(false);
-    if (!isOpen || !booking?.id || booking?.installment_plan !== '10_50_40') return;
+    if (!isOpen || !booking?.id || booking?.installment_plan !== '10_50_40') return; // reservation marketplace
     base44.entities.Contract.filter({ booking_id: booking.id })
       .then(rows => setContractSigned((rows || []).some(row => row.status === 'signed')))
       .catch(error => console.error('Impossible de vérifier la signature du contrat', error));
@@ -46,7 +46,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
       .catch(() => {});
   }, [isOpen, booking?.created_by_id]);
 
-  // Les réservations marketplace utilisent le plan fixe 10 / 50 / 40 (hors règle client récidiviste).
+  // Echeancier selon le delai avant l'evenement (grille de la Proposition finale) : 10/50/40, 60/40 ou 100 % au contrat.
   const plan = !invoice && booking && !amountOverride
     ? paymentPlan({
         forceFull: repeatOffender,
@@ -55,16 +55,12 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
         daysBeforeEvent: booking.event_date ? Math.ceil((new Date(booking.event_date).getTime() - Date.now()) / 86400000) : 30,
       })
     : null;
-  const fixedInstallment = !invoice && !amountOverride && !repeatOffender && booking?.installment_plan === '10_50_40';
-  const fixedTotal = Number(booking?.total_amount) || 0;
-  const fixedPaid = Number(booking?.paid_amount) || 0;
-  const firstTarget = Math.round(fixedTotal * 0.10);
-  const secondTarget = Math.round(fixedTotal * 0.60);
-  const fixedCandidate = fixedPaid < firstTarget - 1 ? 1 : fixedPaid < secondTarget - 1 ? 2 : fixedPaid < fixedTotal - 1 ? 3 : null;
-  const fixedNext = fixedCandidate === 2 && !contractSigned ? null : fixedCandidate;
-  const amountToPay = amountOverride ?? (invoice ? invoice.amount : fixedInstallment ? (fixedNext === 1 ? firstTarget - fixedPaid : fixedNext === 2 ? secondTarget - fixedPaid : fixedNext === 3 ? fixedTotal - fixedPaid : 0) : (plan?.next ? plan.next.amount : booking.total_amount));
-  const installmentNumber = fixedInstallment ? fixedNext : null;
-  const installmentLabel = fixedInstallment ? (fixedNext === 1 ? 'Réservation (10 %)' : fixedNext === 2 ? 'Contrat signé (50 %)' : fixedNext === 3 ? 'Solde avant J-5 (40 %)' : 'En attente de signature du contrat') : null;
+  // Reservation de la marketplace : la tranche "contrat" n'est payable qu'une fois le contrat signe par les deux parties.
+  const marketplace = !invoice && !amountOverride && booking?.installment_plan === '10_50_40';
+  const contractBlocked = marketplace && !!plan?.next && /contrat/i.test(plan.next.label) && !contractSigned;
+  const amountToPay = amountOverride ?? (invoice ? invoice.amount : plan?.next ? (contractBlocked ? 0 : plan.next.amount) : marketplace ? 0 : booking.total_amount);
+  const installmentNumber = marketplace && plan?.next && !contractBlocked ? plan.steps.findIndex((st) => st.target === plan.next.target) + 1 : null;
+  const installmentLabel = marketplace ? (contractBlocked ? 'En attente de signature du contrat' : plan?.next ? `${plan.next.label} (${Math.round(plan.next.share * 100)} %)` : null) : null;
 
   const copyToClipboard = (text, label) => {
     navigator.clipboard.writeText(text);
@@ -143,7 +139,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
 
         const methodLabel = activeMethod === "mtn" ? "MTN Mobile Money" : activeMethod === "bank" ? "Virement bancaire" : "Orange Money";
         const reservationContext = booking ? `Réservation de ${booking.service_title || 'service'} — client : ${booking.client_name || currentUser.full_name || currentUser.email}. ` : '';
-        const stageContext = installmentLabel ? `Échéance ${installmentNumber}/3 : ${installmentLabel}. ` : '';
+        const stageContext = installmentLabel ? `Échéance ${installmentNumber || '-'}/${plan?.steps?.length || 3} : ${installmentLabel}. ` : '';
         const notificationMessage = `${reservationContext}${stageContext}Nouvelle preuve de paiement (${methodLabel}) de ${amountToPay?.toLocaleString()} FCFA. Cliquez pour valider.`;
 
         await NotificationService.sendToAdmins({
@@ -234,7 +230,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                 <span>{invoice ? `Invoice ${invoice.invoice_number}` : 'Total'}</span>
                 <span>{amountToPay?.toLocaleString()} FCFA</span>
               </div>
-              {!fixedInstallment && plan && plan.steps.length > 0 && (
+              {plan && plan.steps.length > 0 && (
                 <div className="mt-3 text-xs space-y-1 border-t pt-2">
                   <p className="font-semibold text-stone-700">Échéancier de paiement</p>
                   {plan.steps.map((st) => {
@@ -249,14 +245,10 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                   })}
                 </div>
               )}
-              {fixedInstallment && (
+              {marketplace && (
                 <div className="mt-3 text-xs space-y-1 border-t pt-2">
-                  <p className="font-semibold text-stone-700">Échéancier de paiement 10 / 50 / 40</p>
-                  <p>1. Réservation — 10 % : {Math.round(fixedTotal * 0.10).toLocaleString()} FCFA</p>
-                  <p>2. Après signature du contrat — 50 % : {Math.round(fixedTotal * 0.50).toLocaleString()} FCFA</p>
-                  <p>3. Au plus tard à J-5 — 40 % : {(fixedTotal - Math.round(fixedTotal * 0.60)).toLocaleString()} FCFA</p>
-                  <p className="text-stone-600 pt-2">Après la signature, avance au prestataire : 30 % pour un prestataire vérifié ayant au moins 3 prestations réussies, sinon 20 %. Le reste demeure en séquestre. La commission est prélevée une seule fois au versement final.</p>
-                  {!fixedNext && fixedCandidate === 2 && !contractSigned && <p className="font-medium text-amber-700">La deuxième échéance sera disponible après signature du contrat par les deux parties.</p>}
+                  <p className="text-stone-600">Après la signature, avance au prestataire : 30 % pour un prestataire vérifié ayant au moins 3 prestations réussies, sinon 20 % (40 % en express pour un prestataire vérifié). Le reste demeure en séquestre. La commission est prélevée une seule fois au versement final.</p>
+                  {contractBlocked && <p className="font-medium text-amber-700">Cette échéance sera disponible après signature du contrat par les deux parties.</p>}
                 </div>
               )}
               {booking && (
@@ -432,7 +424,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                   </div>
                 </div>
 
-                <Button type="submit" className="w-full bg-rose-600 hover:bg-rose-700 h-11 mt-6" disabled={loading || (fixedInstallment && amountToPay <= 0)}>
+                <Button type="submit" className="w-full bg-rose-600 hover:bg-rose-700 h-11 mt-6" disabled={loading || (marketplace && amountToPay <= 0)}>
                   {loading ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing...

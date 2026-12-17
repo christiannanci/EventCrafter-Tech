@@ -105,10 +105,10 @@ export default function PaymentProofValidation() {
     try {
       const currentUser = await base44.auth.me();
       const proof = proofs.find(p => p.id === proofId);
-      if (status === 'approved' && proof?.booking_id && Number(proof.installment_number) === 2) {
+      if (status === 'approved' && proof?.booking_id && /contrat/i.test(proof.installment_label || '')) {
         const contracts = await base44.entities.Contract.filter({ booking_id: proof.booking_id });
         if (!(contracts || []).some(contract => contract.status === 'signed')) {
-          throw new Error("La deuxième échéance ne peut être validée qu'après la signature du contrat par les deux parties.");
+          throw new Error("L'échéance du contrat ne peut être validée qu'après la signature du contrat par les deux parties.");
         }
       }
 

@@ -1,3 +1,4 @@
+import { paymentPlan } from "@/config/commerce";
 import React, { useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/apiClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -71,7 +72,8 @@ export default function AdminReservations() {
         const commission = approvedPayouts.reduce((sum, payout) => sum + (Number(payout.admin_fee) || 0), 0);
         const escrow = Math.max(0, paid - released - commission);
         const total = Number(booking.total_amount) || 0;
-        const nextMilestone = paid < total * 0.10 ? "Réservation : 10 %" : paid < total * 0.60 ? "Contrat signé : 50 %" : paid < total ? "Solde avant J-5 : 40 %" : "Paiement complet";
+        const nextStep = paymentPlan({ total, paidAmount: paid, daysBeforeEvent: booking.event_date ? Math.ceil((new Date(booking.event_date).getTime() - Date.now()) / 86400000) : 30 }).next;
+        const nextMilestone = nextStep ? `${nextStep.label} : ${Math.round(nextStep.share * 100)} %` : "Paiement complet";
         return (
           <Card key={booking.id}>
             <CardHeader className="pb-3">
