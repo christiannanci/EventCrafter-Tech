@@ -13,6 +13,8 @@ import { OPERATOR_FEES, EXPRESS_VALIDATION_HOURS, DEADLINES } from "@/config/com
 
 export default function PaymentProofValidation() {
   const [proofs, setProofs] = useState([]);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
   const [users, setUsers] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [vendorProfiles, setVendorProfiles] = useState([]);
@@ -499,8 +501,10 @@ L'équipe EventCrafter`
   const isExpressProof = (proof) => {
     if (proof.status !== 'pending' || !proof.booking_id || String(proof.proof_code || '').startsWith('SAMPLE-')) return false;
     const b = bookings.find(bk => bk.id === proof.booking_id);
-    return !!(b?.event_date && (new Date(b.event_date).getTime() - Date.now()) / 86400000 <= DEADLINES.expressMaxDays);
+    // Express = evenement a 7 jours ou moins AU MOMENT de l'envoi de la preuve (meme regle que l'alerte SQL)
+    return !!(b?.event_date && (new Date(b.event_date).getTime() - new Date(proof.created_date).getTime()) / 86400000 <= DEADLINES.expressMaxDays);
   };
+  const expressLeftMin = (proof) => Math.round(EXPRESS_VALIDATION_HOURS * 60 - (now - new Date(proof.created_date).getTime()) / 60000);
   const feeRange = (proof) => {
     if (proof.payment_method === "bank_transfer") return "Frais bancaires à confirmer";
     const key = String(proof.payment_method || '').includes('mtn') ? 'mtn_momo' : String(proof.payment_method || '').includes('cinetpay') ? 'cinetpay' : 'orange_momo';
@@ -560,7 +564,9 @@ L'équipe EventCrafter`
                         </div>
                         <div className="text-sm text-stone-600 space-y-1">
                           {isExpressProof(proof) && (
-                            <p className="text-red-700 font-semibold">⚡ EXPRESS : à valider en moins de {EXPRESS_VALIDATION_HOURS} h (reçu il y a {Math.round((Date.now() - new Date(proof.created_date).getTime()) / 60000)} min)</p>
+                            <p className={`font-semibold ${expressLeftMin(proof) < 0 ? 'text-red-700 animate-pulse' : 'text-orange-700'}`}>
+                              ⚡ EXPRESS : à valider en moins de {EXPRESS_VALIDATION_HOURS} h — {expressLeftMin(proof) >= 0 ? `il reste ${Math.floor(expressLeftMin(proof) / 60)} h ${expressLeftMin(proof) % 60} min` : `EN RETARD de ${Math.floor(-expressLeftMin(proof) / 60)} h ${-expressLeftMin(proof) % 60} min`}
+                            </p>
                           )}
                           <p>Montant: <strong>{proof.amount?.toLocaleString()} FCFA</strong> <span className="text-xs text-stone-400">(frais opérateur estimés : {feeRange(proof)})</span></p>
                           <p>Méthode: {proof.payment_method === "bank_transfer" ? "Virement bancaire" : proof.payment_method === "mtn_momo" ? "MTN Mobile Money" : proof.payment_method === "orange_momo" ? "Orange Money" : proof.payment_method}</p>

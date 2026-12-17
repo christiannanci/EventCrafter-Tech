@@ -1,3 +1,4 @@
+import { planAdvanceRecovery } from "@/lib/advanceRecovery";
 import React, { useState, useEffect } from 'react';
 import { base44 } from "@/api/apiClient";
 import { SendEmail } from "@/api/integrations";
@@ -97,6 +98,7 @@ export default function AdminPayouts() {
     if (!voucherNumber) return;
     
     setProcessingId(payout.id);
+    let deducted = 0;
     try {
         // 1. Update Payout Record
         await base44.entities.ProviderPayout.update(payout.id, {
@@ -110,9 +112,23 @@ export default function AdminPayouts() {
         if (profiles.length > 0) {
             const profile = profiles[0];
             const currentBalance = profile.account_balance || 0;
+            let credit = payout.amount_paid || 0;
+            if (!isWithdrawal) {
+                // Avance a rembourser : prelevee en premier sur ce versement
+                const debts = ((await base44.entities.BookingCancellation.filter({ provider_id: payout.provider_id, advance_refund_due: true })) || []).filter((d) => !d.advance_refunded);
+                const plan = planAdvanceRecovery(debts, credit);
+                for (const t of plan.takes) {
+                    await base44.entities.BookingCancellation.update(t.id, { advance_recovered: t.recovered, ...(t.done ? { advance_refunded: true, advance_refund_due: false } : {}) });
+                }
+                if (debts.length && plan.takes.filter((t) => t.done).length === debts.length) {
+                    await base44.entities.VendorProfile.update(profile.id, { account_suspended: false });
+                }
+                credit = plan.credit;
+                deducted = plan.total;
+            }
             const newBalance = isWithdrawal
                 ? Math.max(0, currentBalance - (payout.amount_paid || 0))
-                : currentBalance + (payout.amount_paid || 0);
+                : currentBalance + credit;
             await base44.entities.VendorProfile.update(profile.id, {
                 account_balance: newBalance
             });
@@ -124,7 +140,7 @@ export default function AdminPayouts() {
             title: isWithdrawal ? "Retrait effectue" : "Payout Approved",
             message: isWithdrawal
                 ? `Votre retrait de ${payout.amount_paid?.toLocaleString()} FCFA vers ${payout.bank_account_label || 'votre compte'} a ete envoye. Reference: ${voucherNumber}`
-                : `Your payout of ${payout.amount_paid?.toLocaleString()} FCFA (Ref: ${payout.payment_code}) has been approved and added to your balance. Voucher: ${voucherNumber}`,
+                : `Your payout of ${payout.amount_paid?.toLocaleString()} FCFA (Ref: ${payout.payment_code}) has been approved and added to your balance.${deducted ? ` ${deducted.toLocaleString()} FCFA were deducted to repay an advance.` : ''} Voucher: ${voucherNumber}`,
             type: "payment",
             link: "/VendorDashboard?tab=payments",
             is_read: false
