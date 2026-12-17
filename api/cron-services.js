@@ -3,10 +3,11 @@
 //  2) alerte prestataire a J-3 si le solde n'est pas paye (droit d'annuler, article 6) ;
 //  3) "client absent" : 24 h sans contestation -> regle en faveur du prestataire (100 %, commission deduite) ;
 //  4) liberation automatique : 72 h apres la validation du code du jour J, sans evaluation ni litige,
-//     le score est de 100 % -> demande de paiement creee pour approbation admin.
+//     le score est de 100 % -> versement credite automatiquement au solde (le retrait reste valide par l'admin).
 // Securite : exige l'en-tete "Authorization: Bearer <CRON_SECRET>" (Vercel l'envoie si CRON_SECRET est defini).
 import { getSupabaseAdminClient } from './_cinetpay-helpers.js';
 import { DEADLINES, commissionRateForPlan, commissionAmount } from '../src/config/commerce.js';
+import { creditPayoutAuto } from './_payouts.js';
 
 const DAY = 86400000;
 const PAID = ['paid', 'fully_paid'];
@@ -119,8 +120,7 @@ export default async function handler(req, res) {
 
         const { data: invs } = await supabase.from('invoice').select('id').eq('booking_id', booking.id).limit(1);
         await supabase.from('booking').update({ status: 'completed' }).eq('id', booking.id);
-        await supabase.from('provider_payout').insert({
-          id: crypto.randomUUID(),
+        const paid = await creditPayoutAuto(supabase, {
           payment_code: `PAY-${Date.now()}`,
           invoice_id: invs && invs[0] ? invs[0].id : 'INV-MISSING',
           reception_id: reception.id,
@@ -131,9 +131,8 @@ export default async function handler(req, res) {
           admin_fee: commission,
           remaining_amount: 0,
           payment_date: new Date().toISOString(),
-          transaction_status: 'pending_approval',
         });
-        await notify(supabase, booking.planner_id, 'Paiement libere', 'Sans evaluation du client sous 72 h, votre prestation est validee a 100 %. Le paiement est en cours d\'approbation.', '/VendorDashboard?tab=bookings_received');
+        await notify(supabase, booking.planner_id, 'Paiement libere', `Sans evaluation du client sous 72 h, votre prestation est validee a 100 %. ${paid.credited ? 'Le montant est credite sur votre solde' + (paid.deducted ? ` (dont ${paid.deducted} FCFA preleves pour une avance a rembourser)` : '') + '.' : 'Le paiement est en cours d\'approbation.'}`, '/VendorDashboard?tab=bookings_received');
         await notify(supabase, booking.created_by_id, 'Prestation validee automatiquement', `Faute d'evaluation sous ${DEADLINES.autoReleaseHours} h, la prestation a ete validee a 100 %.`, '/ClientDashboard?tab=my_bookings');
         summary.released++;
       } catch (e) { summary.errors.push(`liberation ${p.booking_id}: ${e.message}`); }
