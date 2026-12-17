@@ -32,7 +32,8 @@ export default function DisputeManager({ booking, currentUser, onClose }) {
     const [vendorShare, setVendorShare] = useState(50); // litige partage : % du prix conserve par le prestataire
 
     const isVendor = currentUser?.id === booking.planner_id;
-    const canArbitrate = isVendor || currentUser?.role === 'admin';
+    // Seul l'administrateur tranche un litige (Proposition finale, article 8) : ni le prestataire ni le client.
+    const canArbitrate = currentUser?.role === 'admin';
 
     useEffect(() => {
         const init = async () => {
@@ -113,6 +114,7 @@ export default function DisputeManager({ booking, currentUser, onClose }) {
 
     const handleUpdateDispute = async () => {
         if (!dispute) return;
+        if (actionType.startsWith('resolve') && !canArbitrate) return;
         setLoading(true);
 
         try {
