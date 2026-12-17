@@ -140,6 +140,13 @@ export default function ServiceDetails() {
     window.dispatchEvent(new Event('storage'));
   };
 
+  // Explique au client pourquoi « Réserver » est grisé
+  const reserveBlockReason = !(Number(service?.price_min) > 0)
+    ? "Ce service n'a pas encore de prix : contactez le prestataire par message."
+    : !bookingDate ? "Choisissez d'abord une date dans le calendrier."
+    : (!selectedSlot && !eventTime) ? "Indiquez l'heure de l'événement."
+    : "";
+
   const handleBooking = async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
@@ -530,6 +537,7 @@ export default function ServiceDetails() {
                       >
                         {isBooking ? "Préparation..." : "Réserver et payer 10 %"}
                       </Button>
+                      {reserveBlockReason && <p className="text-xs text-center text-amber-700">{reserveBlockReason}</p>}
 
                       {!currentUser && (
                          <p className="text-xs text-center text-stone-400">{t('serviceDetails.signInPrompt')}</p>
@@ -592,6 +600,7 @@ export default function ServiceDetails() {
                  <Button className="w-full bg-rose-600 hover:bg-rose-700 text-white" onClick={handleBooking} disabled={isBooking || !bookingDate || (!selectedSlot && !eventTime) || !(Number(service.price_min) > 0)}>
                    <CreditCard className="w-4 h-4 mr-2" /> Réserver
                  </Button>
+                 {reserveBlockReason && <p className="text-xs text-amber-700">{reserveBlockReason}</p>}
                  <Button
                    variant={isInCart ? "default" : "outline"}
                    className={isInCart
