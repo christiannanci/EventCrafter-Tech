@@ -16,6 +16,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import PaymentReturn from './pages/PaymentReturn';
 import ArticlePage from './pages/ArticlePage';
 import Waitlist from './pages/Waitlist';
+import Install from './pages/Install';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -128,6 +129,14 @@ const AuthenticatedApp = () => {
           element={
             <LayoutWrapper currentPageName="Waitlist">
               <Waitlist />
+            </LayoutWrapper>
+          }
+        />
+        <Route
+          path="/install"
+          element={
+            <LayoutWrapper currentPageName="Install">
+              <Install />
             </LayoutWrapper>
           }
         />
