@@ -28,6 +28,7 @@ import {
   ShoppingCart
 } from "lucide-react";
 import { format, isSameDay, parseISO } from "date-fns";
+import { paymentPlan } from "@/config/commerce";
 import { cn } from "@/lib/utils";
 import PaymentModal from "@/components/PaymentModal";
 import ReviewsSection from '@/components/ReviewsSection';
@@ -141,6 +142,9 @@ export default function ServiceDetails() {
   };
 
   // Explique au client pourquoi « Réserver » est grisé
+  // Premiere echeance selon le delai : 10 % a la reservation (30 j et plus), sinon rien avant la signature du contrat.
+  const firstStep = paymentPlan({ total: 100, daysBeforeEvent: bookingDate ? Math.ceil((new Date(bookingDate).getTime() - Date.now()) / 86400000) : 30 }).steps[0];
+  const reserveLabel = firstStep && /reservation/i.test(firstStep.label) ? `Réserver et payer ${Math.round(firstStep.share * 100)} %` : "Réserver";
   const reserveBlockReason = !(Number(service?.price_min) > 0)
     ? "Ce service n'a pas encore de prix : contactez le prestataire par message."
     : !bookingDate ? "Choisissez d'abord une date dans le calendrier."
@@ -535,7 +539,7 @@ export default function ServiceDetails() {
                         onClick={handleBooking}
                         disabled={isBooking || !bookingDate || (!selectedSlot && !eventTime) || !(Number(service.price_min) > 0)}
                       >
-                        {isBooking ? "Préparation..." : "Réserver et payer 10 %"}
+                        {isBooking ? "Préparation..." : reserveLabel}
                       </Button>
                       {reserveBlockReason && <p className="text-xs text-center text-amber-700">{reserveBlockReason}</p>}
 

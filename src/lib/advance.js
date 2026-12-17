@@ -2,7 +2,7 @@
 import { base44 } from "@/api/apiClient";
 import { advanceRate, paymentPlan, DEADLINES } from "@/config/commerce";
 
-export async function getAdvanceRateForProvider(providerId, express, fixedInstallmentPlan = false) {
+export async function getAdvanceRateForProvider(providerId, express) {
   let verified = false, jobs = 0;
   try {
     const vp = await base44.entities.VendorProfile.filter({ user_id: providerId });
@@ -10,7 +10,7 @@ export async function getAdvanceRateForProvider(providerId, express, fixedInstal
     const done = await base44.entities.Booking.filter({ planner_id: providerId, status: "completed" });
     jobs = done?.length || 0;
   } catch (e) { /* on retombe sur le taux nouveau prestataire */ }
-  return advanceRate({ verified, successfulJobs: jobs, express: fixedInstallmentPlan ? false : express });
+  return advanceRate({ verified, successfulJobs: jobs, express });
 }
 
 // Somme des avances deja creees pour un contrat (hors refusees)
@@ -28,14 +28,12 @@ export async function ensureAdvance(booking, contract) {
   if (total <= 0) return null;
   const days = booking.event_date ? Math.ceil((new Date(booking.event_date).getTime() - Date.now()) / 86400000) : 30;
   const plan = paymentPlan({ total, paidAmount: 0, daysBeforeEvent: days });
-  const contractTarget = booking.installment_plan === "10_50_40"
-    ? Math.round(total * 0.60)
-    : (plan.steps.find((s) => /contrat/i.test(s.label)) || plan.steps[0])?.target;
+  const contractTarget = (plan.steps.find((s) => /contrat/i.test(s.label)) || plan.steps[0])?.target;
   const paid = Number(booking.paid_amount) || 0;
   if (!contractTarget || paid < contractTarget - 1) return null;
   if ((await advancePaidForContract(contract.id)) > 0) return null;
   const express = days <= DEADLINES.expressMaxDays;
-  const rate = await getAdvanceRateForProvider(booking.planner_id, express, booking.installment_plan === '10_50_40');
+  const rate = await getAdvanceRateForProvider(booking.planner_id, express);
   const amount = Math.round(total * rate);
   if (amount <= 0) return null;
   const payout = await base44.entities.ProviderPayout.create({
