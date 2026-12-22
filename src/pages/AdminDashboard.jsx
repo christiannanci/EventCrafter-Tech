@@ -2,7 +2,6 @@
 import { base44, supabase } from "@/api/apiClient";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -10,13 +9,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Shield, Briefcase, Gavel, Wrench, Users, LogOut, DollarSign, Eye, AlertTriangle, Menu, ChevronDown, ShieldOff, Gift } from "lucide-react";
+import { Briefcase, Gavel, Wrench, Users, LogOut, DollarSign, Eye, AlertTriangle, ShieldOff, Gift, LayoutDashboard, ShieldCheck, CalendarCheck, Receipt, Star, MessageSquare, Tags, Trophy, FileSignature, XCircle, Target } from "lucide-react";
+import AdminOverview from "@/components/admin/AdminOverview";
 
 import UserManagement from "@/components/admin/UserManagement";
 import LegalDashboard from "@/components/admin/LegalDashboard";
@@ -179,198 +173,170 @@ export default function AdminDashboard() {
     const hasAccess = (r) => isSuperAdmin || activeRole === r;
 
     const menuItems = [
-        { value: "overview", label: "Overview", icon: Shield, show: isSuperAdmin },
-        { value: "legal", label: "Legal / Juriste", icon: Gavel, show: hasAccess('legal') },
-        { value: "sales", label: "Sales / Commercial", icon: Briefcase, show: hasAccess('sales') },
-        { value: "tech", label: "Technical / Maint.", icon: Wrench, show: hasAccess('tech') },
-        { value: "users", label: "User Roles", icon: Users, show: isSuperAdmin },
-        { value: "verifications", label: "Vérifications", icon: Shield, show: isSuperAdmin },
-        { value: "reservations", label: "Réservations", icon: Briefcase, show: isSuperAdmin },
-        { value: "payment_proofs", label: "Preuves Paiement", icon: Shield, show: isSuperAdmin },
+        { value: "overview", label: "Vue d'ensemble", icon: LayoutDashboard, show: isSuperAdmin },
+        { value: "legal", label: "Juriste", icon: Gavel, show: hasAccess('legal') },
+        { value: "sales", label: "Commercial", icon: Briefcase, show: hasAccess('sales') },
+        { value: "tech", label: "Technique", icon: Wrench, show: hasAccess('tech') },
+        { value: "users", label: "Utilisateurs et rôles", icon: Users, show: isSuperAdmin },
+        { value: "verifications", label: "Vérifications", icon: ShieldCheck, show: isSuperAdmin },
+        { value: "reservations", label: "Réservations", icon: CalendarCheck, show: isSuperAdmin },
+        { value: "payment_proofs", label: "Preuves de paiement", icon: Receipt, show: isSuperAdmin },
         { value: "launch_offer", label: "Offre de lancement", icon: Gift, show: isSuperAdmin },
-        { value: "payouts", label: "Payouts", icon: DollarSign, show: isSuperAdmin },
-        { value: "reviews", label: "Modération Avis", icon: Shield, show: isSuperAdmin },
-        { value: "services", label: "Modération Services", icon: ShieldOff, show: isSuperAdmin },
-        { value: "ranking", label: "Système Ranking", icon: Shield, show: isSuperAdmin },
-        { value: "disputes", label: "Litiges en Cours", icon: AlertTriangle, show: hasAccess('legal') },
-        { value: "contracts", label: "Tour de Contrôle", icon: DollarSign, show: isSuperAdmin },
-        { value: "cancellations", label: "Annulations", icon: AlertTriangle, show: isSuperAdmin },
-        { value: "leads", label: "Gestion Leads", icon: Briefcase, show: hasAccess('sales') },
+        { value: "payouts", label: "Versements", icon: DollarSign, show: isSuperAdmin },
+        { value: "reviews", label: "Modération des avis", icon: Star, show: isSuperAdmin },
+        { value: "platform_reviews", label: "Avis sur la plateforme", icon: MessageSquare, show: isSuperAdmin },
+        { value: "services", label: "Modération des services", icon: ShieldOff, show: isSuperAdmin },
+        { value: "service_types", label: "Types de service", icon: Tags, show: isSuperAdmin },
+        { value: "ranking", label: "Classement", icon: Trophy, show: isSuperAdmin },
+        { value: "disputes", label: "Litiges", icon: AlertTriangle, show: hasAccess('legal') },
+        { value: "contracts", label: "Tour de contrôle", icon: FileSignature, show: isSuperAdmin },
+        { value: "cancellations", label: "Annulations", icon: XCircle, show: isSuperAdmin },
+        { value: "leads", label: "Leads", icon: Target, show: hasAccess('sales') },
     ].filter(item => item.show);
 
     const currentMenuItem = menuItems.find(item => item.value === activeTab) || menuItems[0];
 
-    const brandLabel = isSuperAdmin ? "Admin Panel" : {
-        legal: "Espace Juriste",
-        sales: "Espace Commercial",
-        tech: "Espace Technique",
-    }[activeRole] || "Espace Staff";
+    const brandLabel = isSuperAdmin ? "Administration" : {
+        legal: "Espace juriste",
+        sales: "Espace commercial",
+        tech: "Espace technique",
+    }[activeRole] || "Espace staff";
 
     return (
-        <div className="min-h-screen bg-stone-100">
+        <div className="min-h-screen bg-stone-50">
             <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-                <div className="bg-stone-900 text-white shadow-xl sticky top-0 z-20">
-                    <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <main className="mx-auto max-w-6xl px-4 py-8">
+                    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                         <div>
-                            <div className="flex items-center gap-2 mb-1">
-                                <Shield className="w-6 h-6 text-rose-500" />
-                                <span className="font-bold text-lg">{brandLabel}</span>
-                            </div>
-                            <div className="flex items-center gap-2 text-xs text-stone-500 font-mono uppercase tracking-wider">
-                                {activeRole} View
-                                {simulatedRole && <span className="text-rose-500">(Simulated)</span>}
-                            </div>
+                            <p className="text-sm font-medium text-orange-600">
+                                {brandLabel}
+                                {simulatedRole && <span className="text-stone-500"> · vue simulée</span>}
+                            </p>
+                            <h1 className="text-3xl font-bold text-stone-900">
+                                {activeTab === "overview" ? "Tableau de bord" : currentMenuItem?.label}
+                            </h1>
                         </div>
-
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             {isRealAdmin && (
                                 <Select value={simulatedRole || "admin"} onValueChange={(val) => setSimulatedRole(val === 'admin' ? null : val)}>
-                                    <SelectTrigger className="h-9 text-xs bg-stone-800 border-stone-700 text-stone-200 w-full sm:w-44">
+                                    <SelectTrigger className="h-9 w-44 bg-white text-xs" aria-label="Voir l'admin comme">
                                         <div className="flex items-center gap-1">
-                                            <Eye className="w-3 h-3" />
+                                            <Eye className="h-3 w-3" />
                                             <SelectValue />
                                         </div>
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="admin">Admin (Default)</SelectItem>
-                                        <SelectItem value="legal">Juriste</SelectItem>
-                                        <SelectItem value="sales">Commercial</SelectItem>
-                                        <SelectItem value="tech">Technicien</SelectItem>
+                                        <SelectItem value="admin">Vue administrateur</SelectItem>
+                                        <SelectItem value="legal">Vue juriste</SelectItem>
+                                        <SelectItem value="sales">Vue commercial</SelectItem>
+                                        <SelectItem value="tech">Vue technicien</SelectItem>
                                     </SelectContent>
                                 </Select>
                             )}
-
-                            {menuItems.length > 1 && (
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="outline" className="bg-stone-800 border-stone-700 text-stone-100 hover:bg-stone-700 hover:text-white justify-between w-full sm:w-56">
-                                            <span className="flex items-center gap-2">
-                                                <Menu className="w-4 h-4" />
-                                                {currentMenuItem && <currentMenuItem.icon className="w-4 h-4" />}
-                                                {currentMenuItem?.label || "Menu"}
-                                            </span>
-                                            <ChevronDown className="w-4 h-4 opacity-60" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end" className="w-56 max-h-[70vh] overflow-y-auto">
-                                        {menuItems.map((item) => (
-                                            <DropdownMenuItem
-                                                key={item.value}
-                                                onClick={() => handleTabChange(item.value)}
-                                                className={activeTab === item.value ? "bg-rose-50 text-rose-700" : ""}
-                                            >
-                                                <item.icon className="w-4 h-4 mr-2" />
-                                                {item.label}
-                                            </DropdownMenuItem>
-                                        ))}
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            )}
-
-                            <Button
-                                variant="ghost"
-                                className="text-stone-300 hover:text-white hover:bg-stone-800 justify-start sm:justify-center"
-                                onClick={() => window.location.href = '/'}
-                            >
-                                <LogOut className="w-4 h-4 mr-2" /> Return to App
+                            <Button variant="ghost" size="sm" className="text-stone-600" onClick={() => window.location.href = '/'}>
+                                <LogOut className="mr-2 h-4 w-4" /> Retour au site
                             </Button>
                         </div>
                     </div>
-                </div>
 
-                <div className="p-6 sm:p-10">
-                    <div className="max-w-7xl mx-auto">
-                        {isSuperAdmin && (
-                            <TabsContent value="overview" className="mt-0">
-                                <h2 className="text-3xl font-bold mb-6">System Overview</h2>
-                                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                                    <Card>
-                                        <CardHeader><CardTitle>Platform Health</CardTitle></CardHeader>
-                                        <CardContent className="text-emerald-600 font-bold">Operational</CardContent>
-                                    </Card>
-                                    <Card>
-                                        <CardHeader><CardTitle>User Role</CardTitle></CardHeader>
-                                        <CardContent className="capitalize">{activeRole}</CardContent>
-                                    </Card>
-                                </div>
+                    {menuItems.length > 1 && (
+                        <nav className="mb-6 flex flex-wrap gap-2" aria-label="Rubriques de l'administration">
+                            {menuItems.map((item) => (
+                                <Button
+                                    key={item.value}
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleTabChange(item.value)}
+                                    aria-current={activeTab === item.value ? "page" : undefined}
+                                    className={activeTab === item.value ? "border-blue-600 bg-blue-50 text-blue-700 hover:bg-blue-50 hover:text-blue-700" : "bg-white"}
+                                >
+                                    <item.icon className="mr-1.5 h-4 w-4" />
+                                    {item.label}
+                                </Button>
+                            ))}
+                        </nav>
+                    )}
+
+                    {isSuperAdmin && (
+                        <TabsContent value="overview" className="mt-0">
+                            <AdminOverview onOpen={handleTabChange} />
+                        </TabsContent>
+                    )}
+
+                    {hasAccess('legal') && (
+                        <TabsContent value="legal" className="mt-0">
+                            <LegalDashboard />
+                        </TabsContent>
+                    )}
+
+                    {hasAccess('sales') && (
+                        <TabsContent value="sales" className="mt-0">
+                            <SalesDashboard />
+                        </TabsContent>
+                    )}
+
+                    {hasAccess('tech') && (
+                        <TabsContent value="tech" className="mt-0">
+                            <TechDashboard />
+                        </TabsContent>
+                    )}
+
+                    {isSuperAdmin && (
+                        <>
+                            <TabsContent value="users" className="mt-0">
+                                <UserManagement />
                             </TabsContent>
-                        )}
-
-                        {hasAccess('legal') && (
-                            <TabsContent value="legal" className="mt-0">
-                                <LegalDashboard />
+                            <TabsContent value="verifications" className="mt-0">
+                                <VerificationRequests />
                             </TabsContent>
-                        )}
-
-                        {hasAccess('sales') && (
-                            <TabsContent value="sales" className="mt-0">
-                                <SalesDashboard />
+                            <TabsContent value="reservations" className="mt-0">
+                                <AdminReservations />
                             </TabsContent>
-                        )}
-
-                        {hasAccess('tech') && (
-                            <TabsContent value="tech" className="mt-0">
-                                <TechDashboard />
+                            <TabsContent value="payment_proofs" className="mt-0">
+                                <PaymentProofValidation />
                             </TabsContent>
-                        )}
-
-                        {isSuperAdmin && (
-                            <>
-                                <TabsContent value="users" className="mt-0">
-                                    <UserManagement />
-                                </TabsContent>
-                                <TabsContent value="verifications" className="mt-0">
-                                    <VerificationRequests />
-                                </TabsContent>
-                                <TabsContent value="reservations" className="mt-0">
-                                    <AdminReservations />
-                                </TabsContent>
-                                <TabsContent value="payment_proofs" className="mt-0">
-                                    <PaymentProofValidation />
-                                </TabsContent>
-                                <TabsContent value="launch_offer" className="mt-0">
-                                    <LaunchOfferManager />
-                                </TabsContent>
-                                <TabsContent value="payouts" className="mt-0">
-                                    <AdminPayouts />
-                                </TabsContent>
-                                <TabsContent value="reviews" className="mt-0">
-                                    <ReviewModeration />
-                                </TabsContent>
-                                <TabsContent value="platform_reviews" className="mt-0">
-                                    <PlatformReviewModeration />
-                                </TabsContent>
-                                <TabsContent value="service_types" className="mt-0">
-                                    <ServiceTypeModeration />
-                                </TabsContent>
-                                <TabsContent value="services" className="mt-0">
-                                    <ServiceModeration />
-                                </TabsContent>
-                                <TabsContent value="ranking" className="mt-0">
-                                    <RankingDashboard />
-                                </TabsContent>
-                                <TabsContent value="contracts" className="mt-0">
-                                    <ContractMonitoring />
-                                </TabsContent>
-                                <TabsContent value="cancellations" className="mt-0">
-                                    <AdminCancellationManager />
-                                </TabsContent>
-                            </>
-                        )}
-
-                        {hasAccess('legal') && (
-                            <TabsContent value="disputes" className="mt-0">
-                                <DisputeManagement />
+                            <TabsContent value="launch_offer" className="mt-0">
+                                <LaunchOfferManager />
                             </TabsContent>
-                        )}
-
-                        {hasAccess('sales') && (
-                            <TabsContent value="leads" className="mt-0">
-                                <LeadManagement />
+                            <TabsContent value="payouts" className="mt-0">
+                                <AdminPayouts />
                             </TabsContent>
-                        )}
-                    </div>
-                </div>
+                            <TabsContent value="reviews" className="mt-0">
+                                <ReviewModeration />
+                            </TabsContent>
+                            <TabsContent value="platform_reviews" className="mt-0">
+                                <PlatformReviewModeration />
+                            </TabsContent>
+                            <TabsContent value="service_types" className="mt-0">
+                                <ServiceTypeModeration />
+                            </TabsContent>
+                            <TabsContent value="services" className="mt-0">
+                                <ServiceModeration />
+                            </TabsContent>
+                            <TabsContent value="ranking" className="mt-0">
+                                <RankingDashboard />
+                            </TabsContent>
+                            <TabsContent value="contracts" className="mt-0">
+                                <ContractMonitoring />
+                            </TabsContent>
+                            <TabsContent value="cancellations" className="mt-0">
+                                <AdminCancellationManager />
+                            </TabsContent>
+                        </>
+                    )}
+
+                    {hasAccess('legal') && (
+                        <TabsContent value="disputes" className="mt-0">
+                            <DisputeManagement />
+                        </TabsContent>
+                    )}
+
+                    {hasAccess('sales') && (
+                        <TabsContent value="leads" className="mt-0">
+                            <LeadManagement />
+                        </TabsContent>
+                    )}
+                </main>
             </Tabs>
         </div>
     );
