@@ -4,6 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ShieldCheck, Loader2 } from 'lucide-react';
+import StepUpHost from '@/components/admin/StepUpHost';
+
+const IDLE_MS = 30 * 60 * 1000; // deconnexion de l'admin apres 30 min d'inactivite
 
 // Double authentification (TOTP) obligatoire pour les administrateurs.
 // - Aucun facteur enregistre : affiche le QR code d'enrolement (Google Authenticator, Authy, 2FAS...).
@@ -68,7 +71,30 @@ export default function AdminMfaGate({ required = true, children }) {
     setState('ok');
   };
 
-  if (state === 'ok') return <>{children}</>;
+  // Session admin courte : deconnexion apres inactivite. Une connexion est journalisee et notifiee (une fois par session).
+  useEffect(() => {
+    if (state !== 'ok' || !required) return;
+    let timer;
+    const reset = () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => { await supabase.auth.signOut(); window.location.href = '/'; }, IDLE_MS);
+    };
+    const events = ['click', 'keydown', 'mousemove', 'touchstart'];
+    events.forEach((ev) => window.addEventListener(ev, reset, { passive: true }));
+    reset();
+    try {
+      if (!sessionStorage.getItem('admin_login_logged')) {
+        sessionStorage.setItem('admin_login_logged', '1');
+        supabase.rpc('log_admin_event', { p_action: 'connexion_admin' }).then(async () => {
+          const { data } = await supabase.auth.getSession();
+          fetch('/api/admin-alert', { method: 'POST', headers: { Authorization: `Bearer ${data?.session?.access_token}` } }).catch(() => {});
+        }, () => {});
+      }
+    } catch { /* stockage indisponible : on ne journalise pas deux fois, pas de blocage */ }
+    return () => { clearTimeout(timer); events.forEach((ev) => window.removeEventListener(ev, reset)); };
+  }, [state, required]);
+
+  if (state === 'ok') return <><StepUpHost />{children}</>;
 
   if (state === 'loading') {
     return (

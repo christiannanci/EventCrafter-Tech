@@ -3,6 +3,10 @@
     {
       "path": "/api/cron-services",
       "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/admin-alert",
+      "schedule": "30 6 * * *"
     }
   ],
   "rewrites": [

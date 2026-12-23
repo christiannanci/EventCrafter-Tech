@@ -1,5 +1,7 @@
 import { planAdvanceRecovery } from "@/lib/advanceRecovery";
 import { mfaStepRequired } from '@/lib/adminMfa';
+import { requireStepUp } from '@/lib/stepUp';
+import StepUpHost from '@/components/admin/StepUpHost';
 import React, { useState, useEffect } from 'react';
 import { base44 } from "@/api/apiClient";
 import { SendEmail } from "@/api/integrations";
@@ -98,6 +100,7 @@ export default function AdminPayouts() {
             : "Enter Cash Voucher Number (NUMERO_PIECE_CAISSE) to approve:"
     );
     if (!voucherNumber) return;
+    if (!(await requireStepUp())) return;
     
     setProcessingId(payout.id);
     let deducted = 0;
@@ -171,6 +174,7 @@ export default function AdminPayouts() {
 
   const handleProcessRefund = async (refund) => {
       if(!confirm("Are you sure you want to approve this refund? This will mark the transaction as refunded.")) return;
+      if (!(await requireStepUp())) return;
 
       setProcessingId(refund.id);
       try {
@@ -225,6 +229,7 @@ export default function AdminPayouts() {
 
   return (
     <div className="container mx-auto px-4 py-12">
+      <StepUpHost />
       <div className="flex justify-between items-center mb-8">
         <div>
           <h1 className="text-3xl font-bold text-stone-900">Financial Approvals</h1>

@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { CheckCircle2, XCircle, Clock, Image as ImageIcon, Loader2, Bell, RotateCcw, Store, User as UserIcon, Crown, Archive, ArchiveRestore } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { ensureAdvance } from "@/lib/advance";
+import { requireStepUp } from "@/lib/stepUp";
 import { OPERATOR_FEES, EXPRESS_VALIDATION_HOURS, DEADLINES } from "@/config/commerce";
 
 export default function PaymentProofValidation() {
@@ -104,6 +105,7 @@ export default function PaymentProofValidation() {
   };
 
   const handleValidate = async (proofId, status) => {
+    if (!(await requireStepUp())) return;
     setProcessing(true);
     try {
       const currentUser = await base44.auth.me();
@@ -431,6 +433,7 @@ L'équipe EventCrafter`
   };
 
   const handleReexamine = async (proofId) => {
+    if (!(await requireStepUp())) return;
     setReexamining(true);
     try {
       await base44.entities.PaymentProof.update(proofId, {
