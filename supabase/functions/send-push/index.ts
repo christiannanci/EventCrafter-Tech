@@ -1,8 +1,9 @@
 // supabase/functions/send-push/index.ts
 //
-// Edge Function appelee cote client (supabase.functions.invoke('send-push', {...}))
-// pour envoyer une VRAIE notification push (bandeau/son sur le telephone, meme app fermee)
-// aux abonnements enregistres dans la table push_subscriptions.
+// Edge Function appelee par le declencheur de la base (public.notify_push) a chaque nouvelle ligne
+// de public.notification : envoie une VRAIE notification push (bandeau/son sur le telephone, meme app
+// fermee) aux abonnements enregistres dans la table push_subscriptions.
+// Deployer avec la verification JWT desactivee (supabase/config.toml) : l'appel est protege par le secret Vault.
 //
 // Body attendu (JSON) :
 // {
@@ -34,11 +35,10 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Securite : seul un utilisateur connecte peut declencher une notification.
-    const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-    const authClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-    const { data: authData, error: authErr } = await authClient.auth.getUser(jwt);
-    if (authErr || !authData?.user) {
+    // Securite : seul le declencheur de la base (public.notify_push) connait le secret partage (Vault).
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+    const { data: authorized } = await supabase.rpc("check_push_secret", { p_secret: req.headers.get("x-push-secret") || "" });
+    if (authorized !== true) {
       return new Response(JSON.stringify({ error: "Non autorise" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
@@ -56,8 +56,6 @@ Deno.serve(async (req) => {
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-
-    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
     const { data: subscriptions, error: fetchError } = await supabase
       .from("push_subscriptions")
