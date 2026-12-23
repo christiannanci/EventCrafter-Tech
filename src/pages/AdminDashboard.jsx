@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/select";
 import { Briefcase, Gavel, Wrench, Users, LogOut, DollarSign, Eye, AlertTriangle, ShieldOff, Gift, LayoutDashboard, ShieldCheck, CalendarCheck, Receipt, Star, MessageSquare, Tags, Trophy, FileSignature, XCircle, Target } from "lucide-react";
 import AdminOverview from "@/components/admin/AdminOverview";
+import AdminMfaGate from "@/components/admin/AdminMfaGate";
 
 import UserManagement from "@/components/admin/UserManagement";
 import LegalDashboard from "@/components/admin/LegalDashboard";
@@ -203,6 +204,7 @@ export default function AdminDashboard() {
     }[activeRole] || "Espace staff";
 
     return (
+        <AdminMfaGate required={user.role === 'admin'}>
         <div className="min-h-screen bg-stone-50">
             <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
                 <main className="mx-auto max-w-6xl px-4 py-8">
@@ -339,5 +341,6 @@ export default function AdminDashboard() {
                 </main>
             </Tabs>
         </div>
+        </AdminMfaGate>
     );
 }

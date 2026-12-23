@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { mfaStepRequired } from '@/lib/adminMfa';
 import { base44 } from "@/api/apiClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
@@ -16,7 +17,8 @@ export default function AdminServiceTypes() {
         const checkUser = async () => {
             try {
                 const currentUser = await base44.auth.me();
-                if (currentUser?.role !== 'admin') {
+                if (currentUser?.role === 'admin' && await mfaStepRequired()) { window.location.href = '/AdminDashboard'; return; }
+            if (currentUser?.role !== 'admin') {
                     window.location.href = '/';
                     return;
                 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SecureLink } from '@/components/SecureFile';
 import { base44 } from "@/api/apiClient";
 import { SendEmail } from "@/api/integrations";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -376,7 +377,7 @@ export default function VerificationRequests() {
                                                                <div className="space-y-2">
                                                                    <p className="text-sm font-medium text-stone-700">Documents soumis :</p>
                                                                    {(profile.verification_documents || profile.verification_docs || []).map((doc, i) => (
-                                                                       <a 
+                                                                       <SecureLink 
                                                                            key={i} 
                                                                            href={doc} 
                                                                            target="_blank" 
@@ -385,7 +386,7 @@ export default function VerificationRequests() {
                                                                        >
                                                                            <FileText className="w-5 h-5 text-rose-600" />
                                                                            <span className="text-sm font-medium">Document {i + 1}</span>
-                                                                       </a>
+                                                                       </SecureLink>
                                                                    ))}
                                                                </div>
 

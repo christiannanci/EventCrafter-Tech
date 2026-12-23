@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SecureLink } from '@/components/SecureFile';
 import { base44, supabase } from "@/api/apiClient";
 import { UploadFile } from "@/api/integrations";
 import { Button } from "@/components/ui/button";
@@ -966,7 +967,7 @@ export default function VendorDashboard() {
                             if (files.length === 0) return;
                             try {
                               toast({ title: "Televersement en cours..." });
-                              const results = await Promise.all(files.map(file => UploadFile({ file })));
+                              const results = await Promise.all(files.map(file => UploadFile({ file, private: true })));
                               const urls = results.map(r => r.file_url);
                               const currentDocs = vendorProfile.verification_docs || [];
                               await base44.entities.VendorProfile.update(vendorProfile.id, {
@@ -993,10 +994,10 @@ export default function VendorDashboard() {
                           <div className="space-y-1">
                             <p className="text-xs font-medium text-stone-500">Documents televerses :</p>
                             {vendorProfile.verification_docs.map((doc, i) => (
-                              <a key={i} href={doc} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 bg-stone-50 rounded hover:bg-stone-100 text-sm">
+                              <SecureLink key={i} href={doc} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 p-2 bg-stone-50 rounded hover:bg-stone-100 text-sm">
                                 <FileSignature className="w-4 h-4 text-rose-600" />
                                 Document {i + 1}
-                              </a>
+                              </SecureLink>
                             ))}
                           </div>
                         )}

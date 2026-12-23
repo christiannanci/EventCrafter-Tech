@@ -52,9 +52,8 @@ export const grantReward = async (vendorId, rewardType) => {
     // Mettre à jour le compte du vendeur
     const updates = {};
     
-    if (reward.amount > 0) {
-      updates.account_balance = (vendorProfile.account_balance || 0) + reward.amount;
-    }
+    // Securite : le solde en argent ne peut plus etre augmente depuis le navigateur (garde-fou en base).
+    // Seuls les credits de leads gratuits sont attribues ici ; le montant reste trace dans la transaction ci-dessous.
     
     if (reward.credits > 0) {
       updates.reward_credits = (vendorProfile.reward_credits || 0) + reward.credits;

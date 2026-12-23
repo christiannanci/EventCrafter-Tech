@@ -2,7 +2,9 @@
 import { supabase } from './apiClient';
 
 // Upload de fichiers -> implemente via Supabase Storage (bucket "uploads")
-export const UploadFile = async ({ file }) => {
+// private: true -> bucket prive "private-uploads" (preuves de paiement, pieces de verification) ;
+// l'URL enregistree est alors "private:<dossier>/<fichier>", affichee via un lien signe (src/lib/signedUrl.js).
+export const UploadFile = async ({ file, private: isPrivate = false }) => {
   if (!file) throw new Error('Aucun fichier fourni');
   // Securite : formats et taille limites (le bucket doit aussi les imposer cote Supabase).
   const ALLOWED = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', pdf: 'application/pdf', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' };
@@ -11,6 +13,15 @@ export const UploadFile = async ({ file }) => {
   if (!ALLOWED[fileExt]) fileExt = MIME_EXT[file.type] || fileExt;
   if (!ALLOWED[fileExt]) throw new Error('Format de fichier non autorise (JPG, PNG, WEBP, PDF, MP4 uniquement)');
   if (file.size > 60 * 1024 * 1024) throw new Error('Fichier trop volumineux (60 Mo maximum)');
+  if (isPrivate) {
+    const { data: sess } = await supabase.auth.getSession();
+    const uid = sess?.session?.user?.id;
+    if (!uid) throw new Error('Connexion requise pour envoyer ce document');
+    const privatePath = `${uid}/${crypto.randomUUID()}.${fileExt}`;
+    const { error: privateError } = await supabase.storage.from('private-uploads').upload(privatePath, file, { contentType: ALLOWED[fileExt] });
+    if (privateError) throw privateError;
+    return { file_url: `private:${privatePath}` };
+  }
   const fileName = `${crypto.randomUUID()}.${fileExt}`;
   const { error } = await supabase.storage.from('uploads').upload(fileName, file, { contentType: ALLOWED[fileExt] });
   if (error) throw error;
