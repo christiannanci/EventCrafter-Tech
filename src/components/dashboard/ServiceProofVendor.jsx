@@ -124,13 +124,13 @@ export default function ServiceProofVendor({ booking, user, onDone }) {
           rule_key: calc.ruleKey, reason: 'Client absent ou annulation sur place (check-in et attente de 30 minutes)',
           status: 'pending_contest', contest_deadline: onsiteContestDeadline(),
         });
-        await base44.entities.Notification.create({ user_id: booking.created_by_id, title: 'Prestataire sur place : client absent', message: `Le prestataire déclare votre absence. Vous avez ${DEADLINES.clientAbsentContestHours} h pour contester avec des preuves.`, type: 'dispute', link: '/ClientDashboard?tab=my_bookings', is_read: false });
+        await base44.entities.Notification.create({ user_id: booking.created_by_id, title: 'Prestataire sur place : client absent', message: `Le prestataire déclare votre absence. Vous avez ${DEADLINES.clientAbsentContestHours} h pour contester avec des preuves.`, type: 'dispute', link: `/ClientDashboard?tab=my_bookings&booking=${booking.id}`, is_read: false });
         toast({ title: 'Déclaration envoyée', description: `Le client a ${DEADLINES.clientAbsentContestHours} h pour contester.` });
       } else {
         await base44.entities.BookingCancellation.create({
           ...base, kind: 'code_refused', reason: 'Le client ne donne pas le code du jour J ; check-in et photos fournis.', status: 'pending_admin',
         });
-        await base44.entities.Notification.create({ user_id: booking.created_by_id, title: 'Code du jour J demandé', message: "Le prestataire signale que le code n'a pas été donné. L'administrateur va examiner le dossier.", type: 'dispute', link: '/ClientDashboard?tab=my_bookings', is_read: false });
+        await base44.entities.Notification.create({ user_id: booking.created_by_id, title: 'Code du jour J demandé', message: "Le prestataire signale que le code n'a pas été donné. L'administrateur va examiner le dossier.", type: 'dispute', link: `/ClientDashboard?tab=my_bookings&booking=${booking.id}`, is_read: false });
         try { const { NotificationService } = await import('@/components/NotificationService'); await NotificationService.sendToAdmins({ title: 'Code du jour J non communiqué', message: `Réservation ${booking.id} : le client ne donne pas le code.`, type: 'dispute', link: '/AdminDashboard?tab=cancellations' }); } catch (e) { /* non bloquant */ }
         toast({ title: 'Signalement envoyé', description: "L'administrateur tranchera à partir du check-in et des photos." });
       }

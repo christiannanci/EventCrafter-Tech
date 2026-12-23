@@ -79,7 +79,7 @@ export default function ExceptionalCaseActions({ booking, role, user, onChange }
       await base44.entities.Notification.create({
         user_id: booking.created_by_id, title: 'Réservation annulée : solde non payé',
         message: `Le solde n'a pas été payé à J-${DEADLINES.vendorMayCancelDaysBefore}. Le prestataire conserve les sommes déjà versées (${fcfa(ctx.paid)}).`,
-        type: 'booking', link: '/ClientDashboard?tab=my_bookings', is_read: false,
+        type: 'booking', link: `/ClientDashboard?tab=my_bookings&booking=${booking.id}`, is_read: false,
       });
       await notifyAdmins('Solde non payé à J-3', `Réservation ${booking.id} : le prestataire conserve ${fcfa(calc.retained)}.`);
       toast({ title: 'Réservation annulée', description: 'Le règlement est validé par EventCrafter.' });
@@ -101,7 +101,7 @@ export default function ExceptionalCaseActions({ booking, role, user, onChange }
       await base44.entities.Notification.create({
         user_id: other, title: 'Force majeure déclarée',
         message: "L'autre partie a déclaré un cas de force majeure. EventCrafter examine la preuve : report sans frais, ou à défaut le prestataire conserve uniquement l'avance.",
-        type: 'booking', link: '/Dashboard', is_read: false,
+        type: 'booking', link: `/ClientDashboard?tab=my_bookings&booking=${booking.id}`, is_read: false,
       });
       await notifyAdmins('Force majeure à examiner', `Réservation ${booking.id} : ${reason.trim().slice(0, 120)}`);
       toast({ title: 'Déclaration envoyée', description: "L'administrateur examine la preuve." });

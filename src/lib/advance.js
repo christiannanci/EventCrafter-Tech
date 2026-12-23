@@ -53,7 +53,7 @@ export async function ensureAdvance(booking, contract) {
       user_id: booking.planner_id,
       title: "Avance en cours de versement",
       message: `Une avance de ${amount.toLocaleString()} FCFA (${Math.round(rate * 100)} %) va etre versee sur votre portefeuille pour vos achats.`,
-      type: "payment", link: "/VendorDashboard?tab=payments", is_read: false,
+      type: "payment", link: `/VendorDashboard?tab=dossiers&booking=${booking.id}`, is_read: false,
     });
   } catch (e) { /* notification non bloquante */ }
   return payout;
@@ -81,7 +81,7 @@ export async function flagAdvanceRepayment(booking, reason = "Litige gagné par 
     await base44.entities.Notification.create({
       user_id: booking.planner_id, title: "Avance à rembourser",
       message: `Le litige est en faveur du client : l'avance de ${advance.toLocaleString("fr-FR")} FCFA doit être remboursée. Votre compte est suspendu jusqu'au remboursement.`,
-      type: "payment", link: "/VendorDashboard?tab=payments", is_read: false,
+      type: "payment", link: `/VendorDashboard?tab=dossiers&booking=${booking.id}`, is_read: false,
     });
     return row;
   } catch (e) { console.error("flagAdvanceRepayment", e); return null; }

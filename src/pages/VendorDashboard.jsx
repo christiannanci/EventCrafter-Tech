@@ -244,7 +244,8 @@ export default function VendorDashboard() {
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
-    const tabParam = urlParams.get('tab');
+    // Anciens noms d'onglets (liens deja envoyes) -> onglet actuel
+    const tabParam = { bookings_received: 'dossiers', payments: 'dossiers' }[urlParams.get('tab')] || urlParams.get('tab');
     if (tabParam) {
       setTimeout(() => {
         const tabTrigger = document.querySelector(`[value="${tabParam}"]`);
@@ -306,7 +307,7 @@ export default function VendorDashboard() {
             title: "Nouvelle Réservation",
             message: `Vous avez recu une nouvelle reservation de ${newBooking.client_name || 'un client'} pour le ${new Date(newBooking.event_date).toLocaleDateString('fr-FR')}. Montant: ${newBooking.total_amount?.toLocaleString() || 'a negocier'} FCFA`,
             type: "booking",
-            link: "/VendorDashboard?tab=bookings_received"
+            link: `/VendorDashboard?tab=dossiers&booking=${newBooking.id}`
           });
           toast({ 
             title: "🎉 Nouvelle Réservation !",

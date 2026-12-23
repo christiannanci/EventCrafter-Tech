@@ -31,7 +31,7 @@ export default function SetPriceDialog({ booking, onConfirm }) {
             title: "Booking Accepted",
             message: `Your booking for ${booking.event_type} has been accepted. Please proceed to payment.`,
             type: "payment",
-            link: "/Dashboard",
+            link: `/ClientDashboard?tab=my_bookings&booking=${booking.id}`,
             is_read: false
         });
     }

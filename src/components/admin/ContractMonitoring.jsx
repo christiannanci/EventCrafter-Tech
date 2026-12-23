@@ -113,7 +113,7 @@ export default function ContractMonitoring() {
           title: '✅ Service Cloture par Admin',
           message: `Votre service a ete marque comme termine par l'administration. Raison: ${reason}`,
           type: 'admin_action',
-          link: '/VendorDashboard?tab=dossiers',
+          link: `/VendorDashboard?tab=dossiers&booking=${booking.id}`,
           is_read: false
         });
 
@@ -152,7 +152,7 @@ export default function ContractMonitoring() {
           title: '🔔 Rappel de Paiement',
           message: `Votre paiement est en attente depuis plus de 48h. Veuillez proceder au paiement pour confirmer votre reservation.`,
           type: 'payment_reminder',
-          link: '/ClientDashboard',
+          link: `/ClientDashboard?tab=my_bookings&booking=${booking.id}`,
           is_read: false
         });
 

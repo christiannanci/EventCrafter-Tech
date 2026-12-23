@@ -17,6 +17,7 @@ import PaymentReturn from './pages/PaymentReturn';
 import ArticlePage from './pages/ArticlePage';
 import Waitlist from './pages/Waitlist';
 import Install from './pages/Install';
+import DashboardRedirect from '@/lib/DashboardRedirect';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -140,6 +141,7 @@ const AuthenticatedApp = () => {
             </LayoutWrapper>
           }
         />
+        <Route path="/Dashboard" element={<DashboardRedirect />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </Suspense>

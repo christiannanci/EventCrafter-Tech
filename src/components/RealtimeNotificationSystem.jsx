@@ -265,14 +265,14 @@ class RealtimeNotificationSystem {
           duration: 5000,
           action: {
             label: "Voir",
-            onClick: () => window.location.href = '/VendorDashboard?tab=bookings_received'
+            onClick: () => window.location.href = `/VendorDashboard?tab=dossiers&booking=${booking.id}`
           }
         });
         this.playSuccessSound();
         this.sendBrowserNotification(
           '🎉 Nouvelle Réservation',
           `Réservation pour le ${new Date(booking.event_date).toLocaleDateString('fr-FR')}`,
-          '/VendorDashboard?tab=bookings_received'
+          `/VendorDashboard?tab=dossiers&booking=${booking.id}`
         );
       })
       .subscribe();
@@ -342,7 +342,7 @@ class RealtimeNotificationSystem {
             duration: 5000,
             action: {
               label: "Voir",
-              onClick: () => window.location.href = '/ClientDashboard?tab=bookings'
+              onClick: () => window.location.href = '/ClientDashboard?tab=my_bookings'
             }
           });
           this.playNotificationSound();

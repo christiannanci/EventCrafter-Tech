@@ -58,6 +58,7 @@ import PlatformFeedbackPrompt from '@/components/PlatformFeedbackPrompt';
 import ServiceCompletionPrompt from '@/components/dashboard/ServiceCompletionPrompt';
 import DisputeDialog from '@/components/dashboard/DisputeDialog';
 import { AlertTriangle } from 'lucide-react';
+import { useFocusFromUrl } from '@/lib/focusFromUrl';
 import DeleteAccountDialog from '@/components/DeleteAccountDialog';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { useLanguage } from '@/components/LanguageContext';
@@ -68,7 +69,7 @@ export default function ClientDashboard() {
   const { toast } = useToast();
   const { t } = useLanguage();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'contact_cart');
+  const [activeTab, setActiveTab] = useState(({ bookings: 'my_bookings', events: 'my_bookings' }[searchParams.get('tab')]) || searchParams.get('tab') || 'contact_cart');
   
 
   const [selectedBookingReception, setSelectedBookingReception] = useState(null);
@@ -163,6 +164,7 @@ export default function ClientDashboard() {
     queryFn: () => base44.entities.Booking.filter({ created_by: user.email }, '-created_date', 100),
     enabled: !!user,
   });
+  useFocusFromUrl('booking', myBookings.length > 0, myBookings.length);
 
   const { data: myPaymentProofs = [] } = useQuery({
     queryKey: ['payment-proofs', user?.id],
@@ -287,7 +289,7 @@ export default function ClientDashboard() {
           continue;
         }
 
-        await base44.entities.Booking.create({
+        const newBooking = await base44.entities.Booking.create({
           booking_code: generateEntityCode('BOOKING'),
           event_id: event.id,
           service_id: fullService.id,
@@ -327,7 +329,7 @@ export default function ClientDashboard() {
             title: "Nouvelle demande de reservation",
             message: `${user.full_name || user.email} souhaite reserver votre service "${fullService.title}" pour ${eventName}`,
             type: "booking",
-            link: "/VendorDashboard",
+            link: `/VendorDashboard?tab=dossiers&booking=${newBooking.id}`,
             is_read: false
           });
 
@@ -824,7 +826,7 @@ export default function ClientDashboard() {
                            };
 
                            return (
-                             <div key={booking.id} className="p-4 hover:bg-stone-50 transition-colors space-y-4">
+                             <div key={booking.id} id={`booking-${booking.id}`} className="p-4 hover:bg-stone-50 transition-colors space-y-4">
                                <ServiceCompletionPrompt 
                                  dossier={dossier}
                                  userType="client"

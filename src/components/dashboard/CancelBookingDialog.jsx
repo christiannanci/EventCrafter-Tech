@@ -59,7 +59,7 @@ export default function CancelBookingDialog({ booking, by, user, open, onOpenCha
       await base44.entities.Notification.create({
         user_id: other, title: 'Réservation annulée',
         message: by === 'client' ? 'Le client a annulé la réservation. Le règlement est examiné par EventCrafter.' : "Le prestataire a annulé : vous serez remboursé de 100 % des sommes versées après validation par EventCrafter.",
-        type: 'booking', link: by === 'client' ? '/VendorDashboard?tab=bookings_received' : '/ClientDashboard?tab=my_bookings', is_read: false,
+        type: 'booking', link: by === 'client' ? `/VendorDashboard?tab=dossiers&booking=${booking.id}` : `/ClientDashboard?tab=my_bookings&booking=${booking.id}`, is_read: false,
       });
       try { const { NotificationService } = await import('@/components/NotificationService'); await NotificationService.sendToAdmins({ title: 'Annulation à traiter', message: `${calc.label} : réservation ${booking.id}.`, type: 'payment', link: '/AdminDashboard?tab=cancellations' }); } catch (e) { /* non bloquant */ }
       toast({ title: 'Réservation annulée', description: 'Le règlement sera validé par EventCrafter.' });

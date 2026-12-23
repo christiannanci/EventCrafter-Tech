@@ -186,7 +186,7 @@ export default function ServiceDetails() {
           title: t('serviceDetails.newBookingReqTitle'),
           message: `${t('serviceDetails.newBookingReqMessagePrefix')} ${service.title} ${t('serviceDetails.newBookingReqMessageSuffix')} ${format(bookingDate, 'PPP')}.`,
           type: "booking",
-          link: "/Dashboard",
+          link: `/VendorDashboard?tab=dossiers&booking=${newBooking.id}`,
           is_read: false
       });
 

@@ -135,7 +135,7 @@ export default function AdminCancellationManager() {
   };
   useEffect(() => { load(); }, []);
 
-  const notify = (user_id, title, message) => base44.entities.Notification.create({ user_id, title, message, type: 'payment', link: '/Dashboard', is_read: false }).catch(() => {});
+  const notify = (user_id, title, message) => base44.entities.Notification.create({ user_id, title, message, type: 'payment', link: '/ClientDashboard?tab=my_bookings', is_read: false }).catch(() => {});
 
   const refundClient = (c, amount, reason) => amount > 0 && base44.entities.ClientRefund.create({
     refund_code: `RFD-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`, booking_id: c.booking_id, client_id: c.client_id,
