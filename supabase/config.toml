@@ -1,0 +1,5 @@
+project_id = "casdlqevfgxchrwwwunf"
+
+# L'appel vient du declencheur de la base (pas d'un utilisateur) : protege par le secret Vault, pas par un JWT.
+[functions.send-push]
+verify_jwt = false
