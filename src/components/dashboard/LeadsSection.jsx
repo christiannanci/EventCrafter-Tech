@@ -31,6 +31,17 @@ export default function LeadsSection({
   const [refundEligible, setRefundEligible] = React.useState(new Set());
   const [refundPolicy, setRefundPolicy] = React.useState(null);
   
+  // Lien direct (?lead=ID) : ouvre la page de la demande, la fait defiler et la met en evidence
+  const focusId = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('lead') : null;
+  React.useEffect(() => {
+    if (!focusId || loading) return;
+    const i = leads.findIndex((l) => l.id === focusId);
+    if (i < 0) return;
+    const p = Math.floor(i / itemsPerPage) + 1;
+    if (p !== page) { onPageChange(p); return; }
+    setTimeout(() => document.getElementById(`lead-${focusId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+  }, [focusId, loading, leads, page]);
+
   const totalPages = Math.ceil(leads.length / itemsPerPage);
   const paginatedLeads = leads.slice((page - 1) * itemsPerPage, page * itemsPerPage);
 
@@ -316,7 +327,7 @@ export default function LeadsSection({
               }
               
               return (
-              <Card key={lead.id} className={`border-l-4 ${isUnlocked ? 'border-l-rose-600' : 'border-l-stone-400 bg-stone-50/50'}`}>
+              <Card key={lead.id} id={`lead-${lead.id}`} className={`border-l-4 ${isUnlocked ? 'border-l-rose-600' : 'border-l-stone-400 bg-stone-50/50'} ${lead.id === focusId ? 'ring-2 ring-rose-500' : ''}`}>
                 <CardContent className="p-6">
                   <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                     <div className="flex-1">
