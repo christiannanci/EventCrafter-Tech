@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SecureLink } from '@/components/SecureFile';
 import { base44 } from "@/api/apiClient";
 import { UploadFile } from "@/api/integrations";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
@@ -180,7 +181,7 @@ export default function VendorProfile() {
 
                     try {
                       toast({ title: "Téléchargement des documents..." });
-                      const uploadPromises = files.map(file => UploadFile({ file }));
+                      const uploadPromises = files.map(file => UploadFile({ file, private: true }));
                       const results = await Promise.all(uploadPromises);
                       const urls = results.map(r => r.file_url);
 
@@ -215,7 +216,7 @@ export default function VendorProfile() {
                   <div className="space-y-2">
                     <p className="text-xs font-medium text-stone-500">Documents Téléchargés :</p>
                     {vendorProfile.verification_docs.map((doc, i) => (
-                      <a
+                      <SecureLink
                         key={i}
                         href={doc}
                         target="_blank"
@@ -224,7 +225,7 @@ export default function VendorProfile() {
                       >
                         <FileSignature className="w-4 h-4 text-rose-600" />
                         Document {i + 1}
-                      </a>
+                      </SecureLink>
                     ))}
                   </div>
                 )}
@@ -258,7 +259,7 @@ export default function VendorProfile() {
                   <div className="space-y-2 mt-4 text-left">
                     <p className="text-xs font-medium text-stone-500">Documents soumis :</p>
                     {vendorProfile.verification_docs.map((doc, i) => (
-                      <a
+                      <SecureLink
                         key={i}
                         href={doc}
                         target="_blank"
@@ -267,7 +268,7 @@ export default function VendorProfile() {
                       >
                         <FileSignature className="w-4 h-4 text-rose-600" />
                         Document {i + 1}
-                      </a>
+                      </SecureLink>
                     ))}
                   </div>
                 )}

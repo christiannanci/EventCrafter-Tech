@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SecureImg } from '@/components/SecureFile';
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -30,7 +31,7 @@ export default function WalletRechargeDialog({ vendorProfile, currentUser, onSuc
     if (!file) return;
     setUploading(true);
     try {
-      const { file_url } = await UploadFile({ file });
+      const { file_url } = await UploadFile({ file, private: true });
       setProofImage(file_url);
       toast({ title: t('walletRecharge.proofUploaded') });
     } catch (error) {
@@ -162,7 +163,7 @@ export default function WalletRechargeDialog({ vendorProfile, currentUser, onSuc
               <Label>{t('walletRecharge.proofLabel')}</Label>
               {proofImage ? (
                 <div className="text-center space-y-2">
-                  <img src={proofImage} alt="Preuve" className="max-h-40 mx-auto rounded-lg border" />
+                  <SecureImg src={proofImage} alt="Preuve" className="max-h-40 mx-auto rounded-lg border" />
                   <Button type="button" size="sm" variant="outline" onClick={() => setProofImage(null)}>
                     {t('walletRecharge.changeImage')}
                   </Button>

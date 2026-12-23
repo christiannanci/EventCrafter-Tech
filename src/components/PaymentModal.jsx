@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { SecureImg } from '@/components/SecureFile';
+import { SecureLink } from '@/components/SecureFile';
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -79,7 +81,7 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
 
     setUploadingProof(true);
     try {
-      const { file_url } = await UploadFile({ file });
+      const { file_url } = await UploadFile({ file, private: true });
       setProofImage(file_url);
       setProofMimeType(file.type);
       setProofFileName(file.name);
@@ -358,9 +360,9 @@ export default function PaymentModal({ booking, invoice, onPaymentComplete, labe
                       <div className="space-y-3">
                         <div className="relative inline-block">
                           {proofMimeType === "application/pdf" ? (
-                            <a href={proofImage} target="_blank" rel="noreferrer" className="text-blue-700 underline break-all">{proofFileName || "Ouvrir le reçu PDF"}</a>
+                            <SecureLink href={proofImage} target="_blank" rel="noreferrer" className="text-blue-700 underline break-all">{proofFileName || "Ouvrir le reçu PDF"}</SecureLink>
                           ) : (
-                            <img src={proofImage} alt="Preuve de paiement" className="max-h-64 mx-auto rounded-lg border-2 border-green-200 shadow-md" />
+                            <SecureImg src={proofImage} alt="Preuve de paiement" className="max-h-64 mx-auto rounded-lg border-2 border-green-200 shadow-md" />
                           )}
                           <div className="absolute -top-2 -right-2 bg-green-500 text-white rounded-full p-1"><CheckCircle2 className="w-4 h-4" /></div>
                         </div>

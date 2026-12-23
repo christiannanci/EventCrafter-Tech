@@ -119,18 +119,9 @@ export default function PostRequest() {
         }
 
         // Compter les notifications post_request reçues ce mois
-        const startOfMonth = new Date();
-        startOfMonth.setDate(1);
-        startOfMonth.setHours(0, 0, 0, 0);
-
-        const existingNotifications = await Notification.filter({
-          user_id: vendorId,
-          type: 'post_request'
-        });
-
-        const monthlyCount = existingNotifications.filter(n => 
-          new Date(n.created_date) >= startOfMonth
-        ).length;
+        // Compteur calcule cote base (les notifications des autres prestataires ne sont plus lisibles).
+        const { data: monthlyCountData } = await supabase.rpc('monthly_post_request_count', { p_vendor: vendorId });
+        const monthlyCount = Number(monthlyCountData) || 0;
 
         // Déterminer si on peut envoyer la notification
         let canNotify = false;

@@ -218,7 +218,7 @@ export default function VendorVerificationDialog({ profile, user, onUpdate }) {
                                             setUploading(true);
                                             toast({ title: "Upload en cours..." });
                                             const uploadPromises = files.map(file => 
-                                                UploadFile({ file })
+                                                UploadFile({ file, private: true })
                                             );
                                             const results = await Promise.all(uploadPromises);
                                             const urls = results.map(r => r.file_url);

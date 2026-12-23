@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { SecureImg } from '@/components/SecureFile';
+import { SecureLink } from '@/components/SecureFile';
 import { base44 } from "@/api/apiClient";
 import { SendEmail } from "@/api/integrations";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -646,9 +648,9 @@ L'équipe EventCrafter`
                 <h4 className="font-semibold mb-2">Preuve de paiement:</h4>
                 {selectedProof.proof_image_url && !proofImageError ? (
                   selectedProof.proof_file_type === "application/pdf" ? (
-                    <a href={selectedProof.proof_image_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-blue-700 underline"><ImageIcon className="w-4 h-4" /> Ouvrir le justificatif bancaire PDF</a>
+                    <SecureLink href={selectedProof.proof_image_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-blue-700 underline"><ImageIcon className="w-4 h-4" /> Ouvrir le justificatif bancaire PDF</SecureLink>
                   ) : (
-                    <img src={selectedProof.proof_image_url} alt="Payment proof" className="w-full rounded-lg border max-h-[500px] object-contain bg-stone-50" onError={() => setProofImageError(true)} />
+                    <SecureImg src={selectedProof.proof_image_url} alt="Payment proof" className="w-full rounded-lg border max-h-[500px] object-contain bg-stone-50" onError={() => setProofImageError(true)} />
                   )
                 ) : selectedProof.proof_image_url && proofImageError ? (
                   <div className="p-8 text-center text-red-500 border border-red-200 rounded-lg bg-red-50">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SecureLink } from '@/components/SecureFile';
 import { base44 } from "@/api/apiClient";
 import { UploadFile } from "@/api/integrations";
 import { Button } from "@/components/ui/button";
@@ -109,7 +110,7 @@ export default function VendorProfileForm({ user, initialProfile, onSave }) {
     const originalLoading = loading;
     setLoading(true);
     try {
-        const { file_url } = await UploadFile({ file: file });
+        const { file_url } = await UploadFile({ file: file, private: true });
         setProfile(prev => ({
             ...prev,
             verification_documents: [...(prev.verification_documents || []), file_url]
@@ -329,9 +330,9 @@ export default function VendorProfileForm({ user, initialProfile, onSave }) {
                             <div key={index} className="flex items-center justify-between bg-white p-2 rounded border border-stone-100">
                                 <div className="flex items-center gap-2 overflow-hidden">
                                     <FileText className="w-4 h-4 text-rose-500 flex-shrink-0" />
-                                    <a href={doc} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline truncate max-w-[200px]">
+                                    <SecureLink href={doc} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline truncate max-w-[200px]">
                                         {t('vendor.document')} {index + 1}
-                                    </a>
+                                    </SecureLink>
                                 </div>
                                 <Button type="button" variant="ghost" size="icon" className="h-6 w-6 text-stone-400 hover:text-red-500" onClick={() => removeDocument(index)}>
                                     <Trash2 className="w-3 h-3" />

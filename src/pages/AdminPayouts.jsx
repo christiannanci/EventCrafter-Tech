@@ -1,4 +1,5 @@
 import { planAdvanceRecovery } from "@/lib/advanceRecovery";
+import { mfaStepRequired } from '@/lib/adminMfa';
 import React, { useState, useEffect } from 'react';
 import { base44 } from "@/api/apiClient";
 import { SendEmail } from "@/api/integrations";
@@ -23,6 +24,7 @@ export default function AdminPayouts() {
       try {
         const currentUser = await base44.auth.me();
         setUser(currentUser);
+        if (currentUser?.role === 'admin' && await mfaStepRequired()) { window.location.href = '/AdminDashboard'; return; }
         if (currentUser.role !== 'admin') {
              toast.error("Unauthorized access");
              window.location.href = "/";

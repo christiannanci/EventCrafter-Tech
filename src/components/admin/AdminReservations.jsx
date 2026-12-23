@@ -1,4 +1,5 @@
 import { paymentPlan } from "@/config/commerce";
+import { SecureLink } from '@/components/SecureFile';
 import React, { useEffect, useMemo, useState } from "react";
 import { base44 } from "@/api/apiClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -102,7 +103,7 @@ export default function AdminReservations() {
                   {relatedProofs.map(proof => (
                     <div key={proof.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border rounded-lg p-3">
                       <div className="text-sm"><p className="font-medium">{proof.installment_label || (proof.installment_number ? "Échéance " + proof.installment_number + "/3" : "Paiement")} · {money(proof.amount)}</p><p className="text-stone-500">{proof.proof_code} · {proof.payment_method || "Méthode inconnue"} · {proof.status || "En attente"}</p></div>
-                      {proof.proof_image_url && <a href={proof.proof_image_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center text-sm text-rose-600 hover:underline"><FileText className="w-4 h-4 mr-1" />Voir le justificatif</a>}
+                      {proof.proof_image_url && <SecureLink href={proof.proof_image_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center text-sm text-rose-600 hover:underline"><FileText className="w-4 h-4 mr-1" />Voir le justificatif</SecureLink>}
                     </div>
                   ))}
                 </div>}
