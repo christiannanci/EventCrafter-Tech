@@ -66,7 +66,7 @@ export default function PaymentProcessor({ booking, contract, open, onOpenChange
         title: "💰 Fonds Reçus !",
         message: `Paiement confirmé de ${amount.toLocaleString()} FCFA pour le contrat ${contract?.contract_number || booking.id}. Vous pouvez commencer la préparation !`,
         type: "payment",
-        link: "/VendorDashboard?tab=dossiers"
+        link: `/VendorDashboard?tab=dossiers&booking=${booking.id}`
       });
 
       // Notification au CLIENT
@@ -76,7 +76,7 @@ export default function PaymentProcessor({ booking, contract, open, onOpenChange
           title: "✅ Paiement Confirmé !",
           message: `Votre événement est sécurisé ! Paiement de ${amount.toLocaleString()} FCFA confirmé. Le prestataire commence la préparation.`,
           type: "payment",
-          link: "/ClientDashboard",
+          link: `/ClientDashboard?tab=my_bookings&booking=${booking.id}`,
           is_read: false
         });
       }

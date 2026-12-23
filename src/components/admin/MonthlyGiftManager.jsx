@@ -155,6 +155,7 @@ export default function MonthlyGiftManager() {
             title: "🎁 Cadeau du Mois Arrivé !",
             message: `L'administrateur vient de vous offrir ${leadsCount} lead${leadsCount > 1 ? 's' : ''} gratuit${leadsCount > 1 ? 's' : ''} ! Allez trouver votre prochain client !`,
             type: "system",
+            link: "/VendorDashboard?tab=leads",
             is_read: false
           });
 

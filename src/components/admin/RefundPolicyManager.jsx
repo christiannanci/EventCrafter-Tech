@@ -103,6 +103,7 @@ export default function RefundPolicyManager() {
             title: "💰 Remboursement Approuvé",
             message: `Votre demande de remboursement pour le lead a été approuvée. Votre ${request.unlock_type === 'reward_credit' ? 'crédit bonus a été restauré' : 'portefeuille a été crédité'}.`,
             type: "system",
+            link: "/VendorDashboard?tab=leads",
             is_read: false
           });
 

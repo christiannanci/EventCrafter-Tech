@@ -43,12 +43,12 @@ export default async function handler(req, res) {
       try {
         if (DEADLINES.reminderDaysBefore.includes(days)) {
           await notify(supabase, b.created_by_id, 'Rappel de paiement',
-            `Votre evenement a lieu dans ${days} jours : pensez a regler le solde (au plus tard ${DEADLINES.balanceDueDaysBefore} jours avant).`, '/ClientDashboard?tab=my_bookings');
+            `Votre evenement a lieu dans ${days} jours : pensez a regler le solde (au plus tard ${DEADLINES.balanceDueDaysBefore} jours avant).`, `/ClientDashboard?tab=my_bookings&booking=${b.id}`);
           summary.reminders++;
         }
         if (days === DEADLINES.vendorMayCancelDaysBefore) {
           await notify(supabase, b.planner_id, 'Solde non paye a J-3',
-            `Le client ${b.client_name || ''} n'a pas paye le solde. Vous pouvez annuler la reservation (bouton « Annuler : solde non paye » dans vos reservations) : la retenue est calculee automatiquement et vous conservez ce qui a ete paye.`, '/VendorDashboard?tab=bookings_received');
+            `Le client ${b.client_name || ''} n'a pas paye le solde. Vous pouvez annuler la reservation (bouton « Annuler : solde non paye » dans vos reservations) : la retenue est calculee automatiquement et vous conservez ce qui a ete paye.`, `/VendorDashboard?tab=dossiers&booking=${b.id}`);
           summary.vendorAlerts++;
         }
       } catch (e) { summary.errors.push(`rappel ${b.id}: ${e.message}`); }
@@ -79,7 +79,7 @@ export default async function handler(req, res) {
         }
         await supabase.from('booking_cancellation').update({ status: 'approved', admin_note: 'Sans contestation sous 24 h (automatique)' }).eq('id', c.id);
         await supabase.from('booking').update({ status: 'cancelled' }).eq('id', c.booking_id);
-        await notify(supabase, c.provider_id, 'Client absent : paiement valide', 'Sans contestation du client sous 24 h, 100 % du prix (moins la commission) vous est verse.', '/VendorDashboard?tab=bookings_received');
+        await notify(supabase, c.provider_id, 'Client absent : paiement valide', 'Sans contestation du client sous 24 h, 100 % du prix (moins la commission) vous est verse.', `/VendorDashboard?tab=dossiers&booking=${c.booking_id}`);
         summary.absentSettled = (summary.absentSettled || 0) + 1;
       } catch (e) { summary.errors.push(`absent ${c.id}: ${e.message}`); }
     }
@@ -133,8 +133,8 @@ export default async function handler(req, res) {
           remaining_amount: 0,
           payment_date: new Date().toISOString(),
         });
-        await notify(supabase, booking.planner_id, 'Paiement libere', `Sans evaluation du client sous 72 h, votre prestation est validee a 100 %. ${paid.credited ? 'Le montant est credite sur votre solde' + (paid.deducted ? ` (dont ${paid.deducted} FCFA preleves pour une avance a rembourser)` : '') + '.' : 'Le paiement est en cours d\'approbation.'}`, '/VendorDashboard?tab=bookings_received');
-        await notify(supabase, booking.created_by_id, 'Prestation validee automatiquement', `Faute d'evaluation sous ${DEADLINES.autoReleaseHours} h, la prestation a ete validee a 100 %.`, '/ClientDashboard?tab=my_bookings');
+        await notify(supabase, booking.planner_id, 'Paiement libere', `Sans evaluation du client sous 72 h, votre prestation est validee a 100 %. ${paid.credited ? 'Le montant est credite sur votre solde' + (paid.deducted ? ` (dont ${paid.deducted} FCFA preleves pour une avance a rembourser)` : '') + '.' : 'Le paiement est en cours d\'approbation.'}`, `/VendorDashboard?tab=dossiers&booking=${booking.id}`);
+        await notify(supabase, booking.created_by_id, 'Prestation validee automatiquement', `Faute d'evaluation sous ${DEADLINES.autoReleaseHours} h, la prestation a ete validee a 100 %.`, `/ClientDashboard?tab=my_bookings&booking=${booking.id}`);
         summary.released++;
       } catch (e) { summary.errors.push(`liberation ${p.booking_id}: ${e.message}`); }
     }

@@ -148,7 +148,7 @@ export default function RateClientDialog({ booking, onRated }) {
                     title: title,
                     message: message,
                     type: type,
-                    link: "/Dashboard", 
+                    link: "/ClientDashboard?tab=my_bookings", 
                     is_read: false
                 });
 

@@ -49,7 +49,7 @@ export default function SampleManager({ booking, role, user, contractSigned, onC
     setBusy(true);
     try {
       await base44.entities.BookingSample.create({ booking_id: booking.id, provider_id: user.id, client_id: booking.created_by_id, price: Number(price) || 0, description: desc.trim(), status: 'proposed' });
-      await base44.entities.Notification.create({ user_id: booking.created_by_id, title: 'Échantillon proposé', message: `Le prestataire propose : ${desc.trim()} (${Number(price) > 0 ? fcfa(price) : 'gratuit'}).`, type: 'booking', link: '/ClientDashboard?tab=my_bookings', is_read: false });
+      await base44.entities.Notification.create({ user_id: booking.created_by_id, title: 'Échantillon proposé', message: `Le prestataire propose : ${desc.trim()} (${Number(price) > 0 ? fcfa(price) : 'gratuit'}).`, type: 'booking', link: `/ClientDashboard?tab=my_bookings&booking=${booking.id}`, is_read: false });
       await load();
     } catch (e) { toast({ title: 'Erreur', description: "Proposition impossible.", variant: 'destructive' }); }
     finally { setBusy(false); }

@@ -261,7 +261,7 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                         title: "✅ Contrat Signé & Facture Générée",
                         message: `Le contrat ${esc(contract.contract_number)} a été signé par les deux parties. La facture a été envoyée par email.`,
                         type: "contract",
-                        link: "/VendorDashboard?tab=dossiers"
+                        link: `/VendorDashboard?tab=dossiers&booking=${booking.id}`
                     });
                     
                     if (clientUser) {
@@ -270,7 +270,7 @@ export default function ContractFlow({ booking, currentUser, open, onOpenChange,
                             title: "✅ Contrat Signé - Paiement Requis",
                             message: `Le contrat ${esc(contract.contract_number)} est finalisé. Veuillez procéder au paiement pour confirmer votre réservation.`,
                             type: "contract",
-                            link: "/ClientDashboard",
+                            link: `/ClientDashboard?tab=my_bookings&booking=${booking.id}`,
                             is_read: false
                         });
 

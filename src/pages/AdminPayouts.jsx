@@ -142,7 +142,7 @@ export default function AdminPayouts() {
                 ? `Votre retrait de ${payout.amount_paid?.toLocaleString()} FCFA vers ${payout.bank_account_label || 'votre compte'} a ete envoye. Reference: ${voucherNumber}`
                 : `Your payout of ${payout.amount_paid?.toLocaleString()} FCFA (Ref: ${payout.payment_code}) has been approved and added to your balance.${deducted ? ` ${deducted.toLocaleString()} FCFA were deducted to repay an advance.` : ''} Voucher: ${voucherNumber}`,
             type: "payment",
-            link: "/VendorDashboard?tab=payments",
+            link: "/VendorDashboard?tab=dossiers",
             is_read: false
         });
 
@@ -193,7 +193,7 @@ export default function AdminPayouts() {
                   title: "Refund Approved",
                   message: `Your refund of ${refund.amount_refunded?.toLocaleString()} FCFA has been processed.`,
                   type: "payment",
-                  link: "/Dashboard",
+                  link: "/ClientDashboard?tab=my_bookings",
                   is_read: false
               });
 

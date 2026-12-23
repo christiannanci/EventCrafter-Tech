@@ -87,7 +87,7 @@ export default function RateVendorDialog({ booking, onRated }) {
                     title: title,
                     message: message,
                     type: type,
-                    link: "/Dashboard", 
+                    link: `/VendorDashboard?tab=dossiers&booking=${booking.id}`, 
                     is_read: false
                 });
             } else {
@@ -97,7 +97,7 @@ export default function RateVendorDialog({ booking, onRated }) {
                     title: "New 5-Star Review! ?",
                     message: `You received a ${rating}-star review! Check it out to see what clients love about your service.`,
                     type: "system",
-                    link: "/Dashboard", 
+                    link: `/VendorDashboard?tab=dossiers&booking=${booking.id}`, 
                     is_read: false
                 });
             }

@@ -190,7 +190,7 @@ export default function PaymentProofValidation() {
           const samples = await base44.entities.BookingSample.filter({ booking_id: proof.booking_id });
           if (samples?.[0]) {
             await base44.entities.BookingSample.update(samples[0].id, { status: 'paid' });
-            await base44.entities.Notification.create({ user_id: samples[0].provider_id, title: "Echantillon paye", message: "Le client a paye l'echantillon : vous pouvez le realiser.", type: "payment", link: "/VendorDashboard?tab=bookings_received", is_read: false });
+            await base44.entities.Notification.create({ user_id: samples[0].provider_id, title: "Echantillon paye", message: "Le client a paye l'echantillon : vous pouvez le realiser.", type: "payment", link: `/VendorDashboard?tab=dossiers&booking=${proof.booking_id}`, is_read: false });
           }
         } else if (proof.booking_id) {
           const booking = await base44.entities.Booking.list().then(b => b.find(bk => bk.id === proof.booking_id));
@@ -231,7 +231,7 @@ export default function PaymentProofValidation() {
               title: "Paiement Validé - Prêt à démarrer",
               message: `Paiement de ${proof.amount?.toLocaleString()} FCFA reçu et validé (Escrow). Vous pouvez commencer le service.`,
               type: "payment",
-              link: "/Dashboard",
+              link: `/VendorDashboard?tab=dossiers&booking=${booking.id}`,
               is_read: false
             });
 
@@ -270,7 +270,7 @@ export default function PaymentProofValidation() {
           title: "Paiement Validé ✅",
           message: `Votre paiement de ${proof.amount?.toLocaleString()} FCFA a été validé. Merci !`,
           type: "payment",
-          link: "/Dashboard",
+          link: proof.booking_id ? `/ClientDashboard?tab=my_bookings&booking=${proof.booking_id}` : "/VendorDashboard?tab=growth",
           is_read: false
         });
 
@@ -293,7 +293,7 @@ export default function PaymentProofValidation() {
           title: "Paiement Rejeté ❌",
           message: `Votre preuve de paiement a été rejetée. Raison: ${adminNotes || 'Non spécifiée'}`,
           type: "payment",
-          link: "/Dashboard",
+          link: proof.booking_id ? `/ClientDashboard?tab=my_bookings&booking=${proof.booking_id}` : "/VendorDashboard?tab=growth",
           is_read: false
         });
 
@@ -335,7 +335,7 @@ export default function PaymentProofValidation() {
         title: "Paiement Rejeté ❌",
         message: `Votre preuve de paiement de ${proof.amount?.toLocaleString()} FCFA a été rejetée. Raison: ${proof.admin_notes || 'Non spécifiée'}. Veuillez soumettre une nouvelle preuve valide.`,
         type: "payment",
-        link: "/ClientDashboard",
+        link: proof.booking_id ? `/ClientDashboard?tab=my_bookings&booking=${proof.booking_id}` : "/VendorDashboard?tab=growth",
         is_read: false
       });
 
@@ -404,7 +404,7 @@ L'équipe EventCrafter`
         title: "Statut d'abonnement mis a jour",
         message: `Votre statut a ete mis a jour vers ${newPlan.toUpperCase()} par l'administration.`,
         type: "payment",
-        link: "/VendorDashboard",
+        link: "/VendorDashboard?tab=growth",
         is_read: false
       });
 

@@ -170,6 +170,7 @@ export default function DossiersMonitoring() {
         title: "⏰ Dossier en attente",
         message: "Un de vos dossiers est en discussion depuis plus de 7 jours. Relancez votre client pour conclure !",
         type: "system",
+        link: "/VendorDashboard?tab=dossiers",
         is_read: false
       });
 

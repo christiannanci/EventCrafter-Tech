@@ -31,6 +31,7 @@ import DisputeDialog from './DisputeDialog';
 import DisputeReplyDialog from './DisputeReplyDialog';
 import PaymentModal from '@/components/PaymentModal';
 import DossierDetailDialog from './DossierDetailDialog';
+import { useFocusFromUrl } from '@/lib/focusFromUrl';
 
 export default function MesDossiers({ vendorId, vendorProfile, onUpgradeClick }) {
   const { t } = useLanguage();
@@ -291,7 +292,7 @@ export default function MesDossiers({ vendorId, vendorProfile, onUpgradeClick })
           window.location.href = createPageUrl(`Chat?conversationId=${dossier.conversationId}`);
         }
       } else if (status === 'confirme' && bookingStatus === 'in_progress') {
-        window.location.href = createPageUrl(`VendorDashboard?tab=bookings_received`);
+        window.location.href = createPageUrl(`VendorDashboard?tab=dossiers`);
       } else if (status === 'confirme') {
         setDetailDossier(dossier);
         setShowDetailDialog(true);
@@ -342,6 +343,7 @@ export default function MesDossiers({ vendorId, vendorProfile, onUpgradeClick })
   const filteredDossiers = filter === 'all' 
     ? (dossiers || [])
     : (dossiers || []).filter(d => d?.status === filter);
+  useFocusFromUrl('booking', !loading, filteredDossiers.length);
 
   const stats = {
     nouveau: (dossiers || []).filter(d => d?.status === 'nouveau').length,
@@ -514,7 +516,7 @@ export default function MesDossiers({ vendorId, vendorProfile, onUpgradeClick })
             }
 
             return (
-              <Card key={dossier.id} className={`${config.bg} ${config.border} border-2 hover:shadow-lg transition-all`}>
+              <Card key={dossier.id} id={`booking-${dossier.bookingId || dossier.id}`} className={`${config.bg} ${config.border} border-2 hover:shadow-lg transition-all`}>
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-start gap-3 flex-1">

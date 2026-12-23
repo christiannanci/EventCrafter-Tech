@@ -175,7 +175,7 @@ export default function DisputeDialog({ open, onOpenChange, booking, userType, o
           title: '⚠️ Litige Signalé',
           message: `Un litige a été ouvert concernant votre prestation. Code: ${disputeCode}`,
           type: 'dispute',
-          link: userType === 'client' ? '/VendorDashboard?tab=dossiers' : '/ClientDashboard?tab=events',
+          link: userType === 'client' ? `/VendorDashboard?tab=dossiers&booking=${booking.id}` : `/ClientDashboard?tab=my_bookings&booking=${booking.id}`,
           is_read: false
         });
 

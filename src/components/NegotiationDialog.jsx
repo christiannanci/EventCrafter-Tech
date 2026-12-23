@@ -76,7 +76,7 @@ export default function NegotiationDialog({ booking, isClient, onConfirm }) {
             title: "Offre Acceptée",
             message: `Le client a accepté votre offre pour ${booking.event_type}. Préparez le contrat.`,
             type: "booking",
-            link: "/VendorDashboard?tab=bookings_received"
+            link: `/VendorDashboard?tab=dossiers&booking=${booking.id}`
           });
         }
       } else {

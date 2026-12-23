@@ -133,8 +133,10 @@ export default function NotificationBell({ user }) {
 
   const handleNotificationClick = (notification) => {
     markAsRead(notification);
-    if (notification.link) {
-      window.location.href = safeInternalLink(notification.link);
+    // Sans lien enregistre : tableau de bord selon le role (/Dashboard redirige client ou prestataire)
+    const target = notification.link || (user.role === 'admin' ? '/AdminDashboard' : '/Dashboard');
+    if (target) {
+      window.location.href = safeInternalLink(target);
     }
   };
 

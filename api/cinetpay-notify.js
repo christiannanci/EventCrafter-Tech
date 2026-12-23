@@ -65,7 +65,7 @@ export default async function handler(req, res) {
           title: 'Paiement recu',
           message: `Le paiement par carte de ${statusData?.user?.name || booking.client_name || 'un client'} a ete confirme pour votre reservation.`,
           type: 'payment',
-          link: '/VendorDashboard?tab=bookings_received',
+          link: `/VendorDashboard?tab=dossiers&booking=${booking.id}`,
           is_read: false
         });
       }
