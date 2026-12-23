@@ -37,6 +37,7 @@ import SuggestServiceTypeDialog from "@/components/SuggestServiceTypeDialog";
 import DisputeManager from "@/components/dashboard/DisputeManager";
 import AvailabilityManager from "@/components/dashboard/AvailabilityManager";
 import MembershipUpgradeDialog from "@/components/dashboard/MembershipUpgradeDialog";
+import SubscriptionStatusCard from "@/components/dashboard/SubscriptionStatusCard";
 import VendorReviewsDisplay from "@/components/dashboard/VendorReviewsDisplay";
 import ContractFlow from '@/components/dashboard/ContractFlow';
 import { useVendorData } from '@/components/dashboard/hooks/useVendorData';
@@ -67,6 +68,7 @@ import ProfileCompletionCard from '@/components/ProfileCompletionCard';
 export default function VendorDashboard() {
   const [user, setUser] = useState(null);
   const [isMembershipDialogOpen, setIsMembershipDialogOpen] = useState(false);
+  const [membershipPromo, setMembershipPromo] = useState(false);
   const [isNewServiceOpen, setIsNewServiceOpen] = useState(false);
   // Arrivee juste apres l'inscription (?first=1) : on ouvre le catalogue et le formulaire du premier service
   const isFirstVisit = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('first') === '1';
@@ -115,6 +117,26 @@ export default function VendorDashboard() {
   // Le profil n'est visible des clients que s'il a au moins un service publie (non masque, non suspendu)
   const visibleServicesCount = (myServices || []).filter(sv => !sv.is_hidden && !sv.is_suspended).length;
   const profileNotVisible = !loading && !!vendorProfile && visibleServicesCount === 0;
+
+  // Fenetre d'abonnement proposee aux prestataires du plan gratuit : une fois par jour au plus,
+  // jamais si un paiement d'abonnement est deja en cours ; "Ne plus me le proposer" = 30 jours.
+  const PROMO_KEY = 'eventcrafter.planPromo';
+  const promoUntil = () => { try { return Number(localStorage.getItem(PROMO_KEY)) || 0; } catch { return 0; } };
+  const setPromoUntil = (ms) => { try { localStorage.setItem(PROMO_KEY, String(Date.now() + ms)); } catch { /* stockage indisponible */ } };
+  useEffect(() => {
+    if (loading || !vendorProfile || !user?.id) return;
+    const plan = vendorProfile.plan || 'free';
+    const end = vendorProfile.subscription_end_date ? new Date(vendorProfile.subscription_end_date) : null;
+    if (plan !== 'free' && (!end || end > new Date())) return;
+    if (Date.now() < promoUntil()) return;
+    base44.entities.Membership.filter({ user_id: user.id }).then((list) => {
+      if ((list || []).some((m) => m.status === 'pending_validation')) return;
+      setPromoUntil(86400000);
+      setMembershipPromo(true);
+      setIsMembershipDialogOpen(true);
+    }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, vendorProfile?.id, user?.id]);
 
   useEffect(() => {
     if (isFirstVisit && !loading && vendorProfile && !firstServicePrompted) {
@@ -828,7 +850,9 @@ export default function VendorDashboard() {
 
       <MembershipUpgradeDialog 
         open={isMembershipDialogOpen}
-        onOpenChange={setIsMembershipDialogOpen}
+        onOpenChange={(o) => { setIsMembershipDialogOpen(o); if (!o) setMembershipPromo(false); }}
+        promo={membershipPromo}
+        onSnooze={() => { setPromoUntil(30 * 86400000); setIsMembershipDialogOpen(false); setMembershipPromo(false); }}
         currentUser={user}
         onSuccess={refetch}
       />
@@ -863,6 +887,7 @@ export default function VendorDashboard() {
 
         <TabsContent value="growth">
           <div className="space-y-6">
+            <SubscriptionStatusCard vendorProfile={vendorProfile} userId={user?.id} onUpgrade={() => { setMembershipPromo(false); setIsMembershipDialogOpen(true); }} />
             <div className="grid md:grid-cols-2 gap-6">
               <CulturalBadgeManager 
                 vendorProfile={vendorProfile}

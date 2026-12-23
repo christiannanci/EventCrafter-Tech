@@ -3,7 +3,8 @@
 //  2) alerte prestataire a J-3 si le solde n'est pas paye (droit d'annuler, article 6) ;
 //  3) "client absent" : 24 h sans contestation -> regle en faveur du prestataire (100 %, commission deduite) ;
 //  4) liberation automatique : 72 h apres la validation du code du jour J, sans evaluation ni litige,
-//     le score est de 100 % -> versement credite automatiquement au solde (le retrait reste valide par l'admin).
+//     le score est de 100 % -> versement credite automatiquement au solde (le retrait reste valide par l'admin) ;
+//  5) abonnements Premium / Gold : alerte a J-7 et a J-1, puis retour au plan gratuit a la date de fin.
 // Securite : exige l'en-tete "Authorization: Bearer <CRON_SECRET>" (Vercel l'envoie si CRON_SECRET est defini).
 import { getSupabaseAdminClient } from './_cinetpay-helpers.js';
 import { DEADLINES, commissionRateForPlan, commissionAmount } from '../src/config/commerce.js';
@@ -24,7 +25,7 @@ export default async function handler(req, res) {
   if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
-  const summary = { reminders: 0, vendorAlerts: 0, released: 0, errors: [] };
+  const summary = { reminders: 0, vendorAlerts: 0, released: 0, planAlerts: 0, planExpired: 0, errors: [] };
   try {
     const supabase = await getSupabaseAdminClient();
     const now = Date.now();
@@ -136,6 +137,27 @@ export default async function handler(req, res) {
         await notify(supabase, booking.created_by_id, 'Prestation validee automatiquement', `Faute d'evaluation sous ${DEADLINES.autoReleaseHours} h, la prestation a ete validee a 100 %.`, '/ClientDashboard?tab=my_bookings');
         summary.released++;
       } catch (e) { summary.errors.push(`liberation ${p.booking_id}: ${e.message}`); }
+    }
+
+    // 5) fin d'abonnement (tache quotidienne : J-7 et J-1 tombent chacun un seul jour)
+    const { data: subs } = await supabase.from('vendor_profile')
+      .select('id, user_id, plan, subscription_end_date')
+      .not('plan', 'is', null).neq('plan', 'free').not('subscription_end_date', 'is', null)
+      .lte('subscription_end_date', new Date(now + 8 * DAY).toISOString());
+    for (const vp of subs || []) {
+      const label = String(vp.plan).includes('gold') ? 'Gold' : 'Premium';
+      const days = Math.round((new Date(dayKey(vp.subscription_end_date)).getTime() - new Date(dayKey(now)).getTime()) / DAY);
+      try {
+        if (new Date(vp.subscription_end_date).getTime() <= now) {
+          await supabase.from('vendor_profile').update({ plan: 'free', subscription_status: 'expired' }).eq('id', vp.id);
+          await notify(supabase, vp.user_id, `Abonnement ${label} termine`, 'Votre compte est revenu au plan gratuit. Renouvelez pour retrouver vos avantages.', '/VendorDashboard?tab=growth');
+          summary.planExpired++;
+        } else if (days === 7 || days === 1) {
+          await notify(supabase, vp.user_id, days === 1 ? `Votre abonnement ${label} se termine demain` : `Votre abonnement ${label} se termine dans 7 jours`,
+            `Fin le ${new Date(vp.subscription_end_date).toLocaleDateString('fr-FR')}. Renouvelez depuis votre tableau de bord pour garder vos avantages.`, '/VendorDashboard?tab=growth');
+          summary.planAlerts++;
+        }
+      } catch (e) { summary.errors.push(`abonnement ${vp.id}: ${e.message}`); }
     }
     return res.status(200).json(summary);
   } catch (e) {

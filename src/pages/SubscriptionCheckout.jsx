@@ -107,7 +107,7 @@ export default function SubscriptionCheckout() {
                 description: t('subscriptionCheckout.proofSentDesc') 
             });
             
-            navigate('/VendorDashboard');
+            navigate('/VendorDashboard?tab=growth');
         } catch (error) {
             console.error(error);
             toast({ 

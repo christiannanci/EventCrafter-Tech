@@ -29,6 +29,7 @@ export default function PaymentProofValidation() {
   const [settingPlan, setSettingPlan] = useState(false);
   const [archivingId, setArchivingId] = useState(null);
   const [showArchived, setShowArchived] = useState(false);
+  const [onlySubscriptions, setOnlySubscriptions] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -513,6 +514,7 @@ L'équipe EventCrafter`
   };
   const visibleProofs = proofs
     .filter(p => showArchived ? p.is_archived : !p.is_archived)
+    .filter(p => !onlySubscriptions || !!p.membership_id)
     .sort((a, b) => (isExpressProof(b) ? 1 : 0) - (isExpressProof(a) ? 1 : 0));
 
   return (
@@ -524,6 +526,10 @@ L'équipe EventCrafter`
               <ImageIcon className="w-5 h-5" />
               Validation des preuves de paiement
             </CardTitle>
+            <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant={onlySubscriptions ? "default" : "outline"} onClick={() => setOnlySubscriptions(!onlySubscriptions)}>
+              Abonnements ({proofs.filter(p => p.membership_id && !p.is_archived && p.status === 'pending').length} en attente)
+            </Button>
             <Button
               size="sm"
               variant="outline"
@@ -532,6 +538,7 @@ L'équipe EventCrafter`
               {showArchived ? <ArchiveRestore className="w-4 h-4 mr-2" /> : <Archive className="w-4 h-4 mr-2" />}
               {showArchived ? "Voir la liste principale" : "Voir les archivees"}
             </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent>

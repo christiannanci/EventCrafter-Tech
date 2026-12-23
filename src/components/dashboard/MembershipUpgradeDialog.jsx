@@ -11,7 +11,8 @@ import { base44 } from "@/api/apiClient";
 import { Crown, Check } from "lucide-react";
 import { useLanguage } from '@/components/LanguageContext';
 
-export default function MembershipUpgradeDialog({ open, onOpenChange, currentUser, onSuccess }) {
+// promo : fenetre proposee automatiquement a la connexion (seulement Premium et Gold, boutons Plus tard / Ne plus proposer).
+export default function MembershipUpgradeDialog({ open, onOpenChange, currentUser, onSuccess, promo = false, onSnooze }) {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const [selectedPlan, setSelectedPlan] = useState(null);
@@ -152,10 +153,13 @@ export default function MembershipUpgradeDialog({ open, onOpenChange, currentUse
             <Crown className="w-5 h-5 text-amber-500" />
             {t('membership.chooseYourPlan')}
           </DialogTitle>
+          {promo && (
+            <p className="text-sm text-stone-600">Vous êtes sur le plan gratuit. Passez à Premium ou Gold pour recevoir plus de demandes et être mieux classé. Après le paiement, votre preuve est validée sous 24 heures.</p>
+          )}
         </DialogHeader>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 py-4">
-          {plans.map((plan) => {
+        <div className={`grid grid-cols-1 ${promo ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-6 py-4`}>
+          {plans.filter((plan) => !promo || /premium|gold/i.test(plan.code)).map((plan) => {
             const planType = plan.code.toLowerCase().includes('premium') ? 'premium' : 
                             plan.code.toLowerCase().includes('gold') ? 'gold' : 'free';
             const colors = planColors[planType];
@@ -192,6 +196,12 @@ export default function MembershipUpgradeDialog({ open, onOpenChange, currentUse
             );
           })}
         </div>
+        {promo && (
+          <div className="flex flex-wrap justify-end gap-2 border-t pt-3">
+            <Button variant="ghost" size="sm" onClick={onSnooze}>Ne plus me le proposer</Button>
+            <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>Plus tard</Button>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );
