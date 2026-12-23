@@ -39,7 +39,7 @@ export function getSupabaseAdminClient() {
   // Import dynamique pour eviter de charger @supabase/supabase-js si non necessaire
   return import('@supabase/supabase-js').then(({ createClient }) =>
     createClient(
-      process.env.SUPABASE_URL || process.env.URL_SUPABASE_VITE,
+      process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || process.env.URL_SUPABASE_VITE,
       process.env.SUPABASE_SERVICE_ROLE_KEY,
       { auth: { autoRefreshToken: false, persistSession: false } }
     )
