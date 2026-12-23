@@ -56,7 +56,7 @@ export default function PostRequest() {
 
     setLoading(true);
     try {
-      await Lead.create({
+      const newLead = await Lead.create({
         client_id: user.id,
         client_name: user.first_name || user.email,
         event_type: data.event_type,
@@ -67,6 +67,9 @@ export default function PostRequest() {
         description: data.description,
         status: 'open'
       });
+
+      // Lien direct vers la demande dans l'onglet Prospects du prestataire
+      const leadLink = `/VendorDashboard?tab=leads&lead=${newLead.id}`;
 
       // Notifier les fournisseurs correspondants
       const [allServices, allVendorProfiles, allMemberships] = await Promise.all([
@@ -143,7 +146,7 @@ export default function PostRequest() {
             title: `Nouvelle demande: ${data.event_type}`,
             message: `Un client recherche ${data.service_category} pour un événement le ${date ? format(date, 'dd/MM/yyyy') : 'date TBD'}. Localisation: ${data.location}`,
             type: 'post_request',
-            link: '/VendorDashboard',
+            link: leadLink,
             is_read: false
           });
 
@@ -153,7 +156,7 @@ export default function PostRequest() {
               user_id: vendorId,
               title: `Nouvelle demande: ${data.event_type}`,
               body: `${data.service_category} - ${data.location}`,
-              url: '/VendorDashboard'
+              url: leadLink
             }
           }).catch((e) => console.error('Erreur envoi push:', e));
 
@@ -173,7 +176,7 @@ export default function PostRequest() {
 <li><b>Lieu :</b> ${esc(data.location)}</li>
 ${data.budget ? `<li><b>Budget :</b> ${esc(data.budget)}</li>` : ''}
 </ul>
-<p><a href="https://www.eventcraftercm.com/VendorDashboard" style="background:#FF6B35;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">Voir la demande</a></p>
+<p><a href="https://www.eventcraftercm.com${leadLink}" style="background:#FF6B35;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">Voir la demande</a></p>
 <p style="color:#888;font-size:12px">Répondez au client sous 48 heures. EventCrafter - info@eventcraftercm.com</p>
 </div>`
             }).catch((e) => console.error('Erreur envoi e-mail:', e));
