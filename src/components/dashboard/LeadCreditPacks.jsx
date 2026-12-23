@@ -3,7 +3,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Zap, Package, TrendingUp, Sparkles } from "lucide-react";
-import { base44 } from "@/api/apiClient";
+import { supabase } from "@/api/apiClient";
 import { useToast } from "@/components/ui/use-toast";
 import { useCurrency } from '@/components/CurrencyContext';
 import WalletRechargeDialog from '@/components/dashboard/WalletRechargeDialog';
@@ -65,18 +65,19 @@ export default function LeadCreditPacks({ vendorProfile, currentUser, onUpdate }
         return;
       }
 
-      await base44.entities.VendorProfile.update(vendorProfile.id, {
-        account_balance: (vendorProfile.account_balance || 0) - pack.price,
-        reward_credits: (vendorProfile.reward_credits || 0) + pack.credits
-      });
-
-      await base44.entities.Transaction.create({
-        user_id: vendorProfile.user_id,
-        amount: -pack.price,
-        type: 'ad_fee',
-        status: 'completed',
-        description: `${t('vendor.packLabel')} ${pack.credits} ${t('vendor.creditsLeadsLabel')} - ${pack.badge}`
-      });
+      // Prix, debit du solde et ajout des credits sont faits ensemble cote serveur (fonction buy_lead_pack).
+      const { error } = await supabase.rpc('buy_lead_pack', { p_pack_id: pack.id });
+      if (error) {
+        if (/Solde insuffisant/i.test(error.message)) {
+          toast({
+            title: t('vendor.insufficientBalanceTitle'),
+            description: `${t('vendor.insufficientBalanceDescPrefix')} ${formatPrice(pack.price)}. ${t('vendor.topUpWallet')}`,
+            variant: "destructive"
+          });
+          return;
+        }
+        throw error;
+      }
 
       toast({
         title: t('vendor.packPurchasedTitle'),
