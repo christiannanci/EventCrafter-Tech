@@ -48,6 +48,13 @@ import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 
 function LayoutContent({ children }) {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+  // Clavier : Echap ferme le menu mobile (guide, section 2/3 : menu mobile accessible).
+  React.useEffect(() => {
+    if (!isMenuOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setIsMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isMenuOpen]);
   const [ratingDialogOpen, setRatingDialogOpen] = React.useState(false);
   const [user, setUser] = React.useState(null);
   const navigate = useNavigate();
@@ -315,7 +322,7 @@ function LayoutContent({ children }) {
                {/* Language Switcher Mobile */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="text-stone-600">
+                  <Button variant="ghost" size="icon" className="text-stone-600 min-h-[44px] min-w-[44px]" aria-label={language === 'en' ? 'Language' : 'Langue'}>
                     <Globe className="h-5 w-5" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -336,7 +343,8 @@ function LayoutContent({ children }) {
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 aria-label={isMenuOpen ? t('layout.closeMenu') : t('layout.openMenu')}
                 aria-expanded={isMenuOpen}
-                className="text-stone-600 hover:text-rose-600 focus:outline-none min-h-[44px] min-w-[44px] flex items-center justify-center"
+                aria-controls="mobile-nav"
+                className="text-stone-600 hover:text-rose-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C2410C] min-h-[44px] min-w-[44px] flex items-center justify-center"
               >
                 {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
               </button>
@@ -346,7 +354,7 @@ function LayoutContent({ children }) {
 
         {/* Mobile Nav */}
             {isMenuOpen && (
-              <div className="xl:hidden bg-white border-b border-[#F4C542]/20 animate-in slide-in-from-top-5">
+              <div id="mobile-nav" className="xl:hidden bg-white border-b border-[#F4C542]/20 animate-in slide-in-from-top-5">
                 <div className="px-4 pt-2 pb-6 space-y-2">
                   {navLinks.map((link) => (
                 <Link
