@@ -54,8 +54,8 @@ export default function VerificationGuard({ user, children }) {
           <CardContent className="space-y-6">
             <div className="bg-amber-50 p-4 rounded-lg border border-amber-200">
               <p className="text-stone-700 mb-4">
-                <span className="font-bold text-amber-800">🔒 Spiritual Integrity:</span> Pour protéger la réputation de notre plateforme et la confiance de nos clients, 
-                tous les prestataires doivent être vérifiés avant de pouvoir créer des services et recevoir des demandes.
+                <span className="font-bold text-amber-800">🔒 Vérification :</span> Pour protéger la confiance de nos clients, 
+                tous les prestataires doivent être vérifiés (identité, activité et pièces) avant de pouvoir créer des services et recevoir des demandes.
               </p>
             </div>
 

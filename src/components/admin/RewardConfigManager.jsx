@@ -271,7 +271,7 @@ export default function RewardConfigManager() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label>Multiplicateur "Spiritual Integrity"</Label>
+            <Label>Multiplicateur « critères professionnels vérifiés »</Label>
             <Input
               type="number"
               step="0.5"
@@ -281,7 +281,7 @@ export default function RewardConfigManager() {
               placeholder="2"
             />
             <p className="text-xs text-stone-500 mt-1">
-              Les prestataires vérifiés "Spiritual Integrity" reçoivent x fois plus de crédits
+              Les prestataires à critères professionnels vérifiés reçoivent x fois plus de crédits
             </p>
           </div>
 
@@ -297,7 +297,7 @@ export default function RewardConfigManager() {
                 </p>
               </div>
               <div className="border-l pl-4">
-                <p className="text-stone-600 mb-1">Prestataire "Spiritual Integrity" 🌟</p>
+                <p className="text-stone-600 mb-1">Prestataire à critères vérifiés 🌟</p>
                 <p className="text-stone-900">
                   {config.contracts_for_bonus} contrats → <strong>{config.bonus_amount_per_threshold * config.spiritual_integrity_multiplier} crédits</strong> → débloquer <strong className="text-purple-600">{config.credit_value_leads * config.spiritual_integrity_multiplier} lead(s)</strong>
                 </p>
