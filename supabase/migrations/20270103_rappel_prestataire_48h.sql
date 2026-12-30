@@ -21,7 +21,7 @@ begin
     insert into public.notification (user_id, title, message, type, link, is_read)
     values (r.user_id, 'Votre fiche prestataire est presque prête',
             'Publiez votre premier service pour apparaître dans le Marché : quatre étapes, brouillon enregistré à chaque pas.',
-            'info', '/VendorDashboard?tab=listings', false);
+            'system', '/VendorDashboard?tab=listings', false);
     update public.vendor_profile set onboarding_reminder_at = now() where id = r.id;
     n := n + 1;
   end loop;
