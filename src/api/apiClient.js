@@ -94,6 +94,7 @@ const ENTITY_TABLE_MAP = {
   VendorBankAccount: 'vendor_bank_account',
   ClientBankAccount: 'client_bank_account',
   Lead: 'lead',
+  ServiceRequest: 'service_request',
   LeadUnlock: 'lead_unlock',
   LeadPricingConfig: 'lead_pricing_config',
   LeadPackConfig: 'lead_pack_config',
