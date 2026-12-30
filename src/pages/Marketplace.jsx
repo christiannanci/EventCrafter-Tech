@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import FamilyDirectory from '@/components/directory/FamilyDirectory';
 import { Service, ServiceType, Fonction, VendorProfile, Booking, Conversation, Region, Departement, Ville, Quartier } from '@/api/entities';
 import { base44 } from '@/api/apiClient';
 import SEOHead, { StructuredData, generateServiceSchema } from '@/components/SEOHead';
@@ -11,7 +13,7 @@ import { applyRecommendationScoring } from '@/components/RecommendationEngine';
 import { applyRankingSystem, getTopRatedServices } from '@/components/RankingEngine';
 
 import { Input } from "@/components/ui/input";
-import { Search, SlidersHorizontal, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, SlidersHorizontal, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -683,6 +685,23 @@ export default function Marketplace() {
             setPage(1);
         }} />
 
+        {/* Annuaire par familles : visible tant qu'aucun filtre de categorie ni recherche n'est actif ; masque si les familles ne sont pas encore en base */}
+        {selectedCategory === 'all' && !searchTerm && (
+          <div className="mb-10">
+            <FamilyDirectory
+              serviceTypes={serviceTypes}
+              functions={functions}
+              services={(allServices || []).filter((s) => s && !s.is_hidden && !s.is_suspended)}
+              onPick={({ familyName, specialtyCode }) => {
+                setSelectedCategory(familyName);
+                setSelectedSubCategory(specialtyCode || 'all');
+                setPage(1);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          </div>
+        )}
+
         {/* Annonces (carrousel) */}
         <AnnouncementCarousel className="mb-8" />
 
@@ -801,6 +820,11 @@ export default function Marketplace() {
             >
               {t('marketplace.clearFilters')}
             </Button>
+            <div className="mt-2">
+              <Link to={createPageUrl('PostRequest')} className="inline-flex items-center min-h-[44px] px-5 rounded-full border border-[#A96B26] text-[#A96B26] font-medium hover:bg-[#A96B26] hover:text-white">
+                {t('home.postRequestInstead')}
+              </Link>
+            </div>
           </div>
         )}
       </div>

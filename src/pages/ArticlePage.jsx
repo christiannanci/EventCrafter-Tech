@@ -7,6 +7,7 @@ import { SITE_URL, ROUTES, RECRUITMENT_MODE, waitlistUrl } from '@/config/recrui
 import ArticleMarkdown from '@/components/articles/ArticleMarkdown';
 import RecruitBlock from '@/components/articles/RecruitBlock';
 import VisualBoard, { isVisualSection } from '@/components/articles/VisualBoard';
+import { ArticleFigure, ArticleImg, RegionalGallery, useArticleMedia } from '@/components/articles/articleFigures';
 import { useArticles, findWidget, imageUrl, pad2 } from '@/components/articles/useArticles';
 
 const UI = {
@@ -80,6 +81,7 @@ export default function ArticlePage() {
   const t = UI[lang];
   const { data, error, loading } = useArticles();
   const w = useMemo(() => findWidget(data, slug), [data, slug]);
+  const media = useArticleMedia(w?.number);
   const [open, setOpen] = useState(() => new Set([0]));
   const [copied, setCopied] = useState(false);
   const [savedList, setSavedList] = useState(() => lsGet('ec-saved-articles') || []);
@@ -134,11 +136,21 @@ export default function ArticlePage() {
         <nav className="text-sm text-stone-500 mb-4">
           <Link to="/" className="hover:underline">{t.home}</Link> / <Link to="/Inspiration" className="hover:underline">{t.insp}</Link> / <span>{L.category}</span>
         </nav>
-        <img
-          src={imageUrl('hero', lang, w.number)}
-          alt={w.media?.hero?.alt?.[lang] || L.title}
-          className="w-full rounded-3xl aspect-[16/9] object-cover bg-stone-200"
-        />
+        {media?.haut ? (
+          <figure>
+            <ArticleImg entry={media.haut} lang={lang} priority sizes="(min-width:1152px) 1100px, 100vw" className="w-full rounded-3xl aspect-[16/9] object-cover bg-stone-200" />
+            <figcaption className="mt-2 text-sm text-stone-600">
+              {lang === 'en' ? media.haut.caption_en : media.haut.caption_fr}
+              <span className="block text-xs text-stone-500">{media.haut.ai ? (lang === 'en' ? 'AI illustration' : 'Illustration IA') : media.haut.credit}</span>
+            </figcaption>
+          </figure>
+        ) : (
+          <img
+            src={imageUrl('hero', lang, w.number)}
+            alt={w.media?.hero?.alt?.[lang] || L.title}
+            className="w-full rounded-3xl aspect-[16/9] object-cover bg-stone-200"
+          />
+        )}
 
         <div className="grid lg:grid-cols-[minmax(0,1fr)_280px] gap-10 mt-8">
           <article className="max-w-3xl">
@@ -181,11 +193,19 @@ export default function ArticlePage() {
                     </button>
                     <div className={`${open.has(i) ? 'block' : 'hidden'} md:block mt-2 text-[17px]`}>{isVisualSection(s) ? <VisualBoard content={s.content} category={w.category} color={cat.color} /> : <ArticleMarkdown src={s.content} />}</div>
                   </section>
+                  {s.emoji === '📜' && media && (
+                    <>
+                      <ArticleFigure entry={media.culture} lang={lang} />
+                      {media.object && <ArticleFigure entry={media.object} lang={lang} ratio="aspect-[4/3]" narrow />}
+                      <RegionalGallery items={media.gallery} lang={lang} />
+                    </>
+                  )}
                   {s.emoji === '📜' && L.callouts.didYouKnow && (
                     <div className="my-6 rounded-2xl p-5 text-white" style={{ background: cat.color }} data-testid="did-you-know">
                       <b className="block mb-1">💡 {t.dyk}</b>{L.callouts.didYouKnow}
                     </div>
                   )}
+                  {s.emoji === '🛠️' && media?.visuel && <ArticleFigure entry={media.visuel} lang={lang} />}
                   {s.emoji === '🛠️' && L.callouts.checklist?.length > 0 && (
                     <Checklist items={L.callouts.checklist} number={w.number} label={t.check} doneLabel={t.done} />
                   )}

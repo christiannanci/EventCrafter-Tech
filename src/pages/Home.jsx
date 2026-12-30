@@ -4,14 +4,15 @@ import { Link } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
 import SEOHead from '@/components/SEOHead';
 import { Input } from "@/components/ui/input";
-import { Search, Calendar, Star, CheckCircle, ArrowRight, User, CheckCircle2, Quote, MapPin, SlidersHorizontal, Globe, BookOpen, ShieldCheck } from "lucide-react";
+import { Search, Calendar, Star, CheckCircle, ArrowRight, User, Quote, SlidersHorizontal } from "lucide-react";
 import { Service, ServiceType, Fonction, PlatformFeedback, VendorProfile, ClientProfile } from '@/api/entities';
 import ServiceCard from '@/components/ServiceCard';
-import LocationSelector from '@/components/LocationSelector';
 import { createPageUrl } from '../utils';
 import { useLanguage } from '@/components/LanguageContext';
 import { useLocationContext } from '@/components/LocationContext';
 import AnnouncementCarousel from '@/components/banners/AnnouncementCarousel';
+import FamilyDirectory from '@/components/directory/FamilyDirectory';
+import { DirImage } from '@/components/directory/directoryAssets';
 import {
     Select,
     SelectContent,
@@ -42,7 +43,7 @@ export default function Home() {
   const [filterReligion, setFilterReligion] = useState("all");
   const [filterDiaspora, setFilterDiaspora] = useState(false);
 
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { selectedCountry } = useLocationContext();
 
   // Traduit a la volee une valeur stockee en base (categorie, culture, langue, religion)
@@ -113,30 +114,23 @@ export default function Home() {
     <div className="flex flex-col min-h-screen">
       <SEOHead />
       
-      {/* Hero Section */}
-      <section className="relative h-[480px] sm:h-[600px] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <img 
-            src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=75" 
-            alt="Organisation d'événements au Cameroun - Mariages, anniversaires, corporate" 
-            loading="eager"
-            fetchpriority="high"
-            decoding="sync"
-            width={1920}
-            height={1080}
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-stone-900/80 to-stone-900/40" />
+      {/* Hero Section : fond ivoire, titre et recherche en HTML (aucun texte dans la photo) */}
+      <section className="relative bg-[#F8F4EB] overflow-hidden">
+        <div className="container mx-auto px-4 pt-8 sm:pt-12 lg:pt-16 pb-6 grid lg:grid-cols-2 gap-6 lg:gap-10 items-center">
+          <div className="order-2 lg:order-1">
+            <h1 className="font-editorial text-3xl sm:text-5xl lg:text-6xl font-bold text-[#14263C] leading-tight tracking-tight">
+              {language === 'en' ? 'Every event deserves to be exceptional.' : 'Chaque événement mérite d’être exceptionnel.'}
+            </h1>
+            <div className="mt-4 h-0.5 w-14 bg-[#A96B26]" />
+            <p className="mt-4 text-base sm:text-xl text-[#1F2937] max-w-lg">
+              {language === 'en' ? 'Find the talents who will bring your celebrations to life.' : 'Trouvez les talents qui donneront vie à vos célébrations.'}
+            </p>
+          </div>
+          <div className="order-1 lg:order-2">
+            <DirImage kind="home" code="ec-home-01-hero" priority sizes="(min-width:1024px) 50vw, 100vw" fallbackLabel="EventCrafter" className="w-full aspect-[3/2] object-cover rounded-3xl shadow-lg" />
+          </div>
         </div>
-
-        <div className="relative z-10 container mx-auto px-4 text-center">
-          <h1 className="text-2xl sm:text-4xl md:text-6xl font-['Poppins'] font-bold text-white mb-3 sm:mb-6 tracking-tight">
-            {t('home.heroTitle')} <span className="text-[#F4C542] font-['Dancing_Script']">{t('home.heroTitleHighlight')}</span>
-          </h1>
-          <p className="text-sm sm:text-lg md:text-xl text-[#F9F7F3] mb-4 sm:mb-8 max-w-2xl mx-auto font-light px-2">
-            {t('home.heroSubtitle')}
-          </p>
-
+        <div className="container mx-auto px-4 pb-8 sm:pb-12 relative z-10">
           {/* Smart Search Box */}
           <div className="bg-white/95 backdrop-blur-sm p-3 sm:p-4 rounded-2xl sm:rounded-3xl shadow-2xl max-w-5xl mx-auto flex flex-col gap-3 sm:gap-4 animate-in fade-in slide-in-from-bottom-5 duration-700">
              <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 items-stretch sm:items-center justify-between w-full">
@@ -296,7 +290,25 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Categories */}
+      {/* Familles de prestataires (18 familles / specialites) ; ancien affichage conserve tant que les familles ne sont pas en base */}
+      {serviceTypes.some((x) => /^F\d{2}$/.test(x.code_service || '')) ? (
+        <section className="py-10 sm:py-16 bg-[#F8F4EB]">
+          <div className="container mx-auto px-4">
+            <FamilyDirectory
+              serviceTypes={serviceTypes}
+              functions={functions}
+              services={featuredServices}
+              title={language === 'en' ? 'Find your providers' : 'Trouvez vos prestataires'}
+              subtitle={language === 'en' ? 'Browse by family of services, then by specialty.' : 'Parcourez par famille de services, puis par spécialité.'}
+              onPick={({ familyName, specialtyCode }) => {
+                const params = new URLSearchParams({ category: familyName });
+                if (specialtyCode) params.append('subcategory', specialtyCode);
+                window.location.href = `${createPageUrl('Marketplace')}?${params.toString()}`;
+              }}
+            />
+          </div>
+        </section>
+      ) : (
       <section className="py-10 sm:py-20 bg-[#F9F7F3]">
         <div className="container mx-auto px-4">
           <div className="text-center mb-6 sm:mb-12">
@@ -327,6 +339,22 @@ export default function Home() {
                 />
               </Link>
             ))}
+          </div>
+        </div>
+      </section>
+      )}
+
+      {/* L'art de celebrer au Cameroun : acces a Inspiration */}
+      <section className="bg-[#14263C] text-white">
+        <div className="container mx-auto px-4 py-10 sm:py-14 grid md:grid-cols-2 gap-6 items-center">
+          <DirImage kind="home" code="ec-home-11-culture" fallbackLabel="" sizes="(min-width:768px) 50vw, 100vw" className="w-full aspect-[3/2] object-cover rounded-2xl" />
+          <div>
+            <h2 className="font-editorial text-2xl sm:text-4xl font-bold">{language === 'en' ? 'The art of celebrating in Cameroon' : 'L’art de célébrer au Cameroun'}</h2>
+            <div className="mt-3 h-0.5 w-12 bg-[#A96B26]" />
+            <p className="mt-4 text-[#F8F4EB]/90 max-w-lg">{language === 'en' ? 'From weddings to family celebrations, discover the traditions that make every event unique.' : 'Des mariages aux fêtes familiales, découvrez la richesse des traditions camerounaises qui rendent chaque événement unique.'}</p>
+            <Link to={createPageUrl('Inspiration')} className="mt-6 inline-flex items-center min-h-[44px] px-6 rounded-full bg-[#A96B26] text-white font-medium hover:bg-[#8f5a1f] focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              {language === 'en' ? 'Discover the traditions' : 'Découvrir les traditions'}
+            </Link>
           </div>
         </div>
       </section>
