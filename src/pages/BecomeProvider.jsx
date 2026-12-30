@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, MessageCircle, UserPlus, Building2, PackagePlus, Eye, Rocket } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
-import { vendorSignupUrl } from '@/config/recruitment';
+import useProviderCta from '@/hooks/useProviderCta';
 import { PLAN_PRICES } from '@/config/plans';
 
 const WA = 'https://wa.me/237670934378';
@@ -88,7 +88,7 @@ const ICONS = [UserPlus, Building2, PackagePlus, Rocket];
 export default function BecomeProvider() {
   const { language } = useLanguage();
   const L = TXT[language === 'en' ? 'en' : 'fr'];
-  const signup = vendorSignupUrl();
+  const signup = useProviderCta();
 
   return (
     <div className="bg-[#F8F4EB] text-[#14263C]">

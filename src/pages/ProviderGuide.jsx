@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageCircle, AlertCircle, CheckSquare, Square } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
-import { vendorSignupUrl } from '@/config/recruitment';
+import useProviderCta from '@/hooks/useProviderCta';
 
 const WA = 'https://wa.me/237670934378';
 
@@ -33,6 +33,7 @@ const TXT = {
     cta: 'Devenir prestataire',
     help: 'Besoin d’aide ? WhatsApp',
     page: 'Voir la page Devenir prestataire',
+    pdf: 'Télécharger le guide (PDF)',
   },
   en: {
     h1: 'Become an EventCrafter provider in 10 minutes',
@@ -60,12 +61,14 @@ const TXT = {
     cta: 'Become a provider',
     help: 'Need help? WhatsApp',
     page: 'See the Become a provider page',
+    pdf: 'Download the guide (PDF, French)',
   },
 };
 
 export default function ProviderGuide() {
   const { language } = useLanguage();
   const L = TXT[language === 'en' ? 'en' : 'fr'];
+  const signup = useProviderCta();
   const [done, setDone] = useState({});
 
   return (
@@ -108,7 +111,8 @@ export default function ProviderGuide() {
         <p className="mt-8 rounded-xl bg-[#14263C] text-white p-4 text-sm">{L.offer}</p>
 
         <div className="mt-8 flex flex-col sm:flex-row gap-3">
-          <a href={vendorSignupUrl()} className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-full bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold">{L.cta}</a>
+          <a href={signup} className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-full bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold">{L.cta}</a>
+          <a href="/guide-prestataire-eventcrafter.pdf" download className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-full border border-[#14263C] font-semibold hover:bg-white">{L.pdf}</a>
           <a href={WA} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-full border border-[#14263C] font-semibold hover:bg-white">
             <MessageCircle className="w-4 h-4" /> {L.help}
           </a>
