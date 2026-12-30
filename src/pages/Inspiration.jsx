@@ -25,9 +25,6 @@ export default function Inspiration() {
     <div className="bg-stone-50 min-h-screen pb-20">
       {/* Header */}
       <div className="bg-stone-900 text-white py-20 px-4 text-center relative overflow-hidden">
-        <div className="absolute inset-0 opacity-20">
-           <img src="https://images.unsplash.com/photo-1544391784-9db2e2e718b9?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="" aria-hidden="true" loading="lazy" decoding="async" className="w-full h-full object-cover" />
-        </div>
         <div className="relative z-10 max-w-3xl mx-auto">
           <Badge className="bg-rose-500 hover:bg-rose-600 mb-4 border-0">{t('inspiration.badge')}</Badge>
           <h1 className="text-4xl md:text-5xl font-bold mb-6">{t('inspiration.heroTitle')}</h1>
