@@ -307,7 +307,7 @@ export default function DisputeDialog({ open, onOpenChange, booking, userType, o
                     <Button
                       size="icon"
                       variant="destructive"
-                      className="absolute -top-2 -right-2 w-6 h-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute -top-2 -right-2 w-6 h-6 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity" aria-label="Retirer la pièce jointe"
                       onClick={() => removeFile(url)}
                     >
                       <X className="w-4 h-4" />
