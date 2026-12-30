@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test:planning": "node scripts/test-planning-core.mjs",
     "test:request": "node scripts/test-request-core.mjs",
-    "test:service": "node scripts/test-service-core.mjs"
+    "test:service": "node scripts/test-service-core.mjs",
+    "test:market": "node scripts/test-market-filters.mjs"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^17.0.0",

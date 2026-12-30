@@ -184,11 +184,16 @@ export default function ServiceCard({ service, eventId, isTopRated, position }) 
               onMouseLeave={(e) => e.target.pause()}
             />
           ) : (
-            <img
-              src={service.image_url || "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"}
-              alt={service.title}
-              className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
-            />
+            service.image_url ? (
+              <img
+                src={service.image_url}
+                alt={service.title}
+                className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
+              />
+            ) : (
+              // Pas de photo de l'entreprise : fond neutre, jamais une image de stock presentee comme la sienne.
+              <div className="w-full h-full flex items-center justify-center bg-[#F8F4EB] text-[#8A5A1E] text-sm font-medium px-4 text-center">{service.category}</div>
+            )
           )}
           {eventId && (
             <div className="absolute top-3 left-3">
@@ -216,7 +221,7 @@ export default function ServiceCard({ service, eventId, isTopRated, position }) 
               </Badge>
             )}
 
-            {hasNewBoost && (
+            {hasNewBoost && !isNewService() && (
               <Badge className="bg-gradient-to-r from-pink-500 to-rose-500 text-white border-0 shadow-lg flex items-center gap-1 animate-pulse">
                 <Sparkles className="w-3 h-3" /> {t('serviceCard.newMemberBadge')}
               </Badge>
@@ -238,18 +243,9 @@ export default function ServiceCard({ service, eventId, isTopRated, position }) 
                 <Star className="w-3 h-3 fill-current" /> {t('marketplace.sort.featured')}
               </Badge>
             )}
-            {(vendorPlan === 'premium' || vendorPlan === 'gold' || service._hasSmartMatchBoost) && (
-              <Badge className="bg-emerald-600 hover:bg-emerald-700 text-white border-0 shadow-sm flex items-center gap-1 font-semibold">
-                {t('serviceCard.accessVerifiedBadge')}
-              </Badge>
-            )}
-            {service.vendor_verified ? (
+            {service.vendor_verified && (
               <Badge className="bg-blue-600 hover:bg-blue-700 text-white border-0 shadow-sm flex items-center gap-1 font-semibold">
                 {t('serviceCard.verifiedBadge')}
-              </Badge>
-            ) : (
-              <Badge className="bg-stone-400 hover:bg-stone-500 text-white border-0 shadow-sm flex items-center gap-1 text-[10px]">
-                {t('serviceCard.unverifiedBadge')}
               </Badge>
             )}
             <Badge className="bg-white/90 text-[#2C2C2C] hover:bg-white backdrop-blur-sm border-0 shadow-sm">

@@ -8,6 +8,8 @@ import SEOHead, { StructuredData, generateServiceSchema } from '@/components/SEO
 import ServiceCard from '@/components/ServiceCard';
 import ServiceCardSkeleton from '@/components/ServiceCardSkeleton';
 import CategoryFilter from '@/components/CategoryFilter';
+import { matchesExtra, EMPTY_EXTRA } from '@/components/marketplaceFilters';
+import { EVENT_TYPES } from '@/components/dashboard/ServiceWizard';
 import { fuzzySearch } from '@/components/FuzzySearch';
 import { applyRecommendationScoring } from '@/components/RecommendationEngine';
 import { applyRankingSystem, getTopRatedServices } from '@/components/RankingEngine';
@@ -70,11 +72,13 @@ export default function Marketplace() {
   const [filterLanguage, setFilterLanguage] = useState(initialLanguage);
   const [filterReligion, setFilterReligion] = useState(initialReligion);
   const [filterDiaspora, setFilterDiaspora] = useState(initialDiaspora);
+  const [extra, setExtra] = useState(EMPTY_EXTRA);
+  const setX = (patch) => { setExtra((e) => ({ ...e, ...patch })); setPage(1); };
 
   const [availableCities, setAvailableCities] = useState([]);
   const [serviceTypes, setServiceTypes] = useState([]);
   const [functions, setFunctions] = useState([]);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const handleRefresh = React.useCallback(async () => {
@@ -115,7 +119,7 @@ export default function Marketplace() {
 
   useEffect(() => {
       const loadGeo = async () => {
-          if (locLevel && locCode) {
+          {
               const [r, d, c, n] = await Promise.all([
                    Region.list(),
                    Departement.list(),
@@ -317,6 +321,8 @@ export default function Marketplace() {
             data = data.filter(s => s && s.diaspora_ready === true);
         }
 
+        data = data.filter(s => matchesExtra(s, extra));
+
         if (locLevel && locCode && geoData.regions.length > 0) {
             data = data.filter(s => {
                 if (!s) return false;
@@ -449,7 +455,7 @@ export default function Marketplace() {
       totalPages: pages, 
       recommendedServices: recommended || []
     };
-  }, [rankedServices, allServices, page, selectedCategory, selectedSubCategory, searchTerm, sortBy, cityFilter, filterCultural, filterLanguage, filterReligion, filterDiaspora, locLevel, locCode, geoData, currentUser, vendorProfiles, allBookings]);
+  }, [rankedServices, allServices, page, selectedCategory, selectedSubCategory, searchTerm, sortBy, cityFilter, extra, filterCultural, filterLanguage, filterReligion, filterDiaspora, locLevel, locCode, geoData, currentUser, vendorProfiles, allBookings]);
 
   const seoCity = locName || cityFilter || 'Cameroun';
   const seoCategory = selectedCategory !== 'all' ? selectedCategory : 'Prestataires Événements';
@@ -576,6 +582,44 @@ export default function Marketplace() {
                 </SheetHeader>
                 <div className="py-6 space-y-6 overflow-y-auto max-h-[80vh]">
 
+                  <div className="space-y-4 pb-4 border-b border-stone-100">
+                    {(() => {
+                      const fr = language !== 'en';
+                      const vis = filterOptions.visible;
+                      const regions = [...new Set(vis.map(s => s.region).filter(Boolean))].sort();
+                      const nameOf = (code) => (geoData.neighborhoods.find(q => q && q.code === code)?.name) || code;
+                      const hoods = [...new Set(vis.map(s => s.neighborhood_code).filter(Boolean))].sort();
+                      const occ = EVENT_TYPES.filter(([id]) => vis.some(s => Array.isArray(s.supported_event_types) && s.supported_event_types.includes(id)));
+                      const Sel = ({ label, value, onChange, all, items }) => (
+                        <div>
+                          <h3 className="text-sm font-medium mb-2">{label}</h3>
+                          <Select value={value} onValueChange={onChange}>
+                            <SelectTrigger><SelectValue placeholder={all} /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">{all}</SelectItem>
+                              {items.map(([v, l]) => (<SelectItem key={v} value={v}>{l}</SelectItem>))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      );
+                      return (<>
+                        <Sel label={fr ? 'Région' : 'Region'} value={extra.region} onChange={(v) => setX({ region: v })} all={fr ? 'Toutes les régions' : 'All regions'} items={regions.map(r => [r, r])} />
+                        <Sel label={fr ? 'Ville' : 'City'} value={cityFilter && cityFilter !== 'all_cities' ? cityFilter : 'all'} onChange={(v) => { setCityFilter(v === 'all' ? '' : v); setPage(1); }} all={fr ? 'Toutes les villes' : 'All cities'} items={availableCities.map(c => [c, c])} />
+                        <Sel label={fr ? 'Quartier' : 'Neighbourhood'} value={extra.quartier} onChange={(v) => setX({ quartier: v })} all={fr ? 'Tous les quartiers' : 'All neighbourhoods'} items={hoods.map(h => [h, nameOf(h)])} />
+                        <Sel label={fr ? 'Occasion' : 'Occasion'} value={extra.occasion} onChange={(v) => setX({ occasion: v })} all={fr ? 'Toutes les occasions' : 'All occasions'} items={occ.map(([id, f, e]) => [id, fr ? f : e])} />
+                        <div>
+                          <h3 className="text-sm font-medium mb-2">{fr ? 'Prix (FCFA)' : 'Price (XAF)'}</h3>
+                          <div className="flex gap-2">
+                            <Input type="number" min="0" inputMode="numeric" aria-label={fr ? 'Prix minimum' : 'Minimum price'} placeholder="Min" value={extra.priceMin} onChange={(e) => setX({ priceMin: e.target.value })} />
+                            <Input type="number" min="0" inputMode="numeric" aria-label={fr ? 'Prix maximum' : 'Maximum price'} placeholder="Max" value={extra.priceMax} onChange={(e) => setX({ priceMax: e.target.value })} />
+                          </div>
+                        </div>
+                        <Sel label={fr ? 'Avis' : 'Reviews'} value={String(extra.minRating || 'all')} onChange={(v) => setX({ minRating: v === 'all' ? 0 : Number(v) })} all={fr ? 'Tous les avis' : 'Any rating'} items={[['3', fr ? '3 étoiles et plus' : '3 stars and up'], ['4', fr ? '4 étoiles et plus' : '4 stars and up']]} />
+                        <label className="flex items-center gap-2 min-h-[44px] text-sm cursor-pointer"><input type="checkbox" className="h-4 w-4" checked={extra.verifiedOnly} onChange={(e) => setX({ verifiedOnly: e.target.checked })} />{fr ? 'Prestataires vérifiés uniquement' : 'Verified providers only'}</label>
+                      </>);
+                    })()}
+                  </div>
+
                   {selectedCategory !== 'all' && (
                       <div>
                           <h3 className="text-sm font-medium mb-3">{t('marketplace.subCategory')}</h3>
@@ -668,6 +712,8 @@ export default function Marketplace() {
                           setFilterReligion("all");
                           setFilterDiaspora(false);
                           setSelectedSubCategory("all");
+                          setExtra(EMPTY_EXTRA);
+                          setCityFilter("");
                       }}
                   >
                       {t('marketplace.resetFilters')}

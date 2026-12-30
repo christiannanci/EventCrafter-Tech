@@ -9,7 +9,7 @@ import { useLanguage } from '@/components/LanguageContext';
 import { PRICE_MODES, PRICE_UNITS, validateStep, isDuplicateTitle } from '@/components/dashboard/serviceCore';
 
 // Identifiants stables (ils servent de filtres cote clients) ; seuls les libelles changent.
-const EVENT_TYPES = [['Wedding', 'Mariage', 'Wedding'], ['Birthday', 'Anniversaire', 'Birthday'], ['Corporate', 'Entreprise', 'Corporate'], ['Conference', 'Conférence', 'Conference'], ['Baby Shower', 'Baby shower', 'Baby shower'], ['Graduation', 'Remise de diplôme', 'Graduation'], ['Religious', 'Religieux', 'Religious'], ['Funeral', 'Funérailles', 'Funeral'], ['Concert', 'Concert', 'Concert'], ['Other', 'Autre', 'Other']];
+export const EVENT_TYPES = [['Wedding', 'Mariage', 'Wedding'], ['Birthday', 'Anniversaire', 'Birthday'], ['Corporate', 'Entreprise', 'Corporate'], ['Conference', 'Conférence', 'Conference'], ['Baby Shower', 'Baby shower', 'Baby shower'], ['Graduation', 'Remise de diplôme', 'Graduation'], ['Religious', 'Religieux', 'Religious'], ['Funeral', 'Funérailles', 'Funeral'], ['Concert', 'Concert', 'Concert'], ['Other', 'Autre', 'Other']];
 
 const TXT = {
   fr: {
