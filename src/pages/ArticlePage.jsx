@@ -196,7 +196,7 @@ export default function ArticlePage() {
                   {s.emoji === '📜' && media && (
                     <>
                       <ArticleFigure entry={media.culture} lang={lang} />
-                      {media.object && <ArticleFigure entry={media.object} lang={lang} ratio="aspect-[4/3]" narrow />}
+                      {media.object && <ArticleFigure entry={media.object} lang={lang} ratio="natural" narrow />}
                       <RegionalGallery items={media.gallery} lang={lang} />
                     </>
                   )}
