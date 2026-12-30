@@ -63,7 +63,7 @@ export default function Marketplace() {
   const [searchSuggestions, setSearchSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [searchHistory, setSearchHistory] = useState([]);
-  const [cityFilter, setCityFilter] = useState("");
+  const [cityFilter, setCityFilter] = useState(searchParams.get('city') || "");
   const [sortBy, setSortBy] = useState("featured");
 
   const [filterCultural, setFilterCultural] = useState(initialCultural);
