@@ -9,7 +9,7 @@ import ServiceCard from '@/components/ServiceCard';
 import ServiceCardSkeleton from '@/components/ServiceCardSkeleton';
 import CategoryFilter from '@/components/CategoryFilter';
 import { matchesExtra, EMPTY_EXTRA } from '@/components/marketplaceFilters';
-import { EVENT_TYPES } from '@/components/dashboard/ServiceWizard';
+import { EVENT_TYPES, matchesOccasion } from '@/components/eventTypes';
 import { fuzzySearch } from '@/components/FuzzySearch';
 import { applyRecommendationScoring } from '@/components/RecommendationEngine';
 import { applyRankingSystem, getTopRatedServices } from '@/components/RankingEngine';
@@ -589,7 +589,7 @@ export default function Marketplace() {
                       const regions = [...new Set(vis.map(s => s.region).filter(Boolean))].sort();
                       const nameOf = (code) => (geoData.neighborhoods.find(q => q && q.code === code)?.name) || code;
                       const hoods = [...new Set(vis.map(s => s.neighborhood_code).filter(Boolean))].sort();
-                      const occ = EVENT_TYPES.filter(([id]) => vis.some(s => Array.isArray(s.supported_event_types) && s.supported_event_types.includes(id)));
+                      const occ = EVENT_TYPES.filter(([id]) => vis.some(s => matchesOccasion(s.supported_event_types, id)));
                       const Sel = ({ label, value, onChange, all, items }) => (
                         <div>
                           <h3 className="text-sm font-medium mb-2">{label}</h3>

@@ -1,3 +1,4 @@
+import { EVENT_TYPES, LEGACY_EVENT_TYPES } from '@/components/eventTypes';
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronUp, ChevronDown, Trash2, Loader2, ImagePlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,7 +10,6 @@ import { useLanguage } from '@/components/LanguageContext';
 import { PRICE_MODES, PRICE_UNITS, validateStep, isDuplicateTitle } from '@/components/dashboard/serviceCore';
 
 // Identifiants stables (ils servent de filtres cote clients) ; seuls les libelles changent.
-export const EVENT_TYPES = [['Wedding', 'Mariage', 'Wedding'], ['Birthday', 'Anniversaire', 'Birthday'], ['Corporate', 'Entreprise', 'Corporate'], ['Conference', 'Conférence', 'Conference'], ['Baby Shower', 'Baby shower', 'Baby shower'], ['Graduation', 'Remise de diplôme', 'Graduation'], ['Religious', 'Religieux', 'Religious'], ['Funeral', 'Funérailles', 'Funeral'], ['Concert', 'Concert', 'Concert'], ['Other', 'Autre', 'Other']];
 
 const TXT = {
   fr: {
@@ -135,13 +135,31 @@ export default function ServiceWizard({ value: s, setValue: setS, serviceTypes, 
           )}
           <div className="flex justify-end"><SuggestServiceTypeDialog onSubmitted={() => {}} /></div>
           <Field label={L.events}>
-            <div className="grid grid-cols-2 gap-1 border rounded-md p-2 bg-white">
-              {EVENT_TYPES.map(([id, fr, en]) => (
-                <label key={id} className="flex items-center gap-2 min-h-[44px] px-1 text-sm cursor-pointer">
-                  <input type="checkbox" className="h-4 w-4" checked={(s.supported_event_types || []).includes(id)} onChange={() => toggle('supported_event_types', id)} />
-                  {language === 'en' ? en : fr}
-                </label>
+            <div className="border rounded-md p-2 bg-white space-y-2">
+              {[...new Set(EVENT_TYPES.map((x) => (language === 'en' ? x[4] : x[3])))].map((g) => (
+                <fieldset key={g}>
+                  <legend className="text-xs font-semibold text-stone-500 px-1">{g}</legend>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                    {EVENT_TYPES.filter((x) => (language === 'en' ? x[4] : x[3]) === g).map(([id, fr, en]) => (
+                      <label key={id} className="flex items-center gap-2 min-h-[44px] px-1 text-sm cursor-pointer">
+                        <input type="checkbox" className="h-4 w-4" checked={(s.supported_event_types || []).includes(id)} onChange={() => toggle('supported_event_types', id)} />
+                        {language === 'en' ? en : fr}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
               ))}
+              {(s.supported_event_types || []).filter((id) => LEGACY_EVENT_TYPES[id]).length > 0 && (
+                <fieldset>
+                  <legend className="text-xs font-semibold text-stone-500 px-1">{language === 'en' ? 'Previously selected' : 'Choisis précédemment'}</legend>
+                  {(s.supported_event_types || []).filter((id) => LEGACY_EVENT_TYPES[id]).map((id) => (
+                    <label key={id} className="flex items-center gap-2 min-h-[44px] px-1 text-sm cursor-pointer">
+                      <input type="checkbox" className="h-4 w-4" checked onChange={() => toggle('supported_event_types', id)} />
+                      {language === 'en' ? LEGACY_EVENT_TYPES[id][1] : LEGACY_EVENT_TYPES[id][0]}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
             </div>
             {err('eventTypes')}
           </Field>

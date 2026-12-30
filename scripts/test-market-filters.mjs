@@ -9,4 +9,12 @@ assert.ok(matchesExtra(s, { ...EMPTY_EXTRA, priceMin: '80000', priceMax: '120000
 assert.ok(!matchesExtra(s, { ...EMPTY_EXTRA, priceMax: '40000' }));
 assert.ok(!matchesExtra({ ...s, price_min: 0 }, { ...EMPTY_EXTRA, priceMax: '40000' })); // sur devis exclu si filtre prix
 assert.ok(matchesExtra({ ...s, price_min: 0 }, EMPTY_EXTRA));
+assert.ok(matchesExtra({ ...s, supported_event_types: ['Wedding'] }, { ...EMPTY_EXTRA, occasion: 'civil' })); // ancien identifiant
+assert.ok(!matchesExtra({ ...s, supported_event_types: ['Funeral'] }, { ...EMPTY_EXTRA, occasion: 'civil' }));
+assert.ok(matchesExtra({ ...s, supported_event_types: ['sport'] }, { ...EMPTY_EXTRA, occasion: 'sport' }));
+// Les 25 types du formulaire = ceux des Outils.
+import { EVENT_TYPES } from '../src/components/eventTypes.js';
+import { readFileSync } from 'node:fs';
+const cfg = JSON.parse(readFileSync(new URL('../public/planning/Planning_Config.json', import.meta.url)));
+assert.deepEqual(EVENT_TYPES.map((x) => x[0]), cfg.templates.map((x) => x.id));
 console.log('market filters: ok');
