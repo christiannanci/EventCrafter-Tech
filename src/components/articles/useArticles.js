@@ -11,7 +11,9 @@ const localToday = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
-export const isPublished = (w) => !w.publish_at || String(w.publish_at) <= localToday();
+// Un article de la serie ne sort que s'il est valide (champ `validation_status` : valide ou publie) ; les 25 existants n'en ont pas.
+const VALIDATED = ['valide', 'publie'];
+export const isPublished = (w) => (!w.validation_status || VALIDATED.includes(w.validation_status)) && (!w.publish_at || String(w.publish_at) <= localToday());
 
 export function loadArticles() {
   if (cache) return Promise.resolve(cache);
