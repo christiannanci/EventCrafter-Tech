@@ -422,7 +422,7 @@ export default function MonthlyGiftManager() {
           <CardContent className="space-y-4 pt-6">
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 bg-stone-50 rounded-lg border">
-                <p className="text-xs text-stone-600 mb-1">Total Vendeurs</p>
+                <p className="text-xs text-stone-600 mb-1">Total Prestataires</p>
                 <p className="text-2xl font-bold text-stone-900">{allVendors?.length || 0}</p>
               </div>
               <div className="p-3 bg-green-50 rounded-lg border border-green-200">

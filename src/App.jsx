@@ -17,6 +17,8 @@ import PaymentReturn from './pages/PaymentReturn';
 import ArticlePage from './pages/ArticlePage';
 import Waitlist from './pages/Waitlist';
 import Install from './pages/Install';
+import BecomeProvider from './pages/BecomeProvider';
+import ProviderGuide from './pages/ProviderGuide';
 import DashboardRedirect from '@/lib/DashboardRedirect';
 
 const { Pages, Layout, mainPage } = pagesConfig;
@@ -138,6 +140,22 @@ const AuthenticatedApp = () => {
           element={
             <LayoutWrapper currentPageName="Install">
               <Install />
+            </LayoutWrapper>
+          }
+        />
+        <Route
+          path="/devenir-prestataire"
+          element={
+            <LayoutWrapper currentPageName="BecomeProvider">
+              <BecomeProvider />
+            </LayoutWrapper>
+          }
+        />
+        <Route
+          path="/guide-prestataire"
+          element={
+            <LayoutWrapper currentPageName="ProviderGuide">
+              <ProviderGuide />
             </LayoutWrapper>
           }
         />

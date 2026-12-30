@@ -570,7 +570,7 @@ L'équipe EventCrafter`
                           </span>
                           {vendorName && (
                             <span className="flex items-center gap-1 font-medium text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">
-                              <Store className="w-3.5 h-3.5" /> Vendeur : {vendorName}
+                              <Store className="w-3.5 h-3.5" /> Prestataire : {vendorName}
                             </span>
                           )}
                         </div>
@@ -637,7 +637,7 @@ L'équipe EventCrafter`
                   {getVendorName(selectedProof) && (
                     <div className="col-span-2 flex items-center gap-2 pb-2 border-b border-stone-200">
                       <Store className="w-4 h-4 text-rose-600" />
-                      <strong>Vendeur concerné :</strong> {getVendorName(selectedProof)}
+                      <strong>Prestataire concerné :</strong> {getVendorName(selectedProof)}
                     </div>
                   )}
                   <div><strong>Montant:</strong> {selectedProof.amount?.toLocaleString()} FCFA</div>

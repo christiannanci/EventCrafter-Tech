@@ -45,7 +45,7 @@ export default function ServiceModeration() {
 
   const getVendorName = (service) => {
     const profile = vendorProfiles.find(v => v.user_id === (service.planner_id || service.created_by));
-    return profile?.business_name || 'Vendeur inconnu';
+    return profile?.business_name || 'Prestataire inconnu';
   };
 
   const openSuspendDialog = (service) => {
@@ -143,7 +143,7 @@ export default function ServiceModeration() {
           <div className="space-y-4">
             <p className="text-sm text-stone-600">
               Offre : <strong>{suspendDialog.service?.title}</strong><br />
-              Vendeur : <strong>{suspendDialog.service && getVendorName(suspendDialog.service)}</strong>
+              Prestataire : <strong>{suspendDialog.service && getVendorName(suspendDialog.service)}</strong>
             </p>
             <div className="space-y-2">
               <Label>Motif de la suspension (visible par le vendeur) *</Label>
@@ -225,7 +225,7 @@ export default function ServiceModeration() {
                       )}
                     </div>
                     <p className="text-xs text-stone-500">
-                      Vendeur : {getVendorName(service)} · Catégorie : {service.category || 'N/A'}
+                      Prestataire : {getVendorName(service)} · Catégorie : {service.category || 'N/A'}
                     </p>
                     {service.is_suspended && service.suspension_note && (
                       <p className="text-xs text-amber-700 mt-2 bg-amber-100 p-2 rounded">

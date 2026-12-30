@@ -12,9 +12,10 @@ import {
   AlertCircle,
   Crown,
   Eye,
+  EyeOff,
+  Copy,
   TrendingUp,
   ShieldCheck,
-  Store,
   FileSignature,
   Pencil,
   Share2,
@@ -26,20 +27,15 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import ShareServiceDialog from "@/components/ShareServiceDialog";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
 import VendorProfileForm from "@/components/dashboard/VendorProfileForm";
 import VendorBankAccountManager from "@/components/dashboard/VendorBankAccountManager";
 import RateClientDialog from "@/components/dashboard/RateClientDialog";
-import SuggestServiceTypeDialog from "@/components/SuggestServiceTypeDialog";
 import DisputeManager from "@/components/dashboard/DisputeManager";
 import AvailabilityManager from "@/components/dashboard/AvailabilityManager";
 import MembershipUpgradeDialog from "@/components/dashboard/MembershipUpgradeDialog";
 import SubscriptionStatusCard from "@/components/dashboard/SubscriptionStatusCard";
-import VendorReviewsDisplay from "@/components/dashboard/VendorReviewsDisplay";
 import ContractFlow from '@/components/dashboard/ContractFlow';
 import { useVendorData } from '@/components/dashboard/hooks/useVendorData';
 import StatCard from '@/components/dashboard/StatCard';
@@ -48,23 +44,32 @@ import LeadsSection from '@/components/dashboard/LeadsSection';
 import BookingFilters from '@/components/dashboard/BookingFilters';
 import MesDossiers from '@/components/dashboard/MesDossiers';
 import { NotificationService } from '@/components/NotificationService';
-import { serviceSchema, validateData } from '@/components/ValidationSchemas';
 import { PermissionGuard } from '@/components/PermissionGuard';
 import PlatformFeedbackPrompt from '@/components/PlatformFeedbackPrompt';
 import UpgradePromptSystem from '@/components/UpgradePromptSystem';
 import { checkAndGrantAutoRewards } from '@/components/RewardSystem';
-import VerificationGuard from '@/components/VerificationGuard';
 import CulturalBadgeManager from '@/components/dashboard/CulturalBadgeManager';
 import LeadCreditPacks from '@/components/dashboard/LeadCreditPacks';
 import SmartMatchBoost from '@/components/dashboard/SmartMatchBoost';
 import { checkPerformanceReward } from '@/components/PerformanceRewardSystem';
 import DeleteAccountDialog from '@/components/DeleteAccountDialog';
-import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { withRateLimit } from '@/components/RateLimiter';
-import { compressImage, isImage, formatFileSize } from '@/components/ImageCompressor';
+import { compressImage, isImage } from '@/components/ImageCompressor';
 import { generateEntityCode, generateSlug } from '@/components/SecurityUtils';
 import { useLanguage } from '@/components/LanguageContext';
 import ProfileCompletionCard from '@/components/ProfileCompletionCard';
+import ServiceWizard from '@/components/dashboard/ServiceWizard';
+import { buildPayload, withoutNewColumns, serviceStatus } from '@/components/dashboard/serviceCore';
+
+const EMPTY_SERVICE = {
+  title: "", description: "", description_details: "", description_terms: "",
+  category: "", service_type_code: "", function_codes: [], supported_event_types: [],
+  price_mode: "quote", price_min: "", price_max: "", price_unit: "",
+  availability_level: "ville", availability_code: "", location: "", city: "", region: "",
+  neighborhood_code: "", address_details: "", image_url: "", video_url: "", gallery_urls: [],
+  deposit_note: "", lead_time: "", remote_service: false,
+  cultural_zones: [], cultural_compliance_details: "", spoken_languages: [], religious_compatibility: [], diaspora_ready: false
+};
 
 export default function VendorDashboard() {
   const [user, setUser] = useState(null);
@@ -73,7 +78,7 @@ export default function VendorDashboard() {
   const [isNewServiceOpen, setIsNewServiceOpen] = useState(false);
   // Arrivee juste apres l'inscription (?first=1) : on ouvre le catalogue et le formulaire du premier service
   const isFirstVisit = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('first') === '1';
-  const [activeTab, setActiveTab] = useState(isFirstVisit ? 'listings' : 'dossiers');
+  const [activeTab, setActiveTab] = useState(isFirstVisit ? 'listings' : 'overview');
   const [firstServicePrompted, setFirstServicePrompted] = useState(false);
   const [editingService, setEditingService] = useState(null);
   const [sharingService, setSharingService] = useState(null);
@@ -136,42 +141,19 @@ export default function VendorDashboard() {
       setMembershipPromo(true);
       setIsMembershipDialogOpen(true);
     }).catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [loading, vendorProfile?.id, user?.id]);
 
   useEffect(() => {
     if (isFirstVisit && !loading && vendorProfile && !firstServicePrompted) {
       setFirstServicePrompted(true);
-      if ((myServices || []).length === 0) setIsNewServiceOpen(true);
+      if ((myServices || []).length === 0) openNewService();
     }
   }, [isFirstVisit, loading, vendorProfile, myServices, firstServicePrompted]);
 
-  const [newService, setNewService] = useState({
-    title: "",
-    description: "",
-    category: "",
-    service_type_code: "",
-    function_codes: [],
-    supported_event_types: [],
-    price_min: "",
-    availability_level: "ville",
-    availability_code: "",
-    location: "",
-    city: "",
-    region: "",
-    neighborhood_code: "",
-    address_details: "",
-    image_url: "",
-    description_details: "",
-    description_terms: "",
-    cultural_zones: [],
-    cultural_compliance_details: "",
-    spoken_languages: [],
-    religious_compatibility: [],
-    diaspora_ready: false
-  });
-  const [uploadingMedia, setUploadingMedia] = useState(false);
-  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [newService, setNewService] = useState(EMPTY_SERVICE);
+  const [savingService, setSavingService] = useState(false);
+
   const [verifMessage, setVerifMessage] = useState("");
   const [sendingVerif, setSendingVerif] = useState(false);
 
@@ -329,141 +311,77 @@ export default function VendorDashboard() {
     };
   }, [user]);
 
-  const handleMediaUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    
+  // Televerse une image (compressee) et renvoie son URL, ou null en cas d'echec.
+  const uploadImageFile = async (file) => {
     try {
-      setUploadingMedia(true);
-      
-      await withRateLimit('UPLOAD_FILE', user.id, async () => {
-        let fileToUpload = file;
-      
-        if (isImage(file)) {
-          const originalSize = file.size;
-          toast({ title: "Compression de l'image..." });
-          
-          fileToUpload = await compressImage(file, {
-            maxWidth: 1920,
-            maxHeight: 1080,
-            quality: 0.85,
-            outputFormat: 'webp'
-          });
-          
-          const compressedSize = fileToUpload.size;
-          const savedPercent = Math.round((1 - compressedSize / originalSize) * 100);
-          
-          toast({ 
-            title: `Image optimisee (${savedPercent}% réduit)`,
-            description: `${formatFileSize(originalSize)} → ${formatFileSize(compressedSize)}`
-          });
-        }
-      
-        const result = await UploadFile({ file: fileToUpload });
-        setNewService({...newService, image_url: result.file_url});
+      return await withRateLimit('UPLOAD_FILE', user.id, async () => {
+        const toSend = isImage(file) ? await compressImage(file, { maxWidth: 1920, maxHeight: 1080, quality: 0.85, outputFormat: 'webp' }) : file;
+        const result = await UploadFile({ file: toSend });
         toast({ title: "Image telechargee avec succès" });
-        return true;
+        return result.file_url;
       });
     } catch (error) {
-      toast({ 
-        title: error.message.includes('Rate limit') ? "⚠️ Limite atteinte" : "Echec du telechargement",
-        description: error.message.includes('Rate limit') ? error.message : undefined,
-        variant: "destructive" 
+      toast({
+        title: error.message?.includes('Rate limit') ? "⚠️ Limite atteinte" : "Echec du telechargement",
+        description: error.message?.includes('Rate limit') ? error.message : undefined,
+        variant: "destructive"
       });
-    } finally {
-      setUploadingMedia(false);
+      return null;
     }
   };
 
-  const handleVideoUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    
+  const uploadVideoFile = async (file) => {
     try {
-      setUploadingVideo(true);
       const result = await UploadFile({ file });
-      setNewService({...newService, video_url: result.file_url});
       toast({ title: "Video telechargee avec succès" });
+      return result.file_url;
     } catch (error) {
-      toast({ 
-        title: "Echec du telechargement", 
-        description: "La video n'a pas pu etre telechargee. Verifiez votre connexion.",
-        variant: "destructive" 
-      });
-    } finally {
-      setUploadingVideo(false);
+      toast({ title: "Echec du telechargement", description: "La video n'a pas pu etre telechargee. Verifiez votre connexion.", variant: "destructive" });
+      return null;
     }
   };
 
-  const handleCreateService = async () => {
+  // publish=false : brouillon (is_hidden), jamais visible des clients. Le garde "savingService" evite le double clic.
+  const saveService = async (publish) => {
+    if (savingService) return;
+    setSavingService(true);
     try {
-      const dataToValidate = {
-        title: newService.title,
-        description: newService.description,
-        category: newService.category,
-        price_min: parseFloat(newService.price_min),
-        availability_level: newService.availability_level,
-        availability_code: newService.availability_code,
-        city: newService.city,
-        region: newService.region,
-        neighborhood_code: newService.neighborhood_code,
-        supported_event_types: newService.supported_event_types || []
-      };
-
-      const validation = validateData(serviceSchema, dataToValidate);
-      if (!validation.success) {
-        const firstError = Object.values(validation.errors)[0];
-        toast({ 
-          title: "Validation échouée", 
-          description: firstError,
-          variant: "destructive" 
-        });
-        return;
+      const payload = buildPayload(newService, publish);
+      const write = (data) => editingService
+        ? base44.entities.Service.update(editingService.id, data)
+        : base44.entities.Service.create({ ...data, service_code: generateEntityCode('SERVICE'), slug: generateSlug(newService.title), planner_id: user.id });
+      let created;
+      try {
+        created = await write(payload);
+      } catch (err) {
+        // Base sans la migration 20270101 : on enregistre sans les nouveaux champs.
+        if (!/column|schema cache/i.test(err?.message || '')) throw err;
+        created = await write(withoutNewColumns(payload));
       }
-      
-      let createdService = null;
-      if (editingService) {
-        await base44.entities.Service.update(editingService.id, {
-          ...newService,
-          price_min: parseFloat(newService.price_min)
-        });
-        toast({ title: "Service modifie avec succes" });
-      } else {
-        createdService = await base44.entities.Service.create({
-          ...newService,
-          service_code: generateEntityCode('SERVICE'),
-          slug: generateSlug(newService.title),
-          price_min: parseFloat(newService.price_min),
-          planner_id: user.id
-        });
-        toast({ title: "Service cree avec succes" });
-      }
-      
+      toast({ title: publish ? (editingService ? "Service enregistre et publie" : "Service publie") : "Brouillon enregistre" });
       setIsNewServiceOpen(false);
       setEditingService(null);
-      setNewService({ 
-          title: "", description: "", description_details: "", description_terms: "",
-          category: "", service_type_code: "", function_codes: [], supported_event_types: [], price_min: "", 
-          availability_level: "ville", availability_code: "",
-          location: "", city: "", region: "", neighborhood_code: "", 
-          address_details: "", image_url: "",
-          cultural_zones: [], cultural_compliance_details: "",
-          spoken_languages: [], religious_compatibility: [], diaspora_ready: false
-      });
+      setNewService(EMPTY_SERVICE);
+      setActiveTab('listings');
       refetch();
       // Apres une mise en ligne, on propose tout de suite de partager le service (Facebook, Instagram...)
-      if (createdService?.id) {
+      if (publish && !editingService && created?.id) {
         setJustPublished(true);
-        setSharingService(createdService);
+        setSharingService(created);
       }
     } catch (error) {
       console.error("Error creating/updating service", error);
-      toast({ 
-        title: "Erreur de sauvegarde", 
-        description: error.message || "Le service n'a pas pu etre sauvegarde.",
-        variant: "destructive" 
-      });
+      toast({ title: "Erreur de sauvegarde", description: error.message || "Le service n'a pas pu etre sauvegarde.", variant: "destructive" });
+    } finally {
+      setSavingService(false);
     }
+  };
+
+  // Ouvre le parcours pour un nouveau service, avec la ville/region du profil reprises par defaut.
+  const openNewService = () => {
+    setEditingService(null);
+    setNewService({ ...EMPTY_SERVICE, city: vendorProfile?.city || "", region: vendorProfile?.region || "" });
+    setIsNewServiceOpen(true);
   };
 
   const openEditService = (service) => {
@@ -475,7 +393,15 @@ export default function VendorDashboard() {
       service_type_code: service.service_type_code || "",
       function_codes: service.function_codes || [],
       supported_event_types: service.supported_event_types || [],
-      price_min: service.price_min || "",
+      price_mode: service.price_mode || (service.price_max != null && service.price_max > (service.price_min || 0) ? 'range' : (Number(service.price_min) > 0 ? 'from' : 'quote')),
+      price_min: service.price_min ?? "",
+      price_max: service.price_max ?? "",
+      price_unit: service.price_unit || (Number(service.price_min) > 0 ? 'event' : ''),
+      video_url: service.video_url || "",
+      gallery_urls: service.gallery_urls || [],
+      deposit_note: service.deposit_note || "",
+      lead_time: service.lead_time || "",
+      remote_service: !!service.remote_service,
       availability_level: service.availability_level || "ville",
       availability_code: service.availability_code || "",
       location: service.location || "",
@@ -499,6 +425,23 @@ export default function VendorDashboard() {
     }
     
     setIsNewServiceOpen(true);
+  };
+
+  const duplicateService = (sv) => {
+    openEditService(sv);
+    setEditingService(null);
+    setNewService((prev) => ({ ...prev, title: `${sv.title} (copie)` }));
+  };
+
+  // Masquer = repasser en brouillon (historique et references conserves) ; remettre en ligne = republier.
+  const toggleServiceVisibility = async (sv) => {
+    try {
+      await base44.entities.Service.update(sv.id, { is_hidden: !sv.is_hidden });
+      toast({ title: sv.is_hidden ? "Service remis en ligne" : "Service masque (brouillon)" });
+      refetch();
+    } catch (e) {
+      toast({ title: "Erreur", description: e.message, variant: "destructive" });
+    }
   };
 
   const updateBookingStatus = async (id, status) => {
@@ -618,6 +561,22 @@ export default function VendorDashboard() {
     </div>
   );
 
+  if (isNewServiceOpen) return (
+    <ServiceWizard
+      value={newService}
+      setValue={setNewService}
+      serviceTypes={(serviceTypes || []).filter((t) => !t.status || t.status === 'active')}
+      allFunctions={allFunctions || []}
+      services={myServices || []}
+      editingService={editingService}
+      saving={savingService}
+      onSave={saveService}
+      onCancel={() => { setIsNewServiceOpen(false); setEditingService(null); setNewService(EMPTY_SERVICE); }}
+      uploadImage={uploadImageFile}
+      uploadVideo={uploadVideoFile}
+    />
+  );
+
   return (
     <div className="container mx-auto px-4 py-12">
       <PlatformFeedbackPrompt user={user} userRole="provider" />
@@ -636,7 +595,7 @@ export default function VendorDashboard() {
           </div>
           <Button
             className="bg-rose-600 hover:bg-rose-700 shrink-0"
-            onClick={() => { setActiveTab('listings'); setIsNewServiceOpen(true); }}
+            onClick={() => { setActiveTab('listings'); openNewService(); }}
           >
             Publier mon premier service
           </Button>
@@ -647,14 +606,14 @@ export default function VendorDashboard() {
         <ProfileCompletionCard
           vendorProfile={vendorProfile}
           services={myServices}
-          onAction={(tab, openNew) => { setActiveTab(tab); if (openNew) setIsNewServiceOpen(true); }}
+          onAction={(tab, openNew) => { setActiveTab(tab); if (openNew) openNewService(); }}
         />
       )}
 
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-6">
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl sm:text-3xl font-bold text-stone-900">Tableau de Bord Fournisseur</h1>
+            <h1 className="text-xl sm:text-3xl font-bold text-stone-900">Espace prestataire</h1>
             <Badge 
               className={`cursor-pointer hover:opacity-80 transition-opacity shrink-0 ${
                 membershipStatus === 'premium' ? 'bg-rose-600 text-white' :
@@ -710,135 +669,12 @@ export default function VendorDashboard() {
             onClick={() => setIsMembershipDialogOpen(true)}
           >
             <Crown className="w-4 h-4 mr-2 text-amber-500" />
-            {membershipStatus === 'premium' ? 'Plan Premium' : membershipStatus === 'gold' ? 'Plan Gold' : 'Ameliorer'}
+            {membershipStatus === 'premium' ? 'Plan Premium' : membershipStatus === 'gold' ? 'Plan Gold' : 'Gérer mon abonnement'}
           </Button>
-          <Dialog open={isNewServiceOpen} onOpenChange={setIsNewServiceOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm" className="bg-rose-600 hover:bg-rose-700">
-                <Plus className="w-4 h-4 sm:mr-2" />
-                <span className="hidden sm:inline">Creer une Offre</span>
-                <span className="sm:hidden">Creer</span>
-              </Button>
-            </DialogTrigger>
-          <DialogContent className="max-w-lg max-h-[90vh]">
-            <DialogHeader>
-              <DialogTitle>{editingService ? "Modifier le Service" : "Creer une Offre de Service"}</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4 py-4 overflow-y-auto max-h-[70vh] px-1">
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-stone-600">Titre du Service</label>
-                <Input placeholder="ex. Organisation de Mariage de Luxe" value={newService.title} onChange={e => setNewService({...newService, title: e.target.value})} />
-              </div>
-              <div className="space-y-4">
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-600">Categorie</label>
-                  <Select value={newService.category} onValueChange={val => {
-                    const selectedType = serviceTypes.find(t => t.name === val);
-                    setNewService({...newService, category: val, service_type_code: selectedType ? selectedType.code_service : ""});
-                    if (selectedType) setAvailableFunctions(allFunctions.filter(f => f.service_type_code === selectedType.code_service));
-                    else setAvailableFunctions([]);
-                  }}>
-                    <SelectTrigger><SelectValue placeholder="Choisir categorie" /></SelectTrigger>
-                    <SelectContent>
-                      {serviceTypes.length > 0 ? serviceTypes.map(t => (<SelectItem key={t.id} value={t.name}>{t.name}</SelectItem>)) : (<SelectItem value="Event Planner">Event Planner</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                  {availableFunctions.length > 0 && (
-                    <div className="mt-2 space-y-2 border rounded-md p-2 max-h-40 overflow-y-auto">
-                      <label className="text-xs font-medium text-stone-500 block mb-1">Specialites</label>
-                      {availableFunctions.map(func => (
-                        <div key={func.id} className="flex items-center space-x-2">
-                          <input type="checkbox" id={`func-${func.code}`} checked={newService.function_codes?.includes(func.code)} onChange={(e) => { const checked = e.target.checked; setNewService(prev => { const current = prev.function_codes || []; if (checked) return {...prev, function_codes: [...current, func.code]}; return {...prev, function_codes: current.filter(c => c !== func.code)}; }); }} className="h-4 w-4 rounded border-gray-300 text-rose-600" />
-                          <label htmlFor={`func-${func.code}`} className="text-sm text-stone-700 cursor-pointer">{func.name}</label>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  <div className="flex justify-end mt-1">
-                    <SuggestServiceTypeDialog onSubmitted={() => toast({ title: "Submitted" })} />
-                  </div>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-600">Types d'evenements Supportes</label>
-                  <div className="grid grid-cols-2 gap-2 border rounded-md p-3 max-h-48 overflow-y-auto">
-                    {["Wedding","Birthday","Corporate","Conference","Baby Shower","Graduation","Religious","Funeral","Concert","Other"].map(eventType => (
-                      <div key={eventType} className="flex items-center space-x-2">
-                        <input type="checkbox" id={`event-${eventType}`} checked={newService.supported_event_types?.includes(eventType)} onChange={(e) => { const checked = e.target.checked; setNewService(prev => { const current = prev.supported_event_types || []; if (checked) return {...prev, supported_event_types: [...current, eventType]}; return {...prev, supported_event_types: current.filter(t => t !== eventType)}; }); }} className="h-4 w-4 rounded border-gray-300 text-rose-600" />
-                        <label htmlFor={`event-${eventType}`} className="text-xs text-stone-700 cursor-pointer">{eventType}</label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-600">Prix Minimum (FCFA)</label>
-                  <Input type="number" placeholder="50000" value={newService.price_min} onChange={e => setNewService({...newService, price_min: e.target.value})} />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-600">Zone de Disponibilite</label>
-                  <Select value={newService.availability_level} onValueChange={val => setNewService({...newService, availability_level: val})}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="continent">Continent</SelectItem>
-                      <SelectItem value="country">Pays</SelectItem>
-                      <SelectItem value="region">Region</SelectItem>
-                      <SelectItem value="departement">Departement</SelectItem>
-                      <SelectItem value="ville">Ville</SelectItem>
-                      <SelectItem value="arrondissement">Arrondissement</SelectItem>
-                      <SelectItem value="quartier">Quartier</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-stone-600">Code Zone</label>
-                  <Input placeholder="ex. LT, DLA, CM" value={newService.availability_code} onChange={e => setNewService({...newService, availability_code: e.target.value})} />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <Input placeholder="Ville" value={newService.city} onChange={e => setNewService({...newService, city: e.target.value})} />
-                <Input placeholder="Region" value={newService.region} onChange={e => setNewService({...newService, region: e.target.value})} />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <Input placeholder="Quartier" value={newService.neighborhood_code} onChange={e => setNewService({...newService, neighborhood_code: e.target.value})} />
-                <Input placeholder="Adresse precise" value={newService.address_details} onChange={e => setNewService({...newService, address_details: e.target.value})} />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-stone-600">Image de Couverture</label>
-                <input type="file" id="media-upload" accept="image/*" onChange={handleMediaUpload} className="hidden" />
-                <Button type="button" variant="outline" className="w-full" onClick={() => document.getElementById('media-upload').click()} disabled={uploadingMedia}>
-                  {uploadingMedia ? "Telechargement..." : newService.image_url ? "Changer l'image" : "Telecharger une image"}
-                </Button>
-                {newService.image_url && <div className="text-xs text-green-600 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Image telechargee</div>}
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-stone-600">Video de Presentation</label>
-                <input type="file" id="video-upload" accept="video/*" onChange={handleVideoUpload} className="hidden" />
-                <Button type="button" variant="outline" className="w-full" onClick={() => document.getElementById('video-upload').click()} disabled={uploadingVideo}>
-                  {uploadingVideo ? "Telechargement..." : newService.video_url ? "Changer la video" : "Telecharger une video"}
-                </Button>
-                {newService.video_url && <div className="text-xs text-green-600 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Video telecharge</div>}
-              </div>
-              <div className="space-y-4">
-                <div>
-                  <label className="text-sm font-medium mb-1 block text-stone-600">Description Generale</label>
-                  <Textarea placeholder="Presentez votre service..." className="h-24" value={newService.description} onChange={e => setNewService({...newService, description: e.target.value})} />
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-1 block text-stone-600">Details & Prestations Incluses</label>
-                  <Textarea placeholder="Detaillez ce qui est inclus..." className="h-24" value={newService.description_details} onChange={e => setNewService({...newService, description_details: e.target.value})} />
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-1 block text-stone-600">Conditions & Prerequis</label>
-                  <Textarea placeholder="Conditions importantes..." className="h-24" value={newService.description_terms} onChange={e => setNewService({...newService, description_terms: e.target.value})} />
-                </div>
-              </div>
-              <Button onClick={handleCreateService} className="w-full bg-rose-600">
-                {editingService ? "Enregistrer les modifications" : "Creer l'Offre"}
-              </Button>
-            </div>
-          </DialogContent>
-          </Dialog>
+          <Button size="sm" className="bg-[#C2410C] hover:bg-[#9A3412] min-h-[44px]" onClick={openNewService}>
+            <Plus className="w-4 h-4 mr-2" />
+            Ajouter un service
+          </Button>
         </div>
       </div>
 
@@ -862,14 +698,57 @@ export default function VendorDashboard() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="mb-6 overflow-x-auto -mx-4 px-4">
         <TabsList className="w-max min-w-full justify-start bg-stone-100 p-1 gap-0">
-          <TabsTrigger value="dossiers" className="px-3 sm:px-6 text-xs sm:text-sm whitespace-nowrap">{t('vendor.tabDossiers')}</TabsTrigger>
-          <TabsTrigger value="listings" className="px-3 sm:px-6 text-xs sm:text-sm whitespace-nowrap">{t('vendor.tabCatalogue')}</TabsTrigger>
-          <TabsTrigger value="leads" className="px-3 sm:px-6 text-xs sm:text-sm whitespace-nowrap">{t('vendor.tabProspects')}</TabsTrigger>
-          <TabsTrigger value="growth" className="px-3 sm:px-6 text-xs sm:text-sm whitespace-nowrap">{t('vendor.tabCroissance')}</TabsTrigger>
-          <TabsTrigger value="availability" className="px-3 sm:px-6 text-xs sm:text-sm whitespace-nowrap">{t('vendor.tabCalendrier')}</TabsTrigger>
-          <TabsTrigger value="settings" className="px-3 sm:px-6 text-xs sm:text-sm whitespace-nowrap">{t('vendor.tabParametres')}</TabsTrigger>
+          {[['overview','tabOverview'],['listings','tabCatalogue'],['leads','tabProspects'],['dossiers','tabDossiers'],['availability','tabCalendrier'],['visibility','tabVisibility'],['growth','tabCroissance'],['settings','tabParametres'],['guide','tabGuide']].map(([v,k]) => (
+            <TabsTrigger key={v} value={v} className="px-3 sm:px-5 min-h-[44px] text-xs sm:text-sm whitespace-nowrap">{t('vendor.'+k)}</TabsTrigger>
+          ))}
         </TabsList>
         </div>
+
+        <TabsContent value="overview">
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <StatCard icon={Package} label="Services publiés" value={myServices.filter(sv => serviceStatus(sv) === 'published').length} className="text-green-600" />
+              <StatCard icon={Package} label="Brouillons" value={myServices.filter(sv => serviceStatus(sv) === 'draft').length} className="text-stone-500" />
+              <StatCard icon={Eye} label="Vues totales" value={analytics.views} className="text-rose-400" />
+              <StatCard icon={TrendingUp} label="Nouvelles demandes" value={(leads || []).length} className="text-green-600" />
+            </div>
+            <Card><CardContent className="p-5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+              <div>
+                <p className="font-semibold text-stone-900">{visibleServicesCount === 0 ? "Votre fiche n'est pas encore visible des clients." : "Vos demandes et vos dossiers"}</p>
+                <p className="text-sm text-stone-600">{visibleServicesCount === 0 ? "Publiez un service pour apparaître dans les recherches (un brouillon n'est pas visible)." : "Consultez les nouvelles demandes, puis suivez vos dossiers jusqu'à la fin de la prestation."}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {visibleServicesCount === 0 && <Button className="bg-[#C2410C] hover:bg-[#9A3412] min-h-[44px]" onClick={openNewService}>Ajouter un service</Button>}
+                <Button variant="outline" className="min-h-[44px]" onClick={() => setActiveTab('leads')}>Voir les demandes</Button>
+                <Button variant="outline" className="min-h-[44px]" onClick={() => setActiveTab('dossiers')}>Mes dossiers</Button>
+              </div>
+            </CardContent></Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="visibility">
+          <div className="space-y-6">
+           <div className="grid grid-cols-2 md:grid-cols-2 gap-4 mb-0">
+              <StatCard icon={Eye} label="Vues Totales" value={analytics.views} className="text-rose-400" />
+              <StatCard icon={TrendingUp} label="Prospects Totaux" value={analytics.leads} className="text-green-400" />
+           </div>
+            <div className="grid md:grid-cols-2 gap-6">
+              <CulturalBadgeManager vendorProfile={vendorProfile} onUpdate={refetch} />
+              <SmartMatchBoost vendorProfile={vendorProfile} onUpdate={refetch} />
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="guide">
+          <Card><CardContent className="p-5 space-y-3">
+            <h2 className="font-editorial text-xl font-bold">Comment publier mon premier service ?</h2>
+            <p className="text-sm text-stone-600">Un compte créé ne suffit pas : publiez au moins un service pour apparaître dans les recherches. Le guide détaille les 12 étapes et propose une liste de vérification.</p>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild className="bg-[#C2410C] hover:bg-[#9A3412] min-h-[44px]"><a href="/guide-prestataire">Ouvrir le guide du prestataire</a></Button>
+              <Button asChild variant="outline" className="min-h-[44px]"><a href="https://wa.me/237670934378" target="_blank" rel="noopener noreferrer">Besoin d'aide ? WhatsApp</a></Button>
+            </div>
+          </CardContent></Card>
+        </TabsContent>
 
         <TabsContent value="leads">
           <LeadsSection 
@@ -889,17 +768,104 @@ export default function VendorDashboard() {
 
         <TabsContent value="growth">
           <div className="space-y-6">
+           {membershipStatus === 'free' && (
+             <Card className="mb-0 border-l-4 border-l-blue-500">
+               <CardContent className="p-4">
+                 <div className="flex items-start justify-between gap-4">
+                   <div className="flex-1">
+                     <h3 className="font-semibold text-stone-900 mb-2 flex items-center gap-2">
+                       <TrendingUp className="w-4 h-4 text-blue-600" />
+                       Credits Demandes Prospects
+                     </h3>
+                     <div className="space-y-2">
+                       <div className="flex items-center justify-between text-sm">
+                         <span className="text-stone-600">Ce mois</span>
+                         <span className={`font-bold ${notificationCount >= 10 ? 'text-red-600' : 'text-stone-900'}`}>
+                           {notificationCount}/10 notifications recues
+                         </span>
+                       </div>
+                       <div className="h-2 bg-stone-100 rounded-full overflow-hidden">
+                         <div 
+                           className={`h-full transition-all ${
+                             notificationCount >= 10 ? 'bg-red-500' :
+                             notificationCount >= 7 ? 'bg-orange-500' :
+                             'bg-blue-500'
+                           }`}
+                           style={{ width: `${Math.min((notificationCount / 10) * 100, 100)}%` }}
+                         />
+                       </div>
+                       {notificationCount < 10 && (
+                         <p className="text-xs text-stone-500">
+                           Encore {10 - notificationCount} demande{10 - notificationCount > 1 ? 's' : ''} disponible{10 - notificationCount > 1 ? 's' : ''} ce mois
+                         </p>
+                       )}
+                     </div>
+                   </div>
+                   {notificationCount >= 8 && (
+                     <Button 
+                       size="sm"
+                       className="bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700"
+                       onClick={() => setIsMembershipDialogOpen(true)}
+                     >
+                       <Crown className="w-3 h-3 mr-1" />
+                       Passer Premium
+                     </Button>
+                   )}
+                 </div>
+               </CardContent>
+             </Card>
+           )}
+
+           {membershipStatus === 'free' && notificationLimit && (
+             <div className="bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl p-6 text-white mb-0 shadow-lg">
+               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                 <div className="flex-1">
+                   <h3 className="text-xl font-bold flex items-center gap-2 mb-2">
+                     <AlertCircle className="w-6 h-6" /> 
+                     Limite de Notifications Atteinte
+                   </h3>
+                   <p className="text-white/90 mb-2">
+                     Vous avez reçu {notificationCount}/10 notifications ce mois. Vous ne recevrez plus de nouvelles demandes clients.
+                   </p>
+                   <p className="text-white font-semibold">
+                     Passez à Premium ou Gold pour recevoir des notifications illimitées !
+                   </p>
+                 </div>
+                 <Button 
+                   className="bg-white text-orange-600 hover:bg-orange-50 font-bold whitespace-nowrap"
+                   onClick={() => setIsMembershipDialogOpen(true)}
+                 >
+                   <Crown className="w-4 h-4 mr-2" />
+                   Améliorer l'Abonnement
+                 </Button>
+               </div>
+             </div>
+           )}
+
+           {membershipStatus === 'free' && !notificationLimit && (
+             <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl p-6 text-white mb-0 shadow-lg">
+               <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                 <div>
+                   <h3 className="text-lg font-bold flex items-center gap-2">
+                     <CheckCircle2 className="w-5 h-5" /> 
+                     Plan Free: {notificationCount}/10 notifications utilisées ce mois
+                   </h3>
+                   <p className="text-blue-100 mt-1">
+                     Passez à Premium ou Gold pour des notifications illimitées et plus d'avantages.
+                   </p>
+                 </div>
+                 <Button 
+                   className="bg-white text-indigo-600 hover:bg-indigo-50"
+                   onClick={() => setIsMembershipDialogOpen(true)}
+                 >
+                   <Crown className="w-4 h-4 mr-2" />
+                   Voir les Plans
+                 </Button>
+               </div>
+             </div>
+           )}
+
             <SubscriptionStatusCard vendorProfile={vendorProfile} userId={user?.id} onUpgrade={() => { setMembershipPromo(false); setIsMembershipDialogOpen(true); }} />
-            <div className="grid md:grid-cols-2 gap-6">
-              <CulturalBadgeManager 
-                vendorProfile={vendorProfile}
-                onUpdate={refetch}
-              />
-              <SmartMatchBoost 
-                vendorProfile={vendorProfile}
-                onUpdate={refetch}
-              />
-            </div>
             
             <LeadCreditPacks
               vendorProfile={vendorProfile}
@@ -1031,106 +997,10 @@ export default function VendorDashboard() {
         </TabsContent>
 
         <TabsContent value="listings">
-           {membershipStatus === 'free' && (
-             <Card className="mb-6 border-l-4 border-l-blue-500">
-               <CardContent className="p-4">
-                 <div className="flex items-start justify-between gap-4">
-                   <div className="flex-1">
-                     <h3 className="font-semibold text-stone-900 mb-2 flex items-center gap-2">
-                       <TrendingUp className="w-4 h-4 text-blue-600" />
-                       Credits Demandes Prospects
-                     </h3>
-                     <div className="space-y-2">
-                       <div className="flex items-center justify-between text-sm">
-                         <span className="text-stone-600">Ce mois</span>
-                         <span className={`font-bold ${notificationCount >= 10 ? 'text-red-600' : 'text-stone-900'}`}>
-                           {notificationCount}/10 notifications recues
-                         </span>
-                       </div>
-                       <div className="h-2 bg-stone-100 rounded-full overflow-hidden">
-                         <div 
-                           className={`h-full transition-all ${
-                             notificationCount >= 10 ? 'bg-red-500' :
-                             notificationCount >= 7 ? 'bg-orange-500' :
-                             'bg-blue-500'
-                           }`}
-                           style={{ width: `${Math.min((notificationCount / 10) * 100, 100)}%` }}
-                         />
-                       </div>
-                       {notificationCount < 10 && (
-                         <p className="text-xs text-stone-500">
-                           Encore {10 - notificationCount} demande{10 - notificationCount > 1 ? 's' : ''} disponible{10 - notificationCount > 1 ? 's' : ''} ce mois
-                         </p>
-                       )}
-                     </div>
-                   </div>
-                   {notificationCount >= 8 && (
-                     <Button 
-                       size="sm"
-                       className="bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700"
-                       onClick={() => setIsMembershipDialogOpen(true)}
-                     >
-                       <Crown className="w-3 h-3 mr-1" />
-                       Passer Premium
-                     </Button>
-                   )}
-                 </div>
-               </CardContent>
-             </Card>
-           )}
-
-           {membershipStatus === 'free' && notificationLimit && (
-             <div className="bg-gradient-to-r from-amber-500 to-orange-600 rounded-xl p-6 text-white mb-8 shadow-lg">
-               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                 <div className="flex-1">
-                   <h3 className="text-xl font-bold flex items-center gap-2 mb-2">
-                     <AlertCircle className="w-6 h-6" /> 
-                     Limite de Notifications Atteinte
-                   </h3>
-                   <p className="text-white/90 mb-2">
-                     Vous avez reçu {notificationCount}/10 notifications ce mois. Vous ne recevrez plus de nouvelles demandes clients.
-                   </p>
-                   <p className="text-white font-semibold">
-                     Passez à Premium ou Gold pour recevoir des notifications illimitées !
-                   </p>
-                 </div>
-                 <Button 
-                   className="bg-white text-orange-600 hover:bg-orange-50 font-bold whitespace-nowrap"
-                   onClick={() => setIsMembershipDialogOpen(true)}
-                 >
-                   <Crown className="w-4 h-4 mr-2" />
-                   Améliorer l'Abonnement
-                 </Button>
-               </div>
-             </div>
-           )}
-
-           {membershipStatus === 'free' && !notificationLimit && (
-             <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl p-6 text-white mb-8 shadow-lg">
-               <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-                 <div>
-                   <h3 className="text-lg font-bold flex items-center gap-2">
-                     <CheckCircle2 className="w-5 h-5" /> 
-                     Plan Free: {notificationCount}/10 notifications utilisées ce mois
-                   </h3>
-                   <p className="text-blue-100 mt-1">
-                     Passez à Premium ou Gold pour des notifications illimitées et plus d'avantages.
-                   </p>
-                 </div>
-                 <Button 
-                   className="bg-white text-indigo-600 hover:bg-indigo-50"
-                   onClick={() => setIsMembershipDialogOpen(true)}
-                 >
-                   <Crown className="w-4 h-4 mr-2" />
-                   Voir les Plans
-                 </Button>
-               </div>
-             </div>
-           )}
-
-           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-              <StatCard icon={Eye} label="Vues Totales" value={analytics.views} className="text-rose-400" />
-              <StatCard icon={TrendingUp} label="Prospects Totaux" value={analytics.leads} className="text-green-400" />
+           <div className="flex flex-wrap items-center gap-2 mb-6 text-sm" aria-live="polite">
+             <Badge className="bg-green-700 text-white">{myServices.filter(sv => serviceStatus(sv) === 'published').length} publié(s)</Badge>
+             <Badge variant="outline">{myServices.filter(sv => serviceStatus(sv) === 'draft').length} brouillon(s)</Badge>
+             {myServices.some(sv => serviceStatus(sv) === 'suspended') && <Badge variant="destructive">{myServices.filter(sv => serviceStatus(sv) === 'suspended').length} suspendu(s)</Badge>}
            </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -1154,7 +1024,7 @@ export default function VendorDashboard() {
                     </div>
                   )}
                   <div className="absolute top-2 right-2 bg-white/90 backdrop-blur px-2 py-1 rounded text-xs font-bold">
-                    {service.price_min?.toLocaleString()} FCFA
+                    {Number(service.price_min) > 0 ? `${service.price_min.toLocaleString()} FCFA` : 'Sur devis'}
                   </div>
                   <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur px-2 py-1 rounded text-xs text-white flex items-center gap-1">
                     <Eye className="w-3 h-3" /> {service.views || 0}
@@ -1168,8 +1038,19 @@ export default function VendorDashboard() {
                 <CardContent>
                   <p className="text-stone-500 text-sm line-clamp-2 mb-4">{service.description}</p>
                   <div className="flex justify-between items-center mt-4">
-                    <Badge variant="outline">{service.category}</Badge>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-1">
+                      <Badge variant="outline">{service.category}</Badge>
+                      <Badge className={serviceStatus(service) === 'published' ? 'bg-green-700 text-white' : serviceStatus(service) === 'suspended' ? 'bg-red-700 text-white' : 'bg-stone-200 text-stone-800'}>
+                        {{ published: 'Publié', draft: 'Brouillon', suspended: 'Suspendu' }[serviceStatus(service)]}
+                      </Badge>
+                    </div>
+                    <div className="flex gap-1">
+                      <Button variant="ghost" size="icon" title="Dupliquer en brouillon" aria-label="Dupliquer en brouillon" onClick={() => duplicateService(service)}><Copy className="w-4 h-4" /></Button>
+                      {!service.is_suspended && (
+                        <Button variant="ghost" size="icon" title={service.is_hidden ? 'Mettre en ligne' : 'Masquer'} aria-label={service.is_hidden ? 'Mettre en ligne' : 'Masquer'} onClick={() => toggleServiceVisibility(service)}>
+                          {service.is_hidden ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                        </Button>
+                      )}
                       <Button variant="ghost" size="icon" className="text-[#1877F2] hover:text-[#1877F2] hover:bg-blue-50" title="Partager" aria-label="Partager ce service" onClick={() => setSharingService(service)}>
                         <Share2 className="w-4 h-4" />
                       </Button>
@@ -1188,7 +1069,7 @@ export default function VendorDashboard() {
                 <Package className="w-12 h-12 text-stone-300 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-stone-900">Aucun service répertorié</h3>
                 <p className="text-stone-500 mb-6">Commencez à gagner en listant vos services d'organisation d'événements.</p>
-                <Button onClick={() => setIsNewServiceOpen(true)} variant="outline">Créer Première Offre</Button>
+                <Button onClick={openNewService} variant="outline">Ajouter mon premier service</Button>
               </div>
             )}
           </div>

@@ -263,7 +263,7 @@ export default function ContractMonitoring() {
                   <div key={booking.id} className="flex items-center justify-between p-4 bg-white rounded-lg border border-amber-200">
                     <div className="flex-1">
                       <p className="font-semibold text-stone-900">
-                        {booking.client_name || 'Client'} • {vendor?.business_name || 'Vendeur'}
+                        {booking.client_name || 'Client'} • {vendor?.business_name || 'Prestataire'}
                       </p>
                       <div className="flex items-center gap-3 mt-1 text-sm text-stone-600">
                         <span className="flex items-center gap-1">
@@ -333,7 +333,7 @@ export default function ContractMonitoring() {
                         {booking.event_type || 'evenement'} de {booking.client_name || 'Client'}
                       </p>
                       <p className="text-sm text-stone-600 mt-1">
-                        Termine par {vendor?.business_name || 'Vendeur'}
+                        Termine par {vendor?.business_name || 'Prestataire'}
                       </p>
                       <div className="flex items-center gap-3 mt-2 text-xs text-stone-500">
                         <span>Facture: {invoice?.invoice_number || 'N/A'}</span>
@@ -386,7 +386,7 @@ export default function ContractMonitoring() {
                   <div key={booking.id} className="flex items-center justify-between p-3 bg-stone-50 rounded-lg">
                     <div className="flex-1">
                       <p className="text-sm font-medium text-stone-900">
-                        {booking.client_name || 'Client'} • {vendor?.business_name || 'Vendeur'}
+                        {booking.client_name || 'Client'} • {vendor?.business_name || 'Prestataire'}
                       </p>
                       <div className="flex items-center gap-3 mt-1 text-xs text-stone-600">
                         <span>{booking.total_amount?.toLocaleString()} FCFA</span>
