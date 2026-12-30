@@ -11,7 +11,7 @@ import StaffInviteDialog from './StaffInviteDialog';
 
 const ACCOUNT_SUSPEND_NOTE = "Compte suspendu par admin";
 
-export default function UserManagement() {
+export default function UserManagement({ compact = false }) {
     const [users, setUsers] = useState([]);
     const [vendorProfiles, setVendorProfiles] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -231,14 +231,49 @@ export default function UserManagement() {
                     <div>
                         <CardTitle className="flex items-center gap-2">
                             <Users className="w-5 h-5" />
-                            Gestion des Roles Staff
+                            {compact ? `Utilisateurs (${users.length})` : 'Gestion des Roles Staff'}
                         </CardTitle>
-                        <CardDescription>Gerez les membres de l'equipe back office et leurs responsabilites.</CardDescription>
+                        {!compact && <CardDescription>Gerez les membres de l'equipe back office et leurs responsabilites.</CardDescription>}
                     </div>
                     <StaffInviteDialog onSuccess={fetchUsers} />
                 </div>
             </CardHeader>
             <CardContent>
+                {compact ? (
+                    // Version étroite pour la vue d'ensemble (même disposition que LAND-TRADER) : une ligne par compte.
+                    <div className="max-h-[640px] space-y-2 overflow-y-auto">
+                        {users.map((u) => {
+                            const vp = getVendorProfile(u.id);
+                            const suspended = isSuspended(u.id);
+                            return (
+                                <div key={u.id} className="rounded-lg border p-3">
+                                    <p className="truncate text-sm font-medium">{u.full_name || 'Sans nom'}</p>
+                                    <p className="truncate text-xs text-stone-500">{u.email}</p>
+                                    <div className="mt-2 flex items-center gap-2">
+                                        <Select value={getRoleValue(u)} onValueChange={(val) => handleRoleUpdate(u.id, val)}>
+                                            <SelectTrigger className="h-8 flex-1 text-xs"><SelectValue /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="none">{'\uD83D\uDC64'} Aucun role</SelectItem>
+                                                <SelectItem value="admin_full">{'\uD83D\uDC51'} Admin Complet</SelectItem>
+                                                <SelectItem value="legal">{'\u2696\uFE0F'} Juriste</SelectItem>
+                                                <SelectItem value="sales">{'\uD83D\uDCBC'} Commercial</SelectItem>
+                                                <SelectItem value="tech">{'\uD83D\uDD27'} Technicien</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        {vp && (
+                                            <Button size="icon" variant="outline" className="h-8 w-8" title={suspended ? "Reactiver" : "Suspendre"} aria-label={suspended ? "Reactiver" : "Suspendre"} disabled={togglingId === u.id} onClick={() => handleToggleSuspend(u)}>
+                                                {togglingId === u.id ? <Loader2 className="h-4 w-4 animate-spin" /> : suspended ? <ShieldCheck className="h-4 w-4 text-green-700" /> : <ShieldOff className="h-4 w-4 text-amber-700" />}
+                                            </Button>
+                                        )}
+                                        <Button size="icon" variant="outline" className="h-8 w-8 border-red-300" title="Supprimer" aria-label="Supprimer" disabled={deletingId === u.id} onClick={() => handleDeleteAccount(u)}>
+                                            {deletingId === u.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4 text-red-600" />}
+                                        </Button>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                ) : (
                 <div className="rounded-md border overflow-x-auto">
                     <Table>
                         <TableHeader>
@@ -325,6 +360,7 @@ export default function UserManagement() {
                         </TableBody>
                     </Table>
                 </div>
+                )}
             </CardContent>
         </Card>
     );

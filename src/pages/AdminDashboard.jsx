@@ -263,6 +263,11 @@ export default function AdminDashboard() {
                     {isSuperAdmin && (
                         <TabsContent value="overview" className="mt-0">
                             <AdminOverview onOpen={handleTabChange} />
+                            {/* Même disposition que LAND-TRADER : annonces à gauche, utilisateurs à droite. */}
+                            <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_400px]">
+                                <ServiceModeration />
+                                <UserManagement compact />
+                            </div>
                         </TabsContent>
                     )}
 
