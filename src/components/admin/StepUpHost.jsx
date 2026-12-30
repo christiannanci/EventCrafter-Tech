@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/api/apiClient';
+import { sendAdminOtp, verifyAdminOtp } from '@/lib/adminMfa';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
-// Fenetre de re-confirmation du code 2FA, ouverte par requireStepUp() (src/lib/stepUp.js).
+// Fenetre de re-confirmation par code recu par e-mail, ouverte par requireStepUp() (src/lib/stepUp.js).
 // A monter une fois par page admin.
 export default function StepUpHost() {
   const [req, setReq] = useState(null);
@@ -13,7 +14,10 @@ export default function StepUpHost() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    const open = (e) => { setCode(''); setMessage(''); setReq(e.detail); };
+    const open = (e) => {
+      setCode(''); setMessage(''); setReq(e.detail);
+      sendAdminOtp().then((r) => setMessage(`Code envoye a ${r.to}.`), (err) => setMessage(err.message));
+    };
     window.addEventListener('admin-step-up', open);
     return () => window.removeEventListener('admin-step-up', open);
   }, []);
@@ -23,9 +27,12 @@ export default function StepUpHost() {
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
-    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: req.factorId, code });
+    try {
+      await verifyAdminOtp(code);
+    } catch (err) {
+      setBusy(false); setMessage(err.message || 'Code incorrect ou expire.'); setCode(''); return;
+    }
     setBusy(false);
-    if (error) { setMessage('Code incorrect ou expire.'); setCode(''); return; }
     supabase.rpc('log_admin_event', { p_action: 'step_up' }).then(() => {}, () => {});
     close(true);
   };
@@ -33,9 +40,9 @@ export default function StepUpHost() {
   return (
     <Dialog open={!!req} onOpenChange={(o) => { if (!o) close(false); }}>
       <DialogContent className="max-w-sm">
-        <DialogHeader><DialogTitle>Confirmer avec votre code 2FA</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>Confirmer avec le code recu par e-mail</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="space-y-3">
-          <p className="text-sm text-stone-600">Cette action est sensible : saisissez le code a 6 chiffres de votre application d'authentification.</p>
+          <p className="text-sm text-stone-600">Cette action est sensible : saisissez le code a 6 chiffres que nous venons d'envoyer a l'e-mail de votre compte.</p>
           <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="000000" autoFocus
             value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} className="text-center text-xl tracking-widest" />
           {message && <p className="text-sm text-red-600">{message}</p>}

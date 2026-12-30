@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '@/api/apiClient';
+import { sendAdminOtp, verifyAdminOtp, isOtpVerified } from '@/lib/adminMfa';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,44 +9,35 @@ import StepUpHost from '@/components/admin/StepUpHost';
 
 const IDLE_MS = 30 * 60 * 1000; // deconnexion de l'admin apres 30 min d'inactivite
 
-// Double authentification (TOTP) obligatoire pour les administrateurs.
-// - Aucun facteur enregistre : affiche le QR code d'enrolement (Google Authenticator, Authy, 2FAS...).
-// - Facteur enregistre mais session non verifiee : demande le code a 6 chiffres.
-// - Session verifiee (aal2) : affiche le contenu.
-// La base applique aussi la regle (public.is_admin() exige aal2 des qu'un facteur est verifie).
+// Double authentification obligatoire pour les administrateurs : code a 6 chiffres envoye par e-mail au compte.
+// - Session deja verifiee : affiche le contenu.
+// - Sinon : envoie un code (valable 10 min) et demande de le saisir.
+// La base applique aussi la regle (public.is_admin() exige la session verifiee une fois admin_otp_config.enforce = true).
 export default function AdminMfaGate({ required = true, children }) {
-  const [state, setState] = useState('loading'); // loading | ok | challenge | enroll | error
-  const [factor, setFactor] = useState(null);
+  const [state, setState] = useState('loading'); // loading | ok | challenge | error
+  const [sentTo, setSentTo] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
-  const init = async () => {
-    setState('loading');
+  const send = async () => {
     setMessage('');
     try {
-      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (aal?.currentLevel === 'aal2') return setState('ok');
-
-      const { data: list, error: listError } = await supabase.auth.mfa.listFactors();
-      if (listError) throw listError;
-      const verified = list?.totp || []; // "totp" ne contient que les facteurs verifies
-      if (verified.length > 0) {
-        setFactor({ id: verified[0].id });
-        return setState('challenge');
-      }
-      // Facteurs commences mais jamais valides : on les retire pour repartir proprement.
-      for (const f of (list?.all || []).filter((x) => x.factor_type === 'totp' && x.status === 'unverified')) {
-        await supabase.auth.mfa.unenroll({ factorId: f.id });
-      }
-      const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `EventCrafter Admin ${new Date().toISOString().slice(0, 10)}` });
-      if (error) throw error;
-      setFactor({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
-      setState('enroll');
+      const r = await sendAdminOtp();
+      setSentTo(r.to);
+      setState('challenge');
     } catch (e) {
-      setMessage(e?.message || 'Impossible de preparer la double authentification.');
+      setMessage(e?.message || "Impossible d'envoyer le code.");
       setState('error');
     }
+  };
+
+  const init = async () => {
+    setState('loading');
+    try {
+      if (await isOtpVerified()) return setState('ok');
+    } catch { /* on tente l'envoi d'un code */ }
+    await send();
   };
 
   useEffect(() => {
@@ -55,20 +47,20 @@ export default function AdminMfaGate({ required = true, children }) {
 
   const verify = async (e) => {
     e.preventDefault();
-    if (!factor || !/^\d{6}$/.test(code)) {
-      setMessage('Saisissez les 6 chiffres affiches par votre application.');
+    if (!/^\d{6}$/.test(code)) {
+      setMessage('Saisissez les 6 chiffres recus par e-mail.');
       return;
     }
     setBusy(true);
     setMessage('');
-    const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
-    setBusy(false);
-    if (error) {
-      setMessage('Code incorrect ou expire. Verifiez l\'heure de votre telephone et reessayez.');
+    try {
+      await verifyAdminOtp(code);
+      setState('ok');
+    } catch (err) {
+      setMessage(err?.message || 'Code incorrect ou expire.');
       setCode('');
-      return;
     }
-    setState('ok');
+    setBusy(false);
   };
 
   // Session admin courte : deconnexion apres inactivite. Une connexion est journalisee et notifiee (une fois par session).
@@ -110,7 +102,7 @@ export default function AdminMfaGate({ required = true, children }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <ShieldCheck className="w-5 h-5 text-orange-600" />
-            {state === 'enroll' ? 'Activer la double authentification' : 'Verification en deux etapes'}
+            Verification en deux etapes
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -121,27 +113,11 @@ export default function AdminMfaGate({ required = true, children }) {
             </>
           )}
 
-          {state === 'enroll' && factor && (
-            <>
-              <p className="text-sm text-stone-600">
-                Le compte administrateur exige une double authentification. 1) Installez une application d'authentification
-                (Google Authenticator, Authy, 2FAS). 2) Scannez ce QR code. 3) Saisissez le code a 6 chiffres affiche.
-              </p>
-              <div className="flex justify-center">
-                <img src={factor.qr} alt="QR code de double authentification" className="w-44 h-44" />
-              </div>
-              <p className="text-xs text-stone-500 break-all">
-                Impossible de scanner ? Saisissez cette cle dans l'application : <span className="font-mono">{factor.secret}</span>
-              </p>
-              <p className="text-xs text-stone-500">Conservez cette cle dans un endroit sur : elle permet de restaurer l'acces si vous perdez votre telephone.</p>
-            </>
-          )}
-
-          {(state === 'enroll' || state === 'challenge') && (
+          {state === 'challenge' && (
             <form onSubmit={verify} className="space-y-3">
-              {state === 'challenge' && (
-                <p className="text-sm text-stone-600">Saisissez le code a 6 chiffres de votre application d'authentification.</p>
-              )}
+              <p className="text-sm text-stone-600">
+                Un code a 6 chiffres vient d'etre envoye a <span className="font-medium">{sentTo}</span>. Il est valable 10 minutes.
+              </p>
               <Input
                 inputMode="numeric"
                 autoComplete="one-time-code"
@@ -154,8 +130,9 @@ export default function AdminMfaGate({ required = true, children }) {
               />
               {message && <p className="text-sm text-red-600">{message}</p>}
               <Button type="submit" disabled={busy || code.length !== 6} className="w-full">
-                {busy ? 'Verification...' : state === 'enroll' ? 'Activer et continuer' : 'Valider'}
+                {busy ? 'Verification...' : 'Valider'}
               </Button>
+              <Button type="button" variant="ghost" onClick={send} className="w-full text-xs">Renvoyer le code</Button>
             </form>
           )}
         </CardContent>

@@ -35,7 +35,7 @@ export default async function handler(req, res) {
   const html = `<p>Actions administrateur a verifier sur EventCrafter :</p>
     <table border="1" cellpadding="6" style="border-collapse:collapse;font-size:13px">
     <tr><th>Date (Cameroun)</th><th>Admin</th><th>Action</th><th>IP</th><th>Details</th></tr>${lines}</table>
-    <p>Si vous ne reconnaissez pas une action : changez les mots de passe admin et retirez leur 2FA depuis Supabase.</p>`;
+    <p>Si vous ne reconnaissez pas une action : changez immediatement les mots de passe admin.</p>`;
 
   const send = await fetch('https://api.resend.com/emails', {
     method: 'POST',
