@@ -61,7 +61,12 @@ export function ArticleFigure({ entry, lang, ratio = 'aspect-[4/3]', className =
   if (!entry) return null;
   return (
     <figure className={`my-6 ${narrow ? 'max-w-sm mx-auto' : ''} ${className}`}>
-      <ArticleImg entry={entry} lang={lang} className={`w-full ${ratio} object-cover rounded-2xl bg-stone-200`} />
+      {ratio === 'natural' ? (
+        // Objet documentaire : proportions d'origine, jamais recadre (guide, section 6).
+        <ArticleImg entry={entry} lang={lang} className="w-full h-auto object-contain rounded-2xl bg-stone-200" />
+      ) : (
+        <ArticleImg entry={entry} lang={lang} className={`w-full ${ratio} object-cover rounded-2xl bg-stone-200`} />
+      )}
       <figcaption className="mt-2 text-sm text-stone-600">
         {pick(entry, lang, 'caption')}
         <span className="block text-xs text-stone-500 mt-0.5"><Credit entry={entry} lang={lang} /></span>
