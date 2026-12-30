@@ -204,3 +204,10 @@ button:focus-visible {
 .legal-scroll::-webkit-scrollbar-track { background: #e7e5e4; border-radius: 8px; }
 .legal-scroll::-webkit-scrollbar-thumb { background: #78716c; border-radius: 8px; border: 3px solid #e7e5e4; }
 .legal-scroll::-webkit-scrollbar-thumb:hover { background: #57534e; }
+
+
+/* Direction visuelle 2026 : titres editoriaux (serif) ; mouvement reduit respecte */
+.font-editorial { font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
