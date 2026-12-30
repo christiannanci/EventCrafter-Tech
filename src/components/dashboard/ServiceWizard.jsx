@@ -1,5 +1,5 @@
 import { EVENT_TYPES, LEGACY_EVENT_TYPES } from '@/components/eventTypes';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronUp, ChevronDown, Trash2, Loader2, ImagePlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import SuggestServiceTypeDialog from '@/components/SuggestServiceTypeDialog';
 import { useLanguage } from '@/components/LanguageContext';
+import { Ville } from '@/api/entities';
 import { PRICE_MODES, PRICE_UNITS, validateStep, isDuplicateTitle } from '@/components/dashboard/serviceCore';
 
 // Identifiants stables (ils servent de filtres cote clients) ; seuls les libelles changent.
@@ -20,7 +21,7 @@ const TXT = {
     mode: 'Tarification', modes: { quote: 'Sur devis', fixed: 'Prix fixe', from: 'À partir de', range: 'Fourchette' },
     unit: 'Unité', pickUnit: 'Choisir', units: { event: 'par événement', person: 'par personne', hour: 'par heure', day: 'par jour', item: 'par article', trip: 'par trajet' },
     min: 'Montant (FCFA)', max: 'Montant maximum (FCFA)', quoteHint: 'Aucun prix affiché : le client demande un devis.',
-    zone: 'Zone d’intervention', level: 'Niveau', city: 'Ville', region: 'Région', hood: 'Quartier (facultatif)', remote: 'Service possible à distance', fromProfile: 'Valeurs reprises de votre profil, modifiables pour ce service.',
+    zone: 'Zone d’intervention', level: 'Niveau', city: 'Ville', region: 'Région', hood: 'Quartier (facultatif)', remote: 'Service possible à distance', moreCities: 'Autres villes desservies (liste officielle)', addCity: 'Ajouter une ville', removeCity: 'Retirer', fromProfile: 'Valeurs reprises de votre profil, modifiables pour ce service.',
     levels: { country: 'Pays', region: 'Région', ville: 'Ville', quartier: 'Quartier' },
     desc: 'Description générale', details: 'Prestations incluses', terms: 'Conditions', deposit: 'Acompte', lead: 'Délais', depositPh: 'ex. 30 % à la réservation', leadPh: 'ex. réserver 2 semaines à l’avance',
     cover: 'Photo de couverture', gallery: 'Galerie (3 photos récentes recommandées)', video: 'Vidéo (facultative)', add: 'Ajouter', change: 'Changer', rights: 'Je confirme avoir le droit d’utiliser ces photos et vidéos.',
@@ -36,7 +37,7 @@ const TXT = {
     mode: 'Pricing', modes: { quote: 'On quote', fixed: 'Fixed price', from: 'From', range: 'Range' },
     unit: 'Unit', pickUnit: 'Choose', units: { event: 'per event', person: 'per person', hour: 'per hour', day: 'per day', item: 'per item', trip: 'per trip' },
     min: 'Amount (FCFA)', max: 'Maximum amount (FCFA)', quoteHint: 'No price shown: clients ask for a quote.',
-    zone: 'Area served', level: 'Level', city: 'City', region: 'Region', hood: 'Neighbourhood (optional)', remote: 'Can be provided remotely', fromProfile: 'Values taken from your profile, editable for this service.',
+    zone: 'Area served', level: 'Level', city: 'City', region: 'Region', hood: 'Neighbourhood (optional)', moreCities: 'Other cities served (official list)', addCity: 'Add a city', removeCity: 'Remove', remote: 'Can be provided remotely', fromProfile: 'Values taken from your profile, editable for this service.',
     levels: { country: 'Country', region: 'Region', ville: 'City', quartier: 'Neighbourhood' },
     desc: 'General description', details: 'Included services', terms: 'Terms', deposit: 'Deposit', lead: 'Lead time', depositPh: 'e.g. 30% at booking', leadPh: 'e.g. book 2 weeks ahead',
     cover: 'Cover photo', gallery: 'Gallery (3 recent photos recommended)', video: 'Video (optional)', add: 'Add', change: 'Change', rights: 'I confirm I have the right to use these photos and videos.',
@@ -61,6 +62,8 @@ export default function ServiceWizard({ value: s, setValue: setS, serviceTypes, 
   const [errors, setErrors] = useState([]);
   const [rights, setRights] = useState(false);
   const [busy, setBusy] = useState('');
+  const [cityNames, setCityNames] = useState([]);
+  useEffect(() => { Ville.list().then((l) => setCityNames([...new Set((l || []).filter((v) => v && v.name && v.status !== 'rejected').map((v) => v.name))].sort((a, b) => a.localeCompare(b)))).catch(() => {}); }, []);
 
   const set = (patch) => setS((prev) => ({ ...prev, ...patch }));
   const specialties = allFunctions.filter((f) => f.service_type_code === s.service_type_code);
@@ -202,6 +205,18 @@ export default function ServiceWizard({ value: s, setValue: setS, serviceTypes, 
             <Field label={L.hood}><Input value={s.neighborhood_code || ''} onChange={(e) => set({ neighborhood_code: e.target.value })} /></Field>
           </div>
           <label className="flex items-center gap-2 min-h-[44px] text-sm cursor-pointer"><input type="checkbox" className="h-4 w-4" checked={!!s.remote_service} onChange={(e) => set({ remote_service: e.target.checked })} />{L.remote}</label>
+          <Field label={L.moreCities}>
+            <div className="flex flex-wrap gap-2 mb-2">
+              {(s.zone_cities || []).map((c) => (
+                <button key={c} type="button" onClick={() => set({ zone_cities: (s.zone_cities || []).filter((x) => x !== c) })} aria-label={`${L.removeCity} ${c}`}
+                  className="min-h-[44px] rounded-full border border-stone-300 bg-white px-3 text-sm">{c} ✕</button>
+              ))}
+            </div>
+            <Select value="" onValueChange={(v) => v && !(s.zone_cities || []).includes(v) && set({ zone_cities: [...(s.zone_cities || []), v] })}>
+              <SelectTrigger><SelectValue placeholder={L.addCity} /></SelectTrigger>
+              <SelectContent>{cityNames.filter((c) => c !== (s.city || '') && !(s.zone_cities || []).includes(c)).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+            </Select>
+          </Field>
           {err('zone')}
         </>)}
 

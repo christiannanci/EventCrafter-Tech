@@ -10,7 +10,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/com
 import { toast } from "sonner";
 import { Loader2, Save, MapPin, Shield, Wallet, Upload, FileText, Trash2, Camera, Store } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import PhoneInput from '@/components/PhoneInput';
 import { useLanguage } from '@/components/LanguageContext';
@@ -35,9 +35,32 @@ function LocationMarker({ position, setPosition }) {
     );
 }
 
+// Recentre la carte sur un lieu choisi (la prop `center` de MapContainer n'est lue qu'au premier rendu).
+function Recenter({ target }) {
+  const map = useMap();
+  React.useEffect(() => { if (target) map.setView(target, 13); }, [target, map]);
+  return null;
+}
+
 export default function VendorProfileForm({ user, initialProfile, onSave }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [loading, setLoading] = useState(false);
+  const [mapFocus, setMapFocus] = useState(null);
+  const [locating, setLocating] = useState(false);
+  // Geocodage assiste (OpenStreetMap Nominatim) : centre la carte sur la ville saisie ; la correction manuelle reste possible en cliquant la carte.
+  const locateCity = async (city) => {
+    const q = (city || '').trim();
+    if (!q) return;
+    setLocating(true);
+    try {
+      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+      const j = r.ok ? await r.json() : [];
+      if (j[0]) setMapFocus([parseFloat(j[0].lat), parseFloat(j[0].lon)]);
+      else toast.info(language === 'en' ? 'Place not found: click the map to set it.' : 'Lieu introuvable : cliquez sur la carte pour le placer.');
+    } catch {
+      toast.info(language === 'en' ? 'Search unavailable: click the map to set the place.' : 'Recherche indisponible : cliquez sur la carte pour placer le lieu.');
+    } finally { setLocating(false); }
+  };
   const [profile, setProfile] = useState({
     business_name: "",
     description: "",
@@ -55,6 +78,8 @@ export default function VendorProfileForm({ user, initialProfile, onSave }) {
   useEffect(() => {
     if (initialProfile) {
         setProfile(prev => ({ ...prev, ...initialProfile }));
+        // Pas de GPS enregistre mais une ville : la carte s'initialise sur cette ville (et non sur une zone par defaut).
+        if (!initialProfile.gps_latitude && (initialProfile.city || '').trim()) locateCity(initialProfile.city);
     }
   }, [initialProfile]);
 
@@ -351,8 +376,8 @@ export default function VendorProfileForm({ user, initialProfile, onSave }) {
 
             <div className="mb-4 h-[300px] w-full rounded-lg overflow-hidden border border-stone-200 z-0 relative">
                 <MapContainer
-                    center={[profile.gps_latitude || 4.0511, profile.gps_longitude || 9.7679]}
-                    zoom={13}
+                    center={profile.gps_latitude && profile.gps_longitude ? [profile.gps_latitude, profile.gps_longitude] : [7.37, 12.35]}
+                    zoom={profile.gps_latitude && profile.gps_longitude ? 13 : 6}
                     scrollWheelZoom={false}
                     style={{ height: '100%', width: '100%' }}
                 >
@@ -360,11 +385,20 @@ export default function VendorProfileForm({ user, initialProfile, onSave }) {
                         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     />
+                    <Recenter target={mapFocus} />
                     <LocationMarker
                         position={profile.gps_latitude && profile.gps_longitude ? [profile.gps_latitude, profile.gps_longitude] : null}
                         setPosition={handleLocationSelect}
                     />
                 </MapContainer>
+            </div>
+
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+                <Button type="button" variant="outline" className="min-h-[44px]" disabled={locating || !(profile.city || '').trim()} onClick={() => locateCity(profile.city)}>
+                    {locating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <MapPin className="w-4 h-4 mr-2" />}
+                    {language === 'en' ? 'Show my city on the map' : 'Afficher ma ville sur la carte'}
+                </Button>
+                <span className="text-xs text-stone-500">{language === 'en' ? 'Optional: click the map to refine. Coordinates and neighbourhood code are not required.' : 'Facultatif : cliquez sur la carte pour préciser. Coordonnées et code quartier non exigés.'}</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">

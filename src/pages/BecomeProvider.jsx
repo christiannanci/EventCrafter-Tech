@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { supabase } from '@/api/apiClient';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, MessageCircle, UserPlus, Building2, PackagePlus, Eye, Rocket } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
@@ -100,6 +101,13 @@ const VISUALS = [
 const ICONS = [UserPlus, Building2, PackagePlus, Rocket];
 
 export default function BecomeProvider() {
+  // Invitation d'un administrateur (?invite=jeton) : on n'affiche que le nom et la ville de cette invitation.
+  const [invite, setInvite] = useState(null);
+  useEffect(() => {
+    const token = new URLSearchParams(window.location.search).get('invite');
+    if (!token) return;
+    supabase.rpc('get_vendor_invitation', { p_token: token }).then(({ data }) => { if (data && data[0]) setInvite(data[0]); }).catch(() => {});
+  }, []);
   const { language } = useLanguage();
   const L = TXT[language === 'en' ? 'en' : 'fr'];
   const signup = useProviderCta();
@@ -107,6 +115,11 @@ export default function BecomeProvider() {
   return (
     <div className="bg-[#F8F4EB] text-[#14263C]">
       <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-12 pb-10 sm:pt-20">
+        {invite && (
+          <p role="status" className="mb-4 rounded-lg border border-[#A96B26]/40 bg-white px-4 py-3 text-sm">
+            {language === 'en' ? `EventCrafter invites ${invite.business_name}${invite.city ? ` (${invite.city})` : ''} to create a provider profile. Nothing is published without your approval.` : `EventCrafter vous invite, ${invite.business_name}${invite.city ? ` (${invite.city})` : ''}, à créer votre fiche prestataire. Rien n’est publié sans votre accord.`}
+          </p>
+        )}
         <p className="text-sm font-semibold tracking-wide text-[#8A5A1E] uppercase">{L.kicker}</p>
         <h1 className="font-editorial text-3xl sm:text-5xl font-bold mt-3 leading-tight">{L.h1}</h1>
         <p className="mt-5 text-base sm:text-lg text-stone-700 max-w-2xl">{L.lead}</p>

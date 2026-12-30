@@ -206,7 +206,7 @@ export default function Marketplace() {
   useEffect(() => {
     if (allServices && allServices.length > 0) {
       try {
-        const cities = [...new Set((allServices || []).filter(s => s).map(s => s?.city || s?.location).filter(Boolean))].sort();
+        const cities = [...new Set((allServices || []).filter(s => s).flatMap(s => [s?.city || s?.location, ...(Array.isArray(s?.zone_cities) ? s.zone_cities : [])]).filter(Boolean))].sort();
         setAvailableCities(cities || []);
       } catch {
         setAvailableCities([]);
@@ -290,7 +290,7 @@ export default function Marketplace() {
         }
 
         if (cityFilter && cityFilter !== "all_cities") {
-             data = data.filter(s => s && ((s.city === cityFilter) || (s.location === cityFilter)));
+             data = data.filter(s => s && ((s.city === cityFilter) || (s.location === cityFilter) || (Array.isArray(s.zone_cities) && s.zone_cities.includes(cityFilter))));
         }
 
         if (filterCultural && filterCultural !== "all") {
