@@ -14,6 +14,7 @@ import AdminOverview from "@/components/admin/AdminOverview";
 import AdminMfaGate from "@/components/admin/AdminMfaGate";
 
 import UserManagement from "@/components/admin/UserManagement";
+import VendorInvitations from "@/components/admin/VendorInvitations";
 import LegalDashboard from "@/components/admin/LegalDashboard";
 import SalesDashboard from "@/components/admin/SalesDashboard";
 import TechDashboard from "@/components/admin/TechDashboard";
@@ -287,6 +288,7 @@ export default function AdminDashboard() {
                         <>
                             <TabsContent value="users" className="mt-0">
                                 <UserManagement />
+                                <VendorInvitations />
                             </TabsContent>
                             <TabsContent value="verifications" className="mt-0">
                                 <VerificationRequests />
