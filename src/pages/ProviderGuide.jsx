@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageCircle, AlertCircle, CheckSquare, Square } from 'lucide-react';
 import { useLanguage } from '@/components/LanguageContext';
@@ -66,6 +66,8 @@ const TXT = {
 };
 
 export default function ProviderGuide() {
+  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 768px)').matches);
+  useEffect(() => { const m = window.matchMedia('(min-width: 768px)'); const f = () => setWide(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
   const { language } = useLanguage();
   const L = TXT[language === 'en' ? 'en' : 'fr'];
   const signup = useProviderCta();
@@ -81,8 +83,9 @@ export default function ProviderGuide() {
         </div>
         <p className="mt-4 text-stone-700">{L.prep}</p>
         <figure className="mt-6">
-          <video controls preload="none" playsInline className="w-full max-w-sm mx-auto rounded-xl bg-black aspect-[9/16]" aria-label={L.video}
-            src={language === 'en' ? '/videos/provider-registration-guide-en.mp4' : '/videos/guide-inscription-prestataire-fr.mp4'} />
+          {/* Drive : versions Mobile (9:16) et Web (16:9) ; on sert celle qui correspond a l'ecran. */}
+          <video key={wide ? 'web' : 'mobile'} controls preload="none" playsInline className={`w-full mx-auto rounded-xl bg-black ${wide ? 'max-w-3xl aspect-video' : 'max-w-sm aspect-[9/16]'}`} aria-label={L.video}
+            src={`/videos/${language === 'en' ? (wide ? 'provider-registration-guide-web-en' : 'provider-registration-guide-en') : (wide ? 'guide-inscription-prestataire-web-fr' : 'guide-inscription-prestataire-fr')}.mp4`} />
           <figcaption className="mt-2 text-sm text-stone-600 text-center">{L.video}</figcaption>
         </figure>
 

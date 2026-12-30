@@ -57,7 +57,15 @@ export const translations = {
       teamTitle: "The Team",
       founderName: "Founder Name",
       founderRole: "CEO & Founder",
-      founderBio: "Passionate about technology and events, creating the best marketplace for Cameroon."
+      founderBio: "Passionate about technology and events, creating the best marketplace for Cameroon.",
+      howItWorks: "How it works",
+      howItWorksSubtitle: "The easiest way to find and book event professionals.",
+      discover: "Discover",
+      discoverDesc: "Browse our marketplace of verified professionals: planners, caterers, photographers, florists and more. Filter by type, price and location to find what suits you.",
+      connect: "Connect & Customize",
+      connectDesc: "Send your requests directly. Discuss your needs, dates and budget. Our messaging keeps everything organised.",
+      book: "Book & Celebrate",
+      bookDesc: "Secure your booking with confidence. Once confirmed, relax and let the professionals handle the details."
     },
     marketplace: {
       title: "Find a Planner",
