@@ -1,0 +1,2891 @@
+{
+  "schemaVersion": 1,
+  "publicationStatus": "Propositions à valider; identifiants de référence à mapper vers le CMS.",
+  "families": [
+    {
+      "id": "F01",
+      "fr": "Organisation & coordination",
+      "en": "Planning & coordination"
+    },
+    {
+      "id": "F02",
+      "fr": "Lieux & espaces",
+      "en": "Venues & spaces"
+    },
+    {
+      "id": "F03",
+      "fr": "Traiteurs & boissons",
+      "en": "Catering & beverages"
+    },
+    {
+      "id": "F04",
+      "fr": "Pâtisserie & desserts",
+      "en": "Cakes & desserts"
+    },
+    {
+      "id": "F05",
+      "fr": "Décoration & art floral",
+      "en": "Decor & florals"
+    },
+    {
+      "id": "F06",
+      "fr": "Location de matériel",
+      "en": "Equipment rentals"
+    },
+    {
+      "id": "F07",
+      "fr": "Technique, son & lumière",
+      "en": "Technical production, sound & lighting"
+    },
+    {
+      "id": "F08",
+      "fr": "Photo, vidéo & médias",
+      "en": "Photography, video & media"
+    },
+    {
+      "id": "F09",
+      "fr": "Animation, musique & spectacles",
+      "en": "Entertainment, music & performances"
+    },
+    {
+      "id": "F10",
+      "fr": "Mode, tenues & accessoires",
+      "en": "Fashion, attire & accessories"
+    },
+    {
+      "id": "F11",
+      "fr": "Beauté & bien-être",
+      "en": "Beauty & grooming"
+    },
+    {
+      "id": "F12",
+      "fr": "Papeterie, cadeaux & communication",
+      "en": "Stationery, gifts & communication"
+    },
+    {
+      "id": "F13",
+      "fr": "Accueil, personnel & sécurité",
+      "en": "Hospitality, staffing & security"
+    },
+    {
+      "id": "F14",
+      "fr": "Transport, hébergement & voyages",
+      "en": "Transport, accommodation & travel"
+    },
+    {
+      "id": "F15",
+      "fr": "Hygiène, nettoyage & assainissement",
+      "en": "Sanitation, cleaning & hygiene"
+    },
+    {
+      "id": "F16",
+      "fr": "Cérémonies, traditions & commémorations",
+      "en": "Ceremony, traditions & remembrance"
+    },
+    {
+      "id": "F17",
+      "fr": "Enfants, famille & loisirs",
+      "en": "Children, family & leisure"
+    },
+    {
+      "id": "F18",
+      "fr": "Congrès, salons & événements professionnels",
+      "en": "Conferences, exhibitions & corporate events"
+    }
+  ],
+  "specialties": [
+    {
+      "id": "F01-S01",
+      "family": "F01",
+      "fr": "Organisateurs d’événements",
+      "en": "Event planners"
+    },
+    {
+      "id": "F01-S02",
+      "family": "F01",
+      "fr": "Coordinateurs jour J",
+      "en": "Day-of coordinators"
+    },
+    {
+      "id": "F01-S03",
+      "family": "F01",
+      "fr": "Planificateurs de mariage",
+      "en": "Wedding planners"
+    },
+    {
+      "id": "F01-S04",
+      "family": "F01",
+      "fr": "Consultants en conception événementielle",
+      "en": "Event design consultants"
+    },
+    {
+      "id": "F01-S05",
+      "family": "F01",
+      "fr": "Organisateurs de fêtes privées",
+      "en": "Private party planners"
+    },
+    {
+      "id": "F01-S06",
+      "family": "F01",
+      "fr": "Organisateurs à distance / diaspora",
+      "en": "Destination and diaspora planners"
+    },
+    {
+      "id": "F01-S07",
+      "family": "F01",
+      "fr": "Gestionnaires de budget et de prestataires",
+      "en": "Budget and vendor management"
+    },
+    {
+      "id": "F02-S01",
+      "family": "F02",
+      "fr": "Salles de réception et banquets",
+      "en": "Banquet and reception halls"
+    },
+    {
+      "id": "F02-S02",
+      "family": "F02",
+      "fr": "Hôtels et centres de congrès",
+      "en": "Hotels and convention centers"
+    },
+    {
+      "id": "F02-S03",
+      "family": "F02",
+      "fr": "Jardins et espaces extérieurs",
+      "en": "Gardens and outdoor spaces"
+    },
+    {
+      "id": "F02-S04",
+      "family": "F02",
+      "fr": "Restaurants et espaces privés",
+      "en": "Restaurants and private dining"
+    },
+    {
+      "id": "F02-S05",
+      "family": "F02",
+      "fr": "Espaces culturels et communautaires",
+      "en": "Cultural and community spaces"
+    },
+    {
+      "id": "F02-S06",
+      "family": "F02",
+      "fr": "Lieux de culte et espaces de cérémonie",
+      "en": "Places of worship and ceremony spaces"
+    },
+    {
+      "id": "F02-S07",
+      "family": "F02",
+      "fr": "Domaines et propriétés de réception",
+      "en": "Estates and event properties"
+    },
+    {
+      "id": "F02-S08",
+      "family": "F02",
+      "fr": "Stades et grandes salles",
+      "en": "Stadiums and large venues"
+    },
+    {
+      "id": "F03-S01",
+      "family": "F03",
+      "fr": "Traiteurs et buffets",
+      "en": "Caterers and buffets"
+    },
+    {
+      "id": "F03-S02",
+      "family": "F03",
+      "fr": "Cuisiniers de cuisine traditionnelle",
+      "en": "Traditional cuisine chefs"
+    },
+    {
+      "id": "F03-S03",
+      "family": "F03",
+      "fr": "Chefs privés et repas gastronomiques",
+      "en": "Private chefs and fine dining"
+    },
+    {
+      "id": "F03-S04",
+      "family": "F03",
+      "fr": "Restauration mobile et stands culinaires",
+      "en": "Mobile catering and food stalls"
+    },
+    {
+      "id": "F03-S05",
+      "family": "F03",
+      "fr": "Grillades et barbecue",
+      "en": "Grill and barbecue catering"
+    },
+    {
+      "id": "F03-S06",
+      "family": "F03",
+      "fr": "Bars mobiles et barmen",
+      "en": "Mobile bars and bartenders"
+    },
+    {
+      "id": "F03-S07",
+      "family": "F03",
+      "fr": "Jus, café et boissons sans alcool",
+      "en": "Juice, coffee and soft-drink service"
+    },
+    {
+      "id": "F03-S08",
+      "family": "F03",
+      "fr": "Glace et distribution d’eau potable",
+      "en": "Ice and drinking-water service"
+    },
+    {
+      "id": "F04-S01",
+      "family": "F04",
+      "fr": "Pâtissiers et gâteaux de fête",
+      "en": "Celebration cake makers"
+    },
+    {
+      "id": "F04-S02",
+      "family": "F04",
+      "fr": "Gâteaux de mariage personnalisés",
+      "en": "Custom wedding cakes"
+    },
+    {
+      "id": "F04-S03",
+      "family": "F04",
+      "fr": "Desserts et petits fours",
+      "en": "Desserts and petit fours"
+    },
+    {
+      "id": "F04-S04",
+      "family": "F04",
+      "fr": "Confiseries et chocolats",
+      "en": "Confectionery and chocolates"
+    },
+    {
+      "id": "F04-S05",
+      "family": "F04",
+      "fr": "Tables de desserts et candy bars",
+      "en": "Dessert tables and candy bars"
+    },
+    {
+      "id": "F04-S06",
+      "family": "F04",
+      "fr": "Glaces et crêpes",
+      "en": "Ice cream and crepes"
+    },
+    {
+      "id": "F05-S01",
+      "family": "F05",
+      "fr": "Décorateurs événementiels",
+      "en": "Event decorators"
+    },
+    {
+      "id": "F05-S02",
+      "family": "F05",
+      "fr": "Fleuristes et compositions florales",
+      "en": "Florists and floral arrangements"
+    },
+    {
+      "id": "F05-S03",
+      "family": "F05",
+      "fr": "Décoration de cérémonies et arches",
+      "en": "Ceremony decor and arches"
+    },
+    {
+      "id": "F05-S04",
+      "family": "F05",
+      "fr": "Ballons et décors thématiques",
+      "en": "Balloon and themed decor"
+    },
+    {
+      "id": "F05-S05",
+      "family": "F05",
+      "fr": "Scénographie et décors immersifs",
+      "en": "Set design and immersive decor"
+    },
+    {
+      "id": "F05-S06",
+      "family": "F05",
+      "fr": "Arts de la table et stylisme",
+      "en": "Tablescape styling"
+    },
+    {
+      "id": "F05-S07",
+      "family": "F05",
+      "fr": "Décoration textile et artisanale",
+      "en": "Textile and artisan decor"
+    },
+    {
+      "id": "F05-S08",
+      "family": "F05",
+      "fr": "Décoration de scène et de fond photo",
+      "en": "Stage and backdrop styling"
+    },
+    {
+      "id": "F06-S01",
+      "family": "F06",
+      "fr": "Chaises, tables et mobilier",
+      "en": "Chairs, tables and furniture"
+    },
+    {
+      "id": "F06-S02",
+      "family": "F06",
+      "fr": "Tentes, chapiteaux et structures",
+      "en": "Tents and marquees"
+    },
+    {
+      "id": "F06-S03",
+      "family": "F06",
+      "fr": "Nappes, housses et linge",
+      "en": "Linens and chair covers"
+    },
+    {
+      "id": "F06-S04",
+      "family": "F06",
+      "fr": "Vaisselle, verres et couverts",
+      "en": "Tableware and glassware"
+    },
+    {
+      "id": "F06-S05",
+      "family": "F06",
+      "fr": "Podiums, scènes et pistes de danse",
+      "en": "Stages and dance floors"
+    },
+    {
+      "id": "F06-S06",
+      "family": "F06",
+      "fr": "Matériel de cuisine et buffet",
+      "en": "Kitchen and buffet equipment"
+    },
+    {
+      "id": "F06-S07",
+      "family": "F06",
+      "fr": "Chauffage, ventilation et climatisation",
+      "en": "Heating, fans and cooling"
+    },
+    {
+      "id": "F06-S08",
+      "family": "F06",
+      "fr": "Barrières et gestion des files",
+      "en": "Barriers and queue equipment"
+    },
+    {
+      "id": "F07-S01",
+      "family": "F07",
+      "fr": "Sonorisation et techniciens audio",
+      "en": "Sound systems and audio technicians"
+    },
+    {
+      "id": "F07-S02",
+      "family": "F07",
+      "fr": "Éclairage scénique et architectural",
+      "en": "Stage and architectural lighting"
+    },
+    {
+      "id": "F07-S03",
+      "family": "F07",
+      "fr": "Écrans LED et vidéoprojecteurs",
+      "en": "LED screens and projectors"
+    },
+    {
+      "id": "F07-S04",
+      "family": "F07",
+      "fr": "Groupes électrogènes et énergie temporaire",
+      "en": "Generators and temporary power"
+    },
+    {
+      "id": "F07-S05",
+      "family": "F07",
+      "fr": "Techniciens de scène et régie",
+      "en": "Stage crew and technical direction"
+    },
+    {
+      "id": "F07-S06",
+      "family": "F07",
+      "fr": "Internet temporaire et Wi-Fi événementiel",
+      "en": "Temporary internet and event Wi-Fi"
+    },
+    {
+      "id": "F07-S07",
+      "family": "F07",
+      "fr": "Effets spéciaux et pyrotechnie autorisée",
+      "en": "Special effects and permitted pyrotechnics"
+    },
+    {
+      "id": "F08-S01",
+      "family": "F08",
+      "fr": "Photographes événementiels",
+      "en": "Event photographers"
+    },
+    {
+      "id": "F08-S02",
+      "family": "F08",
+      "fr": "Vidéastes et production vidéo",
+      "en": "Videographers and video production"
+    },
+    {
+      "id": "F08-S03",
+      "family": "F08",
+      "fr": "Photobooths et bornes 360°",
+      "en": "Photo booths and 360 booths"
+    },
+    {
+      "id": "F08-S04",
+      "family": "F08",
+      "fr": "Diffusion en direct et webinaires",
+      "en": "Livestream and webinar production"
+    },
+    {
+      "id": "F08-S05",
+      "family": "F08",
+      "fr": "Montage, albums et retouche",
+      "en": "Editing, albums and retouching"
+    },
+    {
+      "id": "F08-S06",
+      "family": "F08",
+      "fr": "Photographie aérienne par drone autorisé",
+      "en": "Authorized aerial photography"
+    },
+    {
+      "id": "F08-S07",
+      "family": "F08",
+      "fr": "Créateurs de contenu événementiel",
+      "en": "Event content creators"
+    },
+    {
+      "id": "F09-S01",
+      "family": "F09",
+      "fr": "DJ et mixage musical",
+      "en": "DJs and music mixing"
+    },
+    {
+      "id": "F09-S02",
+      "family": "F09",
+      "fr": "Maîtres de cérémonie et animateurs",
+      "en": "MCs and hosts"
+    },
+    {
+      "id": "F09-S03",
+      "family": "F09",
+      "fr": "Groupes musicaux et orchestres",
+      "en": "Bands and orchestras"
+    },
+    {
+      "id": "F09-S04",
+      "family": "F09",
+      "fr": "Chanteurs, chorales et solistes",
+      "en": "Singers, choirs and soloists"
+    },
+    {
+      "id": "F09-S05",
+      "family": "F09",
+      "fr": "Musiciens traditionnels et percussionnistes",
+      "en": "Traditional musicians and percussionists"
+    },
+    {
+      "id": "F09-S06",
+      "family": "F09",
+      "fr": "Danseurs et troupes culturelles",
+      "en": "Dancers and cultural troupes"
+    },
+    {
+      "id": "F09-S07",
+      "family": "F09",
+      "fr": "Humoristes, magiciens et artistes de scène",
+      "en": "Comedians, magicians and variety acts"
+    },
+    {
+      "id": "F09-S08",
+      "family": "F09",
+      "fr": "Cours de danse et chorégraphes",
+      "en": "Dance lessons and choreographers"
+    },
+    {
+      "id": "F09-S09",
+      "family": "F09",
+      "fr": "Conférenciers et modérateurs",
+      "en": "Speakers and moderators"
+    },
+    {
+      "id": "F10-S01",
+      "family": "F10",
+      "fr": "Tailleurs et couturiers",
+      "en": "Tailors and dressmakers"
+    },
+    {
+      "id": "F10-S02",
+      "family": "F10",
+      "fr": "Créateurs de tenues de cérémonie",
+      "en": "Ceremonial fashion designers"
+    },
+    {
+      "id": "F10-S03",
+      "family": "F10",
+      "fr": "Robes de mariée et boutiques nuptiales",
+      "en": "Bridal gowns and salons"
+    },
+    {
+      "id": "F10-S04",
+      "family": "F10",
+      "fr": "Costumes et tenues masculines",
+      "en": "Suits and menswear"
+    },
+    {
+      "id": "F10-S05",
+      "family": "F10",
+      "fr": "Location de tenues et accessoires",
+      "en": "Attire and accessories rental"
+    },
+    {
+      "id": "F10-S06",
+      "family": "F10",
+      "fr": "Tenues traditionnelles et tissus",
+      "en": "Traditional attire and textiles"
+    },
+    {
+      "id": "F10-S07",
+      "family": "F10",
+      "fr": "Bijoutiers et créateurs d’accessoires",
+      "en": "Jewelers and accessory makers"
+    },
+    {
+      "id": "F10-S08",
+      "family": "F10",
+      "fr": "Chaussures de cérémonie",
+      "en": "Occasion footwear"
+    },
+    {
+      "id": "F11-S01",
+      "family": "F11",
+      "fr": "Maquilleurs et maquilleuses",
+      "en": "Makeup artists"
+    },
+    {
+      "id": "F11-S02",
+      "family": "F11",
+      "fr": "Coiffeurs et tresseurs",
+      "en": "Hair stylists and braiders"
+    },
+    {
+      "id": "F11-S03",
+      "family": "F11",
+      "fr": "Barbiers et soins masculins",
+      "en": "Barbers and men's grooming"
+    },
+    {
+      "id": "F11-S04",
+      "family": "F11",
+      "fr": "Onglerie et manucure",
+      "en": "Nail artists and manicures"
+    },
+    {
+      "id": "F11-S05",
+      "family": "F11",
+      "fr": "Esthétique et soins pré-événement",
+      "en": "Estheticians and pre-event care"
+    },
+    {
+      "id": "F11-S06",
+      "family": "F11",
+      "fr": "Stylisme et conseil en image",
+      "en": "Personal styling and image consulting"
+    },
+    {
+      "id": "F12-S01",
+      "family": "F12",
+      "fr": "Invitations et faire-part imprimés",
+      "en": "Printed invitations and announcement cards"
+    },
+    {
+      "id": "F12-S02",
+      "family": "F12",
+      "fr": "Invitations numériques et sites d’événement",
+      "en": "Digital invitations and event websites"
+    },
+    {
+      "id": "F12-S03",
+      "family": "F12",
+      "fr": "Graphistes et identité visuelle",
+      "en": "Graphic designers and visual identity"
+    },
+    {
+      "id": "F12-S04",
+      "family": "F12",
+      "fr": "Imprimeurs et signalétique",
+      "en": "Printing and signage"
+    },
+    {
+      "id": "F12-S05",
+      "family": "F12",
+      "fr": "Objets souvenirs et cadeaux invités",
+      "en": "Favors and guest keepsakes"
+    },
+    {
+      "id": "F12-S06",
+      "family": "F12",
+      "fr": "Cadeaux d’entreprise et objets publicitaires",
+      "en": "Corporate gifts and promotional goods"
+    },
+    {
+      "id": "F12-S07",
+      "family": "F12",
+      "fr": "Artisans et emballages personnalisés",
+      "en": "Artisan gifts and custom packaging"
+    },
+    {
+      "id": "F12-S08",
+      "family": "F12",
+      "fr": "Badges, programmes et livrets",
+      "en": "Badges, programs and booklets"
+    },
+    {
+      "id": "F13-S01",
+      "family": "F13",
+      "fr": "Hôtesses, stewards et accueil",
+      "en": "Ushers and guest reception"
+    },
+    {
+      "id": "F13-S02",
+      "family": "F13",
+      "fr": "Serveurs et personnel de banquet",
+      "en": "Waitstaff and banquet staff"
+    },
+    {
+      "id": "F13-S03",
+      "family": "F13",
+      "fr": "Agents de sécurité habilités",
+      "en": "Licensed or otherwise authorized security staff"
+    },
+    {
+      "id": "F13-S04",
+      "family": "F13",
+      "fr": "Contrôle d’accès et billetterie sur place",
+      "en": "Access control and onsite ticketing"
+    },
+    {
+      "id": "F13-S05",
+      "family": "F13",
+      "fr": "Conciergerie et protocole VIP",
+      "en": "Concierge and VIP protocol"
+    },
+    {
+      "id": "F13-S06",
+      "family": "F13",
+      "fr": "Vestiaire et voiturier",
+      "en": "Coat check and valet"
+    },
+    {
+      "id": "F13-S07",
+      "family": "F13",
+      "fr": "Secouristes et assistance médicale autorisée",
+      "en": "Qualified first aid and medical support"
+    },
+    {
+      "id": "F14-S01",
+      "family": "F14",
+      "fr": "Chauffeurs et location de véhicules",
+      "en": "Chauffeurs and vehicle rental"
+    },
+    {
+      "id": "F14-S02",
+      "family": "F14",
+      "fr": "Navettes et transport collectif",
+      "en": "Shuttles and group transport"
+    },
+    {
+      "id": "F14-S03",
+      "family": "F14",
+      "fr": "Voitures de mariage et véhicules de prestige",
+      "en": "Wedding and luxury vehicles"
+    },
+    {
+      "id": "F14-S04",
+      "family": "F14",
+      "fr": "Transport de matériel et logistique",
+      "en": "Equipment transport and logistics"
+    },
+    {
+      "id": "F14-S05",
+      "family": "F14",
+      "fr": "Hébergement et réservation de chambres",
+      "en": "Accommodation and room blocks"
+    },
+    {
+      "id": "F14-S06",
+      "family": "F14",
+      "fr": "Agences de voyages et excursions",
+      "en": "Travel agencies and excursions"
+    },
+    {
+      "id": "F14-S07",
+      "family": "F14",
+      "fr": "Guides et assistance aux délégations",
+      "en": "Guides and delegation support"
+    },
+    {
+      "id": "F15-S01",
+      "family": "F15",
+      "fr": "Location de toilettes mobiles standard",
+      "en": "Standard portable restroom rentals"
+    },
+    {
+      "id": "F15-S02",
+      "family": "F15",
+      "fr": "Toilettes mobiles VIP et remorques sanitaires",
+      "en": "VIP mobile restrooms and restroom trailers"
+    },
+    {
+      "id": "F15-S03",
+      "family": "F15",
+      "fr": "Stations de lavage des mains",
+      "en": "Handwashing stations"
+    },
+    {
+      "id": "F15-S04",
+      "family": "F15",
+      "fr": "Nettoyage avant, pendant et après événement",
+      "en": "Pre-, during- and post-event cleaning"
+    },
+    {
+      "id": "F15-S05",
+      "family": "F15",
+      "fr": "Collecte et gestion des déchets",
+      "en": "Waste collection and management"
+    },
+    {
+      "id": "F15-S06",
+      "family": "F15",
+      "fr": "Entretien et vidange sanitaires autorisés",
+      "en": "Authorized restroom servicing and waste removal"
+    },
+    {
+      "id": "F15-S07",
+      "family": "F15",
+      "fr": "Solutions d’accessibilité sanitaire",
+      "en": "Accessible restroom solutions"
+    },
+    {
+      "id": "F16-S01",
+      "family": "F16",
+      "fr": "Officiants et célébrants",
+      "en": "Officiants and celebrants"
+    },
+    {
+      "id": "F16-S02",
+      "family": "F16",
+      "fr": "Conseillers et accompagnateurs de cérémonie traditionnelle",
+      "en": "Traditional ceremony facilitators"
+    },
+    {
+      "id": "F16-S03",
+      "family": "F16",
+      "fr": "Artisans et fournisseurs d’objets cérémoniels",
+      "en": "Ceremonial artisans and suppliers"
+    },
+    {
+      "id": "F16-S04",
+      "family": "F16",
+      "fr": "Coordination funéraire et commémorations",
+      "en": "Funeral and remembrance coordination"
+    },
+    {
+      "id": "F16-S05",
+      "family": "F16",
+      "fr": "Entreprises de pompes funèbres habilitées",
+      "en": "Authorized funeral service providers"
+    },
+    {
+      "id": "F16-S06",
+      "family": "F16",
+      "fr": "Transport funéraire autorisé",
+      "en": "Authorized funeral transport"
+    },
+    {
+      "id": "F16-S07",
+      "family": "F16",
+      "fr": "Décoration et hommages commémoratifs",
+      "en": "Memorial decorations and tributes"
+    },
+    {
+      "id": "F16-S08",
+      "family": "F16",
+      "fr": "Impression de programmes d’hommage",
+      "en": "Memorial program printing"
+    },
+    {
+      "id": "F17-S01",
+      "family": "F17",
+      "fr": "Animateurs de fêtes pour enfants",
+      "en": "Children’s entertainers"
+    },
+    {
+      "id": "F17-S02",
+      "family": "F17",
+      "fr": "Ateliers créatifs et activités éducatives",
+      "en": "Creative and educational activities"
+    },
+    {
+      "id": "F17-S03",
+      "family": "F17",
+      "fr": "Maquillage artistique pour enfants",
+      "en": "Children’s face painting"
+    },
+    {
+      "id": "F17-S04",
+      "family": "F17",
+      "fr": "Structures gonflables et jeux",
+      "en": "Inflatables and games"
+    },
+    {
+      "id": "F17-S05",
+      "family": "F17",
+      "fr": "Garde d’enfants événementielle qualifiée",
+      "en": "Qualified event childcare"
+    },
+    {
+      "id": "F17-S06",
+      "family": "F17",
+      "fr": "Jeux et activités sportives encadrées",
+      "en": "Supervised recreational sports"
+    },
+    {
+      "id": "F17-S07",
+      "family": "F17",
+      "fr": "Mascottes et personnages",
+      "en": "Mascots and character entertainers"
+    },
+    {
+      "id": "F18-S01",
+      "family": "F18",
+      "fr": "Agences de congrès et salons",
+      "en": "Conference and exhibition agencies"
+    },
+    {
+      "id": "F18-S02",
+      "family": "F18",
+      "fr": "Conception et montage de stands",
+      "en": "Exhibition booth design and installation"
+    },
+    {
+      "id": "F18-S03",
+      "family": "F18",
+      "fr": "Interprètes et traduction événementielle",
+      "en": "Interpreters and event translation"
+    },
+    {
+      "id": "F18-S04",
+      "family": "F18",
+      "fr": "Location de cabines et matériel d’interprétation",
+      "en": "Interpretation booths and equipment"
+    },
+    {
+      "id": "F18-S05",
+      "family": "F18",
+      "fr": "Solutions d’inscription et badges",
+      "en": "Registration and badge systems"
+    },
+    {
+      "id": "F18-S06",
+      "family": "F18",
+      "fr": "Événements hybrides et plateformes virtuelles",
+      "en": "Hybrid and virtual event platforms"
+    },
+    {
+      "id": "F18-S07",
+      "family": "F18",
+      "fr": "Team building et ateliers professionnels",
+      "en": "Team building and corporate workshops"
+    },
+    {
+      "id": "F18-S08",
+      "family": "F18",
+      "fr": "Agences de relations publiques et activation de marque",
+      "en": "PR and brand activation agencies"
+    }
+  ],
+  "templates": [
+    {
+      "id": "civil",
+      "fr": "Mariage civil",
+      "en": "Civil wedding",
+      "groupFR": "Mariages",
+      "groupEN": "Weddings",
+      "recommended": [
+        {
+          "id": "F02",
+          "days": 180
+        },
+        {
+          "id": "F01",
+          "days": 180
+        },
+        {
+          "id": "F03",
+          "days": 120
+        },
+        {
+          "id": "F05",
+          "days": 90
+        },
+        {
+          "id": "F06",
+          "days": 90
+        },
+        {
+          "id": "F08",
+          "days": 90
+        },
+        {
+          "id": "F10",
+          "days": 90
+        },
+        {
+          "id": "F09",
+          "days": 60
+        },
+        {
+          "id": "F07",
+          "days": 60
+        },
+        {
+          "id": "F12",
+          "days": 60
+        },
+        {
+          "id": "F11",
+          "days": 30
+        },
+        {
+          "id": "F13",
+          "days": 30
+        },
+        {
+          "id": "F14",
+          "days": 30
+        },
+        {
+          "id": "F15",
+          "days": 30
+        },
+        {
+          "id": "F04",
+          "days": 30
+        },
+        {
+          "id": "F16",
+          "days": 30
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 180,
+          "fr": "Fixer budget et liste d’invités",
+          "en": "Set budget and guest list"
+        },
+        {
+          "id": "t1",
+          "days": 90,
+          "fr": "Envoyer invitations",
+          "en": "Send invitations"
+        },
+        {
+          "id": "t2",
+          "days": 21,
+          "fr": "Confirmer le nombre d’invités",
+          "en": "Confirm guest count"
+        },
+        {
+          "id": "t3",
+          "days": 7,
+          "fr": "Confirmer déroulé et livraisons",
+          "en": "Confirm schedule and deliveries"
+        },
+        {
+          "id": "t4",
+          "days": 1,
+          "fr": "Vérifier les contacts et installations",
+          "en": "Check contacts and setup"
+        }
+      ]
+    },
+    {
+      "id": "religious",
+      "fr": "Mariage religieux",
+      "en": "Religious wedding",
+      "groupFR": "Mariages",
+      "groupEN": "Weddings",
+      "recommended": [
+        {
+          "id": "F02",
+          "days": 180
+        },
+        {
+          "id": "F01",
+          "days": 180
+        },
+        {
+          "id": "F03",
+          "days": 120
+        },
+        {
+          "id": "F05",
+          "days": 90
+        },
+        {
+          "id": "F06",
+          "days": 90
+        },
+        {
+          "id": "F08",
+          "days": 90
+        },
+        {
+          "id": "F10",
+          "days": 90
+        },
+        {
+          "id": "F09",
+          "days": 60
+        },
+        {
+          "id": "F07",
+          "days": 60
+        },
+        {
+          "id": "F12",
+          "days": 60
+        },
+        {
+          "id": "F11",
+          "days": 30
+        },
+        {
+          "id": "F13",
+          "days": 30
+        },
+        {
+          "id": "F14",
+          "days": 30
+        },
+        {
+          "id": "F15",
+          "days": 30
+        },
+        {
+          "id": "F04",
+          "days": 30
+        },
+        {
+          "id": "F16",
+          "days": 30
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 180,
+          "fr": "Fixer budget et liste d’invités",
+          "en": "Set budget and guest list"
+        },
+        {
+          "id": "t1",
+          "days": 90,
+          "fr": "Envoyer invitations",
+          "en": "Send invitations"
+        },
+        {
+          "id": "t2",
+          "days": 21,
+          "fr": "Confirmer le nombre d’invités",
+          "en": "Confirm guest count"
+        },
+        {
+          "id": "t3",
+          "days": 7,
+          "fr": "Confirmer déroulé et livraisons",
+          "en": "Confirm schedule and deliveries"
+        },
+        {
+          "id": "t4",
+          "days": 1,
+          "fr": "Vérifier les contacts et installations",
+          "en": "Check contacts and setup"
+        }
+      ]
+    },
+    {
+      "id": "traditional",
+      "fr": "Dot / mariage traditionnel",
+      "en": "Traditional wedding / dot",
+      "groupFR": "Culture & traditions",
+      "groupEN": "Culture & traditions",
+      "recommended": [
+        {
+          "id": "F16",
+          "days": 60
+        },
+        {
+          "id": "F01",
+          "days": 60
+        },
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F03",
+          "days": 30
+        },
+        {
+          "id": "F10",
+          "days": 30
+        },
+        {
+          "id": "F05",
+          "days": 21
+        },
+        {
+          "id": "F06",
+          "days": 21
+        },
+        {
+          "id": "F09",
+          "days": 21
+        },
+        {
+          "id": "F08",
+          "days": 14
+        },
+        {
+          "id": "F14",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 7
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 60,
+          "fr": "Consulter la famille et les responsables culturels",
+          "en": "Consult family and cultural representatives"
+        },
+        {
+          "id": "t1",
+          "days": 21,
+          "fr": "Confirmer déroulé et invités",
+          "en": "Confirm programme and guests"
+        },
+        {
+          "id": "t2",
+          "days": 7,
+          "fr": "Valider les objets et tenues selon la tradition",
+          "en": "Confirm artifacts and attire with community"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier la logistique",
+          "en": "Check logistics"
+        }
+      ]
+    },
+    {
+      "id": "reception",
+      "fr": "Réception de mariage",
+      "en": "Wedding reception",
+      "groupFR": "Mariages",
+      "groupEN": "Weddings",
+      "recommended": [
+        {
+          "id": "F02",
+          "days": 180
+        },
+        {
+          "id": "F01",
+          "days": 180
+        },
+        {
+          "id": "F03",
+          "days": 120
+        },
+        {
+          "id": "F05",
+          "days": 90
+        },
+        {
+          "id": "F06",
+          "days": 90
+        },
+        {
+          "id": "F08",
+          "days": 90
+        },
+        {
+          "id": "F10",
+          "days": 90
+        },
+        {
+          "id": "F09",
+          "days": 60
+        },
+        {
+          "id": "F07",
+          "days": 60
+        },
+        {
+          "id": "F12",
+          "days": 60
+        },
+        {
+          "id": "F11",
+          "days": 30
+        },
+        {
+          "id": "F13",
+          "days": 30
+        },
+        {
+          "id": "F14",
+          "days": 30
+        },
+        {
+          "id": "F15",
+          "days": 30
+        },
+        {
+          "id": "F04",
+          "days": 30
+        },
+        {
+          "id": "F16",
+          "days": 30
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 180,
+          "fr": "Fixer budget et liste d’invités",
+          "en": "Set budget and guest list"
+        },
+        {
+          "id": "t1",
+          "days": 90,
+          "fr": "Envoyer invitations",
+          "en": "Send invitations"
+        },
+        {
+          "id": "t2",
+          "days": 21,
+          "fr": "Confirmer le nombre d’invités",
+          "en": "Confirm guest count"
+        },
+        {
+          "id": "t3",
+          "days": 7,
+          "fr": "Confirmer déroulé et livraisons",
+          "en": "Confirm schedule and deliveries"
+        },
+        {
+          "id": "t4",
+          "days": 1,
+          "fr": "Vérifier les contacts et installations",
+          "en": "Check contacts and setup"
+        }
+      ]
+    },
+    {
+      "id": "engagement",
+      "fr": "Fiançailles",
+      "en": "Engagement",
+      "groupFR": "Famille & célébrations",
+      "groupEN": "Family & celebrations",
+      "recommended": [
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F03",
+          "days": 30
+        },
+        {
+          "id": "F04",
+          "days": 21
+        },
+        {
+          "id": "F05",
+          "days": 21
+        },
+        {
+          "id": "F06",
+          "days": 21
+        },
+        {
+          "id": "F08",
+          "days": 21
+        },
+        {
+          "id": "F09",
+          "days": 14
+        },
+        {
+          "id": "F12",
+          "days": 14
+        },
+        {
+          "id": "F17",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 7
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 30,
+          "fr": "Fixer budget et invités",
+          "en": "Set budget and guests"
+        },
+        {
+          "id": "t1",
+          "days": 14,
+          "fr": "Inviter les participants",
+          "en": "Invite attendees"
+        },
+        {
+          "id": "t2",
+          "days": 3,
+          "fr": "Confirmer les commandes",
+          "en": "Confirm orders"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier les installations",
+          "en": "Check setup"
+        }
+      ]
+    },
+    {
+      "id": "anniversary",
+      "fr": "Anniversaire de mariage",
+      "en": "Wedding anniversary",
+      "groupFR": "Famille & célébrations",
+      "groupEN": "Family & celebrations",
+      "recommended": [
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F03",
+          "days": 30
+        },
+        {
+          "id": "F04",
+          "days": 21
+        },
+        {
+          "id": "F05",
+          "days": 21
+        },
+        {
+          "id": "F06",
+          "days": 21
+        },
+        {
+          "id": "F08",
+          "days": 21
+        },
+        {
+          "id": "F09",
+          "days": 14
+        },
+        {
+          "id": "F12",
+          "days": 14
+        },
+        {
+          "id": "F17",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 7
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 30,
+          "fr": "Fixer budget et invités",
+          "en": "Set budget and guests"
+        },
+        {
+          "id": "t1",
+          "days": 14,
+          "fr": "Inviter les participants",
+          "en": "Invite attendees"
+        },
+        {
+          "id": "t2",
+          "days": 3,
+          "fr": "Confirmer les commandes",
+          "en": "Confirm orders"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier les installations",
+          "en": "Check setup"
+        }
+      ]
+    },
+    {
+      "id": "birthday",
+      "fr": "Anniversaire",
+      "en": "Birthday",
+      "groupFR": "Famille & célébrations",
+      "groupEN": "Family & celebrations",
+      "recommended": [
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F03",
+          "days": 30
+        },
+        {
+          "id": "F04",
+          "days": 21
+        },
+        {
+          "id": "F05",
+          "days": 21
+        },
+        {
+          "id": "F06",
+          "days": 21
+        },
+        {
+          "id": "F08",
+          "days": 21
+        },
+        {
+          "id": "F09",
+          "days": 14
+        },
+        {
+          "id": "F12",
+          "days": 14
+        },
+        {
+          "id": "F17",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 7
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 30,
+          "fr": "Fixer budget et invités",
+          "en": "Set budget and guests"
+        },
+        {
+          "id": "t1",
+          "days": 14,
+          "fr": "Inviter les participants",
+          "en": "Invite attendees"
+        },
+        {
+          "id": "t2",
+          "days": 3,
+          "fr": "Confirmer les commandes",
+          "en": "Confirm orders"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier les installations",
+          "en": "Check setup"
+        }
+      ]
+    },
+    {
+      "id": "baby",
+      "fr": "Baby shower / naissance",
+      "en": "Baby shower / birth",
+      "groupFR": "Famille & célébrations",
+      "groupEN": "Family & celebrations",
+      "recommended": [
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F03",
+          "days": 30
+        },
+        {
+          "id": "F04",
+          "days": 21
+        },
+        {
+          "id": "F05",
+          "days": 21
+        },
+        {
+          "id": "F06",
+          "days": 21
+        },
+        {
+          "id": "F08",
+          "days": 21
+        },
+        {
+          "id": "F09",
+          "days": 14
+        },
+        {
+          "id": "F12",
+          "days": 14
+        },
+        {
+          "id": "F17",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 7
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 30,
+          "fr": "Fixer budget et invités",
+          "en": "Set budget and guests"
+        },
+        {
+          "id": "t1",
+          "days": 14,
+          "fr": "Inviter les participants",
+          "en": "Invite attendees"
+        },
+        {
+          "id": "t2",
+          "days": 3,
+          "fr": "Confirmer les commandes",
+          "en": "Confirm orders"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier les installations",
+          "en": "Check setup"
+        }
+      ]
+    },
+    {
+      "id": "baptism",
+      "fr": "Baptême / cérémonie du nom",
+      "en": "Christening / naming ceremony",
+      "groupFR": "Famille & célébrations",
+      "groupEN": "Family & celebrations",
+      "recommended": [
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F03",
+          "days": 30
+        },
+        {
+          "id": "F04",
+          "days": 21
+        },
+        {
+          "id": "F05",
+          "days": 21
+        },
+        {
+          "id": "F06",
+          "days": 21
+        },
+        {
+          "id": "F08",
+          "days": 21
+        },
+        {
+          "id": "F09",
+          "days": 14
+        },
+        {
+          "id": "F12",
+          "days": 14
+        },
+        {
+          "id": "F17",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 7
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 30,
+          "fr": "Fixer budget et invités",
+          "en": "Set budget and guests"
+        },
+        {
+          "id": "t1",
+          "days": 14,
+          "fr": "Inviter les participants",
+          "en": "Invite attendees"
+        },
+        {
+          "id": "t2",
+          "days": 3,
+          "fr": "Confirmer les commandes",
+          "en": "Confirm orders"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier les installations",
+          "en": "Check setup"
+        }
+      ]
+    },
+    {
+      "id": "graduation",
+      "fr": "Remise de diplôme",
+      "en": "Graduation",
+      "groupFR": "Famille & célébrations",
+      "groupEN": "Family & celebrations",
+      "recommended": [
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F03",
+          "days": 30
+        },
+        {
+          "id": "F04",
+          "days": 21
+        },
+        {
+          "id": "F05",
+          "days": 21
+        },
+        {
+          "id": "F06",
+          "days": 21
+        },
+        {
+          "id": "F08",
+          "days": 21
+        },
+        {
+          "id": "F09",
+          "days": 14
+        },
+        {
+          "id": "F12",
+          "days": 14
+        },
+        {
+          "id": "F17",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 7
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 30,
+          "fr": "Fixer budget et invités",
+          "en": "Set budget and guests"
+        },
+        {
+          "id": "t1",
+          "days": 14,
+          "fr": "Inviter les participants",
+          "en": "Invite attendees"
+        },
+        {
+          "id": "t2",
+          "days": 3,
+          "fr": "Confirmer les commandes",
+          "en": "Confirm orders"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier les installations",
+          "en": "Check setup"
+        }
+      ]
+    },
+    {
+      "id": "festival",
+      "fr": "Festival culturel",
+      "en": "Cultural festival",
+      "groupFR": "Culture & traditions",
+      "groupEN": "Culture & traditions",
+      "recommended": [
+        {
+          "id": "F16",
+          "days": 60
+        },
+        {
+          "id": "F01",
+          "days": 60
+        },
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F03",
+          "days": 30
+        },
+        {
+          "id": "F10",
+          "days": 30
+        },
+        {
+          "id": "F05",
+          "days": 21
+        },
+        {
+          "id": "F06",
+          "days": 21
+        },
+        {
+          "id": "F09",
+          "days": 21
+        },
+        {
+          "id": "F08",
+          "days": 14
+        },
+        {
+          "id": "F14",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 7
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 60,
+          "fr": "Consulter la famille et les responsables culturels",
+          "en": "Consult family and cultural representatives"
+        },
+        {
+          "id": "t1",
+          "days": 21,
+          "fr": "Confirmer déroulé et invités",
+          "en": "Confirm programme and guests"
+        },
+        {
+          "id": "t2",
+          "days": 7,
+          "fr": "Valider les objets et tenues selon la tradition",
+          "en": "Confirm artifacts and attire with community"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier la logistique",
+          "en": "Check logistics"
+        }
+      ]
+    },
+    {
+      "id": "rites",
+      "fr": "Rite de passage",
+      "en": "Rite of passage",
+      "groupFR": "Culture & traditions",
+      "groupEN": "Culture & traditions",
+      "recommended": [
+        {
+          "id": "F16",
+          "days": 60
+        },
+        {
+          "id": "F01",
+          "days": 60
+        },
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F03",
+          "days": 30
+        },
+        {
+          "id": "F10",
+          "days": 30
+        },
+        {
+          "id": "F05",
+          "days": 21
+        },
+        {
+          "id": "F06",
+          "days": 21
+        },
+        {
+          "id": "F09",
+          "days": 21
+        },
+        {
+          "id": "F08",
+          "days": 14
+        },
+        {
+          "id": "F14",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 7
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 60,
+          "fr": "Consulter la famille et les responsables culturels",
+          "en": "Consult family and cultural representatives"
+        },
+        {
+          "id": "t1",
+          "days": 21,
+          "fr": "Confirmer déroulé et invités",
+          "en": "Confirm programme and guests"
+        },
+        {
+          "id": "t2",
+          "days": 7,
+          "fr": "Valider les objets et tenues selon la tradition",
+          "en": "Confirm artifacts and attire with community"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier la logistique",
+          "en": "Check logistics"
+        }
+      ]
+    },
+    {
+      "id": "enthronement",
+      "fr": "Intronisation",
+      "en": "Enthronement",
+      "groupFR": "Culture & traditions",
+      "groupEN": "Culture & traditions",
+      "recommended": [
+        {
+          "id": "F16",
+          "days": 60
+        },
+        {
+          "id": "F01",
+          "days": 60
+        },
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F03",
+          "days": 30
+        },
+        {
+          "id": "F10",
+          "days": 30
+        },
+        {
+          "id": "F05",
+          "days": 21
+        },
+        {
+          "id": "F06",
+          "days": 21
+        },
+        {
+          "id": "F09",
+          "days": 21
+        },
+        {
+          "id": "F08",
+          "days": 14
+        },
+        {
+          "id": "F14",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 7
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 60,
+          "fr": "Consulter la famille et les responsables culturels",
+          "en": "Consult family and cultural representatives"
+        },
+        {
+          "id": "t1",
+          "days": 21,
+          "fr": "Confirmer déroulé et invités",
+          "en": "Confirm programme and guests"
+        },
+        {
+          "id": "t2",
+          "days": 7,
+          "fr": "Valider les objets et tenues selon la tradition",
+          "en": "Confirm artifacts and attire with community"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier la logistique",
+          "en": "Check logistics"
+        }
+      ]
+    },
+    {
+      "id": "funeral",
+      "fr": "Funérailles / veillée",
+      "en": "Funeral / wake",
+      "groupFR": "Funérailles & commémorations",
+      "groupEN": "Funerals & remembrance",
+      "recommended": [
+        {
+          "id": "F16",
+          "days": 2
+        },
+        {
+          "id": "F14",
+          "days": 2
+        },
+        {
+          "id": "F02",
+          "days": 2
+        },
+        {
+          "id": "F06",
+          "days": 2
+        },
+        {
+          "id": "F03",
+          "days": 2
+        },
+        {
+          "id": "F15",
+          "days": 1
+        },
+        {
+          "id": "F13",
+          "days": 1
+        },
+        {
+          "id": "F12",
+          "days": 1
+        },
+        {
+          "id": "F05",
+          "days": 1
+        },
+        {
+          "id": "F08",
+          "days": 1
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 2,
+          "fr": "Coordonner les décisions avec la famille",
+          "en": "Coordinate decisions with family"
+        },
+        {
+          "id": "t1",
+          "days": 1,
+          "fr": "Confirmer horaires, transport et accueil",
+          "en": "Confirm schedule, transport and reception"
+        },
+        {
+          "id": "t2",
+          "days": 0,
+          "fr": "Vérifier les contacts de coordination",
+          "en": "Check coordination contacts"
+        }
+      ]
+    },
+    {
+      "id": "memorial",
+      "fr": "Commémoration / levée de deuil",
+      "en": "Memorial / remembrance",
+      "groupFR": "Funérailles & commémorations",
+      "groupEN": "Funerals & remembrance",
+      "recommended": [
+        {
+          "id": "F16",
+          "days": 45
+        },
+        {
+          "id": "F02",
+          "days": 30
+        },
+        {
+          "id": "F03",
+          "days": 21
+        },
+        {
+          "id": "F06",
+          "days": 21
+        },
+        {
+          "id": "F14",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 7
+        },
+        {
+          "id": "F12",
+          "days": 7
+        },
+        {
+          "id": "F05",
+          "days": 7
+        },
+        {
+          "id": "F08",
+          "days": 7
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 30,
+          "fr": "Consulter la famille et fixer la cérémonie",
+          "en": "Consult family and set ceremony"
+        },
+        {
+          "id": "t1",
+          "days": 7,
+          "fr": "Confirmer programme et invités",
+          "en": "Confirm programme and guests"
+        },
+        {
+          "id": "t2",
+          "days": 1,
+          "fr": "Vérifier logistique et hommages",
+          "en": "Check logistics and tributes"
+        }
+      ]
+    },
+    {
+      "id": "conference",
+      "fr": "Conférence / séminaire",
+      "en": "Conference / seminar",
+      "groupFR": "Entreprise & conférences",
+      "groupEN": "Corporate & conferences",
+      "recommended": [
+        {
+          "id": "F18",
+          "days": 90
+        },
+        {
+          "id": "F01",
+          "days": 90
+        },
+        {
+          "id": "F02",
+          "days": 60
+        },
+        {
+          "id": "F07",
+          "days": 45
+        },
+        {
+          "id": "F03",
+          "days": 30
+        },
+        {
+          "id": "F06",
+          "days": 30
+        },
+        {
+          "id": "F13",
+          "days": 21
+        },
+        {
+          "id": "F08",
+          "days": 21
+        },
+        {
+          "id": "F12",
+          "days": 21
+        },
+        {
+          "id": "F14",
+          "days": 21
+        },
+        {
+          "id": "F15",
+          "days": 14
+        },
+        {
+          "id": "F09",
+          "days": 14
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 90,
+          "fr": "Définir objectifs et budget",
+          "en": "Set objectives and budget"
+        },
+        {
+          "id": "t1",
+          "days": 30,
+          "fr": "Lancer inscriptions et communication",
+          "en": "Launch registration and communications"
+        },
+        {
+          "id": "t2",
+          "days": 7,
+          "fr": "Confirmer intervenants et matériel technique",
+          "en": "Confirm speakers and technical equipment"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Tester matériel et accès",
+          "en": "Test equipment and access"
+        }
+      ]
+    },
+    {
+      "id": "exhibition",
+      "fr": "Salon / exposition",
+      "en": "Trade show / exhibition",
+      "groupFR": "Entreprise & conférences",
+      "groupEN": "Corporate & conferences",
+      "recommended": [
+        {
+          "id": "F18",
+          "days": 90
+        },
+        {
+          "id": "F01",
+          "days": 90
+        },
+        {
+          "id": "F02",
+          "days": 60
+        },
+        {
+          "id": "F07",
+          "days": 45
+        },
+        {
+          "id": "F03",
+          "days": 30
+        },
+        {
+          "id": "F06",
+          "days": 30
+        },
+        {
+          "id": "F13",
+          "days": 21
+        },
+        {
+          "id": "F08",
+          "days": 21
+        },
+        {
+          "id": "F12",
+          "days": 21
+        },
+        {
+          "id": "F14",
+          "days": 21
+        },
+        {
+          "id": "F15",
+          "days": 14
+        },
+        {
+          "id": "F09",
+          "days": 14
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 90,
+          "fr": "Définir objectifs et budget",
+          "en": "Set objectives and budget"
+        },
+        {
+          "id": "t1",
+          "days": 30,
+          "fr": "Lancer inscriptions et communication",
+          "en": "Launch registration and communications"
+        },
+        {
+          "id": "t2",
+          "days": 7,
+          "fr": "Confirmer intervenants et matériel technique",
+          "en": "Confirm speakers and technical equipment"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Tester matériel et accès",
+          "en": "Test equipment and access"
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "fr": "Team building",
+      "en": "Team building",
+      "groupFR": "Entreprise & conférences",
+      "groupEN": "Corporate & conferences",
+      "recommended": [
+        {
+          "id": "F18",
+          "days": 90
+        },
+        {
+          "id": "F01",
+          "days": 90
+        },
+        {
+          "id": "F02",
+          "days": 60
+        },
+        {
+          "id": "F07",
+          "days": 45
+        },
+        {
+          "id": "F03",
+          "days": 30
+        },
+        {
+          "id": "F06",
+          "days": 30
+        },
+        {
+          "id": "F13",
+          "days": 21
+        },
+        {
+          "id": "F08",
+          "days": 21
+        },
+        {
+          "id": "F12",
+          "days": 21
+        },
+        {
+          "id": "F14",
+          "days": 21
+        },
+        {
+          "id": "F15",
+          "days": 14
+        },
+        {
+          "id": "F09",
+          "days": 14
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 90,
+          "fr": "Définir objectifs et budget",
+          "en": "Set objectives and budget"
+        },
+        {
+          "id": "t1",
+          "days": 30,
+          "fr": "Lancer inscriptions et communication",
+          "en": "Launch registration and communications"
+        },
+        {
+          "id": "t2",
+          "days": 7,
+          "fr": "Confirmer intervenants et matériel technique",
+          "en": "Confirm speakers and technical equipment"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Tester matériel et accès",
+          "en": "Test equipment and access"
+        }
+      ]
+    },
+    {
+      "id": "gala",
+      "fr": "Gala / lancement de produit",
+      "en": "Gala / product launch",
+      "groupFR": "Entreprise & conférences",
+      "groupEN": "Corporate & conferences",
+      "recommended": [
+        {
+          "id": "F18",
+          "days": 90
+        },
+        {
+          "id": "F01",
+          "days": 90
+        },
+        {
+          "id": "F02",
+          "days": 60
+        },
+        {
+          "id": "F07",
+          "days": 45
+        },
+        {
+          "id": "F03",
+          "days": 30
+        },
+        {
+          "id": "F06",
+          "days": 30
+        },
+        {
+          "id": "F13",
+          "days": 21
+        },
+        {
+          "id": "F08",
+          "days": 21
+        },
+        {
+          "id": "F12",
+          "days": 21
+        },
+        {
+          "id": "F14",
+          "days": 21
+        },
+        {
+          "id": "F15",
+          "days": 14
+        },
+        {
+          "id": "F09",
+          "days": 14
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 90,
+          "fr": "Définir objectifs et budget",
+          "en": "Set objectives and budget"
+        },
+        {
+          "id": "t1",
+          "days": 30,
+          "fr": "Lancer inscriptions et communication",
+          "en": "Launch registration and communications"
+        },
+        {
+          "id": "t2",
+          "days": 7,
+          "fr": "Confirmer intervenants et matériel technique",
+          "en": "Confirm speakers and technical equipment"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Tester matériel et accès",
+          "en": "Test equipment and access"
+        }
+      ]
+    },
+    {
+      "id": "faith",
+      "fr": "Rencontre religieuse",
+      "en": "Faith gathering",
+      "groupFR": "Communauté & événements publics",
+      "groupEN": "Community & public events",
+      "recommended": [
+        {
+          "id": "F01",
+          "days": 60
+        },
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F06",
+          "days": 30
+        },
+        {
+          "id": "F07",
+          "days": 30
+        },
+        {
+          "id": "F09",
+          "days": 21
+        },
+        {
+          "id": "F03",
+          "days": 21
+        },
+        {
+          "id": "F13",
+          "days": 21
+        },
+        {
+          "id": "F14",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 14
+        },
+        {
+          "id": "F08",
+          "days": 14
+        },
+        {
+          "id": "F12",
+          "days": 14
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 45,
+          "fr": "Définir programme et budget",
+          "en": "Set programme and budget"
+        },
+        {
+          "id": "t1",
+          "days": 21,
+          "fr": "Confirmer autorisations applicables et intervenants",
+          "en": "Confirm applicable permits and participants"
+        },
+        {
+          "id": "t2",
+          "days": 7,
+          "fr": "Confirmer sécurité, accès et logistique",
+          "en": "Confirm security, access and logistics"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier installations",
+          "en": "Check setup"
+        }
+      ]
+    },
+    {
+      "id": "association",
+      "fr": "Association / réunion familiale",
+      "en": "Association / family reunion",
+      "groupFR": "Communauté & événements publics",
+      "groupEN": "Community & public events",
+      "recommended": [
+        {
+          "id": "F01",
+          "days": 60
+        },
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F06",
+          "days": 30
+        },
+        {
+          "id": "F07",
+          "days": 30
+        },
+        {
+          "id": "F09",
+          "days": 21
+        },
+        {
+          "id": "F03",
+          "days": 21
+        },
+        {
+          "id": "F13",
+          "days": 21
+        },
+        {
+          "id": "F14",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 14
+        },
+        {
+          "id": "F08",
+          "days": 14
+        },
+        {
+          "id": "F12",
+          "days": 14
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 45,
+          "fr": "Définir programme et budget",
+          "en": "Set programme and budget"
+        },
+        {
+          "id": "t1",
+          "days": 21,
+          "fr": "Confirmer autorisations applicables et intervenants",
+          "en": "Confirm applicable permits and participants"
+        },
+        {
+          "id": "t2",
+          "days": 7,
+          "fr": "Confirmer sécurité, accès et logistique",
+          "en": "Confirm security, access and logistics"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier installations",
+          "en": "Check setup"
+        }
+      ]
+    },
+    {
+      "id": "charity",
+      "fr": "Événement caritatif",
+      "en": "Charity event",
+      "groupFR": "Communauté & événements publics",
+      "groupEN": "Community & public events",
+      "recommended": [
+        {
+          "id": "F01",
+          "days": 60
+        },
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F06",
+          "days": 30
+        },
+        {
+          "id": "F07",
+          "days": 30
+        },
+        {
+          "id": "F09",
+          "days": 21
+        },
+        {
+          "id": "F03",
+          "days": 21
+        },
+        {
+          "id": "F13",
+          "days": 21
+        },
+        {
+          "id": "F14",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 14
+        },
+        {
+          "id": "F08",
+          "days": 14
+        },
+        {
+          "id": "F12",
+          "days": 14
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 45,
+          "fr": "Définir programme et budget",
+          "en": "Set programme and budget"
+        },
+        {
+          "id": "t1",
+          "days": 21,
+          "fr": "Confirmer autorisations applicables et intervenants",
+          "en": "Confirm applicable permits and participants"
+        },
+        {
+          "id": "t2",
+          "days": 7,
+          "fr": "Confirmer sécurité, accès et logistique",
+          "en": "Confirm security, access and logistics"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier installations",
+          "en": "Check setup"
+        }
+      ]
+    },
+    {
+      "id": "concert",
+      "fr": "Concert / spectacle",
+      "en": "Concert / show",
+      "groupFR": "Communauté & événements publics",
+      "groupEN": "Community & public events",
+      "recommended": [
+        {
+          "id": "F01",
+          "days": 60
+        },
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F06",
+          "days": 30
+        },
+        {
+          "id": "F07",
+          "days": 30
+        },
+        {
+          "id": "F09",
+          "days": 21
+        },
+        {
+          "id": "F03",
+          "days": 21
+        },
+        {
+          "id": "F13",
+          "days": 21
+        },
+        {
+          "id": "F14",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 14
+        },
+        {
+          "id": "F08",
+          "days": 14
+        },
+        {
+          "id": "F12",
+          "days": 14
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 45,
+          "fr": "Définir programme et budget",
+          "en": "Set programme and budget"
+        },
+        {
+          "id": "t1",
+          "days": 21,
+          "fr": "Confirmer autorisations applicables et intervenants",
+          "en": "Confirm applicable permits and participants"
+        },
+        {
+          "id": "t2",
+          "days": 7,
+          "fr": "Confirmer sécurité, accès et logistique",
+          "en": "Confirm security, access and logistics"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier installations",
+          "en": "Check setup"
+        }
+      ]
+    },
+    {
+      "id": "sport",
+      "fr": "Événement sportif",
+      "en": "Sporting event",
+      "groupFR": "Communauté & événements publics",
+      "groupEN": "Community & public events",
+      "recommended": [
+        {
+          "id": "F01",
+          "days": 60
+        },
+        {
+          "id": "F02",
+          "days": 45
+        },
+        {
+          "id": "F06",
+          "days": 30
+        },
+        {
+          "id": "F07",
+          "days": 30
+        },
+        {
+          "id": "F09",
+          "days": 21
+        },
+        {
+          "id": "F03",
+          "days": 21
+        },
+        {
+          "id": "F13",
+          "days": 21
+        },
+        {
+          "id": "F14",
+          "days": 14
+        },
+        {
+          "id": "F15",
+          "days": 14
+        },
+        {
+          "id": "F08",
+          "days": 14
+        },
+        {
+          "id": "F12",
+          "days": 14
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 45,
+          "fr": "Définir programme et budget",
+          "en": "Set programme and budget"
+        },
+        {
+          "id": "t1",
+          "days": 21,
+          "fr": "Confirmer autorisations applicables et intervenants",
+          "en": "Confirm applicable permits and participants"
+        },
+        {
+          "id": "t2",
+          "days": 7,
+          "fr": "Confirmer sécurité, accès et logistique",
+          "en": "Confirm security, access and logistics"
+        },
+        {
+          "id": "t3",
+          "days": 1,
+          "fr": "Vérifier installations",
+          "en": "Check setup"
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "fr": "Autre événement",
+      "en": "Other event",
+      "groupFR": "Autres",
+      "groupEN": "Other",
+      "recommended": [
+        {
+          "id": "F01",
+          "days": 30
+        },
+        {
+          "id": "F02",
+          "days": 30
+        },
+        {
+          "id": "F03",
+          "days": 21
+        },
+        {
+          "id": "F06",
+          "days": 14
+        }
+      ],
+      "tasks": [
+        {
+          "id": "t0",
+          "days": 21,
+          "fr": "Définir les besoins et le budget",
+          "en": "Set needs and budget"
+        },
+        {
+          "id": "t1",
+          "days": 7,
+          "fr": "Confirmer les intervenants",
+          "en": "Confirm participants"
+        },
+        {
+          "id": "t2",
+          "days": 1,
+          "fr": "Vérifier la logistique",
+          "en": "Check logistics"
+        }
+      ]
+    }
+  ]
+}
