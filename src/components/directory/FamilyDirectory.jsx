@@ -140,7 +140,7 @@ export default function FamilyDirectory({ serviceTypes, functions, services = []
           {open.vendorCount === 0 && (
             <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-stone-700">
               <span>{L.emptyFam}</span>
-              <Link to={createPageUrl('PostRequest')} className="inline-flex items-center min-h-[44px] px-4 rounded-full border border-[#A96B26] text-[#A96B26] font-medium hover:bg-[#A96B26] hover:text-white">{L.request}</Link>
+              <Link to={createPageUrl('PostRequest')} className="inline-flex items-center min-h-[44px] px-4 rounded-full border border-[#A96B26] text-[#8A5A1E] font-medium hover:bg-[#A96B26] hover:text-white">{L.request}</Link>
             </div>
           )}
         </div>

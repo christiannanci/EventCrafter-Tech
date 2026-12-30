@@ -821,7 +821,7 @@ export default function Marketplace() {
               {t('marketplace.clearFilters')}
             </Button>
             <div className="mt-2">
-              <Link to={createPageUrl('PostRequest')} className="inline-flex items-center min-h-[44px] px-5 rounded-full border border-[#A96B26] text-[#A96B26] font-medium hover:bg-[#A96B26] hover:text-white">
+              <Link to={createPageUrl('PostRequest')} className="inline-flex items-center min-h-[44px] px-5 rounded-full border border-[#A96B26] text-[#8A5A1E] font-medium hover:bg-[#A96B26] hover:text-white">
                 {t('home.postRequestInstead')}
               </Link>
             </div>
