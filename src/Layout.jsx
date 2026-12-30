@@ -6,7 +6,6 @@ import { createPageUrl } from './utils';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
-  CalendarHeart, 
   Search, 
   Menu, 
   X,
@@ -154,8 +153,8 @@ function LayoutContent({ children }) {
                 <Link 
                   key={link.path}
                   to={createPageUrl(link.path.replace('/', ''))}
-                  className={`text-sm font-medium transition-colors hover:text-[#FF6B35] ${
-                    location.pathname === link.path ? 'text-[#FF6B35]' : 'text-[#2C2C2C]'
+                  className={`text-sm font-medium transition-colors hover:text-[#C2410C] ${
+                    location.pathname === link.path ? 'text-[#C2410C]' : 'text-[#2C2C2C]'
                   }`}
                 >
                   {link.name}
@@ -255,7 +254,7 @@ function LayoutContent({ children }) {
                           <DropdownMenuItem 
                             key={lang.code} 
                             onClick={() => setLanguage(lang.code)}
-                            className={language === lang.code ? "bg-[#FFF0E8] text-[#FF6B35] font-medium" : ""}
+                            className={language === lang.code ? "bg-[#FFF0E8] text-[#C2410C] font-medium" : ""}
                           >
                             <Globe className="w-4 h-4 mr-2" />
                             {lang.label}
@@ -283,7 +282,7 @@ function LayoutContent({ children }) {
                         <DropdownMenuItem
                           key={lang.code}
                           onClick={() => setLanguage(lang.code)}
-                          className={language === lang.code ? "bg-[#FFF0E8] text-[#FF6B35] font-medium" : ""}
+                          className={language === lang.code ? "bg-[#FFF0E8] text-[#C2410C] font-medium" : ""}
                         >
                           <Globe className="w-4 h-4 mr-2" />
                           {lang.label}
@@ -292,10 +291,10 @@ function LayoutContent({ children }) {
                     </DropdownMenuContent>
                   </DropdownMenu>
                   <CartIconNav />
-                  <Button variant="ghost" onClick={() => window.location.href = "/Login"} className="text-[#2C2C2C] hover:text-[#FF6B35]">
+                  <Button variant="ghost" onClick={() => window.location.href = "/Login"} className="text-[#2C2C2C] hover:text-[#C2410C]">
                     {t("nav.signIn")}
                   </Button>
-                  <Button onClick={() => window.location.href = vendorSignupUrl()} className="bg-[#FF6B35] hover:bg-[#e05a2b] text-white rounded-full px-6 font-medium shadow-md hover:shadow-lg transition-all">
+                  <Button onClick={() => window.location.href = vendorSignupUrl()} className="bg-[#C2410C] hover:bg-[#9A3412] text-white rounded-full px-6 font-medium shadow-md hover:shadow-lg transition-all">
                     {t("nav.joinPlanner")}
                   </Button>
                 </div>
@@ -309,7 +308,7 @@ function LayoutContent({ children }) {
                 <Button
                   onClick={() => window.location.href = vendorSignupUrl()}
                   size="sm"
-                  className="h-9 px-3 text-xs font-semibold whitespace-nowrap bg-[#FF6B35] hover:bg-[#e05a2b] text-white rounded-full"
+                  className="h-9 px-3 text-xs font-semibold whitespace-nowrap bg-[#C2410C] hover:bg-[#9A3412] text-white rounded-full"
                 >
                   {t("nav.joinPlanner")}
                 </Button>
@@ -354,7 +353,7 @@ function LayoutContent({ children }) {
                 <Link
                   key={link.path}
                   to={createPageUrl(link.path.replace('/', ''))}
-                  className="block px-3 py-3 text-base font-medium text-[#2C2C2C] hover:text-[#FF6B35] hover:bg-[#FFF0E8] rounded-md"
+                  className="block px-3 py-3 text-base font-medium text-[#2C2C2C] hover:text-[#C2410C] hover:bg-[#FFF0E8] rounded-md"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {link.name}
@@ -376,7 +375,7 @@ function LayoutContent({ children }) {
                   {hasVendorProfile && (
                     <Link 
                       to={createPageUrl('VendorDashboard')}
-                      className="flex items-center gap-2 px-3 py-3 text-base font-medium text-[#2C2C2C] hover:text-[#FF6B35] hover:bg-[#FFF0E8] rounded-md"
+                      className="flex items-center gap-2 px-3 py-3 text-base font-medium text-[#2C2C2C] hover:text-[#C2410C] hover:bg-[#FFF0E8] rounded-md"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <LayoutDashboard className="w-4 h-4" />
@@ -386,7 +385,7 @@ function LayoutContent({ children }) {
                   {hasVendorProfile && (
                     <Link 
                       to={createPageUrl('VendorProfile')}
-                      className="flex items-center gap-2 px-3 py-3 text-base font-medium text-[#2C2C2C] hover:text-[#FF6B35] hover:bg-[#FFF0E8] rounded-md"
+                      className="flex items-center gap-2 px-3 py-3 text-base font-medium text-[#2C2C2C] hover:text-[#C2410C] hover:bg-[#FFF0E8] rounded-md"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <LayoutDashboard className="w-4 h-4" />
@@ -396,7 +395,7 @@ function LayoutContent({ children }) {
                   {hasClientProfile && (
                     <Link 
                       to={createPageUrl('ClientDashboard')}
-                      className="flex items-center gap-2 px-3 py-3 text-base font-medium text-[#2C2C2C] hover:text-[#FF6B35] hover:bg-[#FFF0E8] rounded-md"
+                      className="flex items-center gap-2 px-3 py-3 text-base font-medium text-[#2C2C2C] hover:text-[#C2410C] hover:bg-[#FFF0E8] rounded-md"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <LayoutDashboard className="w-4 h-4" />
@@ -406,7 +405,7 @@ function LayoutContent({ children }) {
                   {hasClientProfile && (
                     <Link 
                       to={createPageUrl('ClientDashboard') + '?tab=client_profile'}
-                      className="flex items-center gap-2 px-3 py-3 text-base font-medium text-[#2C2C2C] hover:text-[#FF6B35] hover:bg-[#FFF0E8] rounded-md"
+                      className="flex items-center gap-2 px-3 py-3 text-base font-medium text-[#2C2C2C] hover:text-[#C2410C] hover:bg-[#FFF0E8] rounded-md"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       <LayoutDashboard className="w-4 h-4" />
@@ -415,14 +414,14 @@ function LayoutContent({ children }) {
                   )}
                   <button
                     onClick={() => { setIsMenuOpen(false); setRatingDialogOpen(true); }}
-                    className="flex items-center gap-2 w-full text-left px-3 py-3 text-base font-medium text-[#2C2C2C] hover:text-[#FF6B35] hover:bg-[#FFF0E8] rounded-md"
+                    className="flex items-center gap-2 w-full text-left px-3 py-3 text-base font-medium text-[#2C2C2C] hover:text-[#C2410C] hover:bg-[#FFF0E8] rounded-md"
                   >
                     <MessageSquare className="w-4 h-4" />
                     {t('rating.dialogTitle')}
                   </button>
                   <button
                     onClick={handleLogout}
-                    className="block w-full text-left px-3 py-3 text-base font-medium text-[#2C2C2C] hover:text-[#FF6B35] hover:bg-[#FFF0E8] rounded-md"
+                    className="block w-full text-left px-3 py-3 text-base font-medium text-[#2C2C2C] hover:text-[#C2410C] hover:bg-[#FFF0E8] rounded-md"
                   >
                     {t("nav.logout")}
                   </button>
@@ -447,7 +446,7 @@ function LayoutContent({ children }) {
           <div className="bg-white border-b border-stone-100 px-4 py-2 md:hidden">
             <button
               onClick={() => navigate(-1)}
-              className="flex items-center gap-1.5 text-sm text-stone-600 hover:text-[#FF6B35] transition-colors select-none"
+              className="flex items-center gap-1.5 text-sm text-stone-600 hover:text-[#C2410C] transition-colors select-none"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
               {t('layout.back')}
@@ -532,9 +531,9 @@ function LayoutContent({ children }) {
             <div className="lg:col-span-2">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-[#2C2C2C] mb-4">{t('layout.platformHeading')}</h3>
               <ul className="space-y-3 text-sm text-stone-500">
-                <li><Link to={createPageUrl("Marketplace")} className="hover:text-[#FF6B35]">{t("nav.marketplace")}</Link></li>
-                <li><Link to={createPageUrl("About")} className="hover:text-[#FF6B35]">{t("nav.howItWorks")}</Link></li>
-                <li><Link to={createPageUrl("FAQ")} className="hover:text-[#FF6B35]">FAQ</Link></li>
+                <li><Link to={createPageUrl("Marketplace")} className="hover:text-[#C2410C]">{t("nav.marketplace")}</Link></li>
+                <li><Link to={createPageUrl("About")} className="hover:text-[#C2410C]">{t("nav.howItWorks")}</Link></li>
+                <li><Link to={createPageUrl("FAQ")} className="hover:text-[#C2410C]">FAQ</Link></li>
               </ul>
             </div>
 
@@ -542,8 +541,8 @@ function LayoutContent({ children }) {
             <div className="lg:col-span-2">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-[#2C2C2C] mb-4">{t('layout.supportHeading')}</h3>
               <ul className="space-y-3 text-sm text-stone-500">
-                <li><Link to={createPageUrl("Support")} className="hover:text-[#FF6B35]">{t('layout.helpCenter')}</Link></li>
-                <li><a href="https://wa.me/237670934378" target="_blank" rel="noopener noreferrer" className="hover:text-[#FF6B35]">WhatsApp</a></li>
+                <li><Link to={createPageUrl("Support")} className="hover:text-[#C2410C]">{t('layout.helpCenter')}</Link></li>
+                <li><a href="https://wa.me/237670934378" target="_blank" rel="noopener noreferrer" className="hover:text-[#C2410C]">WhatsApp</a></li>
               </ul>
             </div>
 
@@ -551,9 +550,9 @@ function LayoutContent({ children }) {
             <div className="lg:col-span-2">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-[#2C2C2C] mb-4">{t('layout.legalHeading')}</h3>
               <ul className="space-y-3 text-sm text-stone-500">
-                <li><Link to={createPageUrl("TermsOfService")} className="hover:text-[#FF6B35]">{t('layout.cgu')}</Link></li>
-                <li><Link to={createPageUrl("PrivacyPolicy")} className="hover:text-[#FF6B35]">{t('layout.confidentiality')}</Link></li>
-                <li><Link to={createPageUrl("LegalNotice")} className="hover:text-[#FF6B35]">{t('layout.legalNotice')}</Link></li>
+                <li><Link to={createPageUrl("TermsOfService")} className="hover:text-[#C2410C]">{t('layout.cgu')}</Link></li>
+                <li><Link to={createPageUrl("PrivacyPolicy")} className="hover:text-[#C2410C]">{t('layout.confidentiality')}</Link></li>
+                <li><Link to={createPageUrl("LegalNotice")} className="hover:text-[#C2410C]">{t('layout.legalNotice')}</Link></li>
               </ul>
             </div>
 
@@ -562,32 +561,32 @@ function LayoutContent({ children }) {
               <h3 className="text-sm font-semibold uppercase tracking-wide text-[#2C2C2C] mb-4">{t('layout.contactsHeading')}</h3>
               <ul className="space-y-1 md:space-y-3 text-sm text-stone-500">
                 <li>
-                  <a href="tel:+237670934378" className="inline-flex items-center gap-2 hover:text-[#FF6B35] whitespace-nowrap">
-                    <Phone className="h-4 w-4 flex-shrink-0 text-[#FF6B35]" />
+                  <a href="tel:+237670934378" className="inline-flex items-center gap-2 hover:text-[#C2410C] whitespace-nowrap">
+                    <Phone className="h-4 w-4 flex-shrink-0 text-[#C2410C]" />
                     +237 670 93 43 78
                   </a>
                 </li>
                 <li>
-                  <a href="tel:+237690173193" className="inline-flex items-center gap-2 hover:text-[#FF6B35] whitespace-nowrap">
-                    <Phone className="h-4 w-4 flex-shrink-0 text-[#FF6B35]" />
+                  <a href="tel:+237690173193" className="inline-flex items-center gap-2 hover:text-[#C2410C] whitespace-nowrap">
+                    <Phone className="h-4 w-4 flex-shrink-0 text-[#C2410C]" />
                     +237 690 17 31 93
                   </a>
                 </li>
                 <li>
-                  <a href="mailto:info@eventcraftercm.com" className="inline-flex items-center gap-2 hover:text-[#FF6B35] break-all">
-                    <Mail className="h-4 w-4 flex-shrink-0 text-[#FF6B35]" />
+                  <a href="mailto:info@eventcraftercm.com" className="inline-flex items-center gap-2 hover:text-[#C2410C] break-all">
+                    <Mail className="h-4 w-4 flex-shrink-0 text-[#C2410C]" />
                     info@eventcraftercm.com
                   </a>
                 </li>
                 <li>
-                  <a href="mailto:support@eventcraftercm.com" className="inline-flex items-center gap-2 hover:text-[#FF6B35] break-all">
-                    <Mail className="h-4 w-4 flex-shrink-0 text-[#FF6B35]" />
+                  <a href="mailto:support@eventcraftercm.com" className="inline-flex items-center gap-2 hover:text-[#C2410C] break-all">
+                    <Mail className="h-4 w-4 flex-shrink-0 text-[#C2410C]" />
                     support@eventcraftercm.com
                   </a>
                 </li>
                 <li>
-                  <a href="mailto:vendor@eventcraftercm.com" className="inline-flex items-center gap-2 hover:text-[#FF6B35] break-all">
-                    <Mail className="h-4 w-4 flex-shrink-0 text-[#FF6B35]" />
+                  <a href="mailto:vendor@eventcraftercm.com" className="inline-flex items-center gap-2 hover:text-[#C2410C] break-all">
+                    <Mail className="h-4 w-4 flex-shrink-0 text-[#C2410C]" />
                     vendor@eventcraftercm.com
                   </a>
                 </li>

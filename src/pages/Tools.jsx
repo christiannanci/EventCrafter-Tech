@@ -78,11 +78,11 @@ export default function Tools() {
         <header className="mb-6">
           <h1 className="font-editorial text-3xl md:text-4xl text-[#14263C]">{tr('Planifier mon événement', 'Plan my event')}</h1>
           <p className="mt-2 max-w-2xl">{tr('Trois outils réunis : prestataires à trouver, calendrier des échéances et budget. Aucun compte requis.', 'Three tools in one: vendors to find, a deadline calendar and a budget. No account required.')}</p>
-          <p className="mt-2 text-sm">{tr('Besoin d’idées ? ', 'Need ideas? ')}<Link className="underline text-[#A96B26]" to={createPageUrl('Inspiration')}>{tr('Parcourir Inspiration', 'Browse Inspiration')}</Link></p>
+          <p className="mt-2 text-sm">{tr('Besoin d’idées ? ', 'Need ideas? ')}<Link className="underline text-[#8A5A1E]" to={createPageUrl('Inspiration')}>{tr('Parcourir Inspiration', 'Browse Inspiration')}</Link></p>
         </header>
 
         <div role="note" className="mb-4 flex gap-2 rounded-lg border border-[#A96B26]/40 bg-white p-3 text-sm">
-          <AlertTriangle className="h-5 w-5 shrink-0 text-[#A96B26]" aria-hidden />
+          <AlertTriangle className="h-5 w-5 shrink-0 text-[#8A5A1E]" aria-hidden />
           <p>{stored ? tr('Vos données restent uniquement sur cet appareil et ce navigateur. Les vider ou changer d’appareil les efface ; elles ne sont pas envoyées à EventCrafter.', 'Your data stays only on this device and browser. Clearing it or switching devices erases it; nothing is sent to EventCrafter.') : tr('Le stockage de ce navigateur est indisponible : vos modifications seront perdues à la fermeture de la page.', 'Browser storage is unavailable: your changes will be lost when you close the page.')}</p>
         </div>
 
