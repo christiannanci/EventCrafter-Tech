@@ -43,6 +43,7 @@ import BookingTable from '@/components/dashboard/BookingTable';
 import LeadsSection from '@/components/dashboard/LeadsSection';
 import BookingFilters from '@/components/dashboard/BookingFilters';
 import MesDossiers from '@/components/dashboard/MesDossiers';
+import VendorPayments from '@/components/dashboard/VendorPayments';
 import { NotificationService } from '@/components/NotificationService';
 import { PermissionGuard } from '@/components/PermissionGuard';
 import PlatformFeedbackPrompt from '@/components/PlatformFeedbackPrompt';
@@ -85,7 +86,7 @@ export default function VendorDashboard() {
   const [justPublished, setJustPublished] = useState(false);
   const [availableFunctions, setAvailableFunctions] = useState([]);
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   
   const [selectedDisputeBooking, setSelectedDisputeBooking] = useState(null);
   const [selectedContractBooking, setSelectedContractBooking] = useState(null);
@@ -699,7 +700,7 @@ export default function VendorDashboard() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="mb-6 overflow-x-auto -mx-4 px-4">
         <TabsList className="w-max min-w-full justify-start bg-stone-100 p-1 gap-0">
-          {[['overview','tabOverview'],['listings','tabCatalogue'],['leads','tabProspects'],['dossiers','tabDossiers'],['availability','tabCalendrier'],['visibility','tabVisibility'],['growth','tabCroissance'],['settings','tabParametres'],['guide','tabGuide']].map(([v,k]) => (
+          {[['overview','tabOverview'],['listings','tabCatalogue'],['leads','tabProspects'],['dossiers','tabDossiers'],['availability','tabCalendrier'],['visibility','tabVisibility'],['wallet','tabWallet'],['growth','tabCroissance'],['settings','tabParametres'],['guide','tabGuide']].map(([v,k]) => (
             <TabsTrigger key={v} value={v} className="px-3 sm:px-5 min-h-[44px] text-xs sm:text-sm whitespace-nowrap">{t('vendor.'+k)}</TabsTrigger>
           ))}
         </TabsList>
@@ -765,6 +766,24 @@ export default function VendorDashboard() {
             vendorProfile={vendorProfile}
             onLeadsUpdate={refetch}
           />
+        </TabsContent>
+
+        <TabsContent value="wallet">
+          <div className="space-y-6">
+            <div className="grid sm:grid-cols-2 gap-4">
+              <Card><CardContent className="p-4">
+                <p className="text-sm text-stone-500">{language === 'en' ? 'Purchased credits' : 'Crédits achetés'}</p>
+                <p className="text-2xl font-bold text-stone-900">{vendorProfile?.purchased_leads_allowance || 0}</p>
+                <p className="text-xs text-stone-500 mt-1">{language === 'en' ? 'Bought with your own money to unlock requests.' : 'Achetés pour débloquer des demandes.'}</p>
+              </CardContent></Card>
+              <Card><CardContent className="p-4">
+                <p className="text-sm text-stone-500">{language === 'en' ? 'Reward credits' : 'Crédits récompense'}</p>
+                <p className="text-2xl font-bold text-stone-900">{vendorProfile?.reward_credits || 0}</p>
+                <p className="text-xs text-stone-500 mt-1">{language === 'en' ? 'Earned from completed work; they are not cash.' : 'Gagnés grâce à vos prestations ; ils ne sont pas de l’argent.'}</p>
+              </CardContent></Card>
+            </div>
+            <VendorPayments user={user} vendorProfile={vendorProfile} onUpdate={refetch} />
+          </div>
         </TabsContent>
 
         <TabsContent value="growth">
