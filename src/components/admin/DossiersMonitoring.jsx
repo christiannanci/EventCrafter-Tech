@@ -133,7 +133,7 @@ export default function DossiersMonitoring() {
       : 0;
 
     return {
-      vendorName: vendor.business_name || 'Vendeur',
+      vendorName: vendor.business_name || 'Prestataire',
       vendorPlan: vendor.plan,
       totalBoostSpent,
       dossiersOuverts,

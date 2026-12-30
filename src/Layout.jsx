@@ -1,5 +1,4 @@
 import React from 'react';
-import { vendorSignupUrl } from '@/config/recruitment';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPageUrl } from './utils';
@@ -294,7 +293,7 @@ function LayoutContent({ children }) {
                   <Button variant="ghost" onClick={() => window.location.href = "/Login"} className="text-[#2C2C2C] hover:text-[#C2410C]">
                     {t("nav.signIn")}
                   </Button>
-                  <Button onClick={() => window.location.href = vendorSignupUrl()} className="bg-[#C2410C] hover:bg-[#9A3412] text-white rounded-full px-6 font-medium shadow-md hover:shadow-lg transition-all">
+                  <Button onClick={() => window.location.href = '/devenir-prestataire'} className="bg-[#C2410C] hover:bg-[#9A3412] text-white rounded-full px-6 font-medium shadow-md hover:shadow-lg transition-all">
                     {t("nav.joinPlanner")}
                   </Button>
                 </div>
@@ -306,7 +305,7 @@ function LayoutContent({ children }) {
               {user && <NotificationBell user={user} />}
               {!user && (
                 <Button
-                  onClick={() => window.location.href = vendorSignupUrl()}
+                  onClick={() => window.location.href = '/devenir-prestataire'}
                   size="sm"
                   className="h-9 px-3 text-xs font-semibold whitespace-nowrap bg-[#C2410C] hover:bg-[#9A3412] text-white rounded-full"
                 >
@@ -542,6 +541,8 @@ function LayoutContent({ children }) {
               <h3 className="text-sm font-semibold uppercase tracking-wide text-[#2C2C2C] mb-4">{t('layout.supportHeading')}</h3>
               <ul className="space-y-3 text-sm text-stone-500">
                 <li><Link to={createPageUrl("Support")} className="hover:text-[#C2410C]">{t('layout.helpCenter')}</Link></li>
+                <li><Link to="/devenir-prestataire" className="hover:text-[#C2410C]">{t('nav.joinPlanner')}</Link></li>
+                <li><Link to="/guide-prestataire" className="hover:text-[#C2410C]">{language === 'en' ? 'Provider guide' : 'Guide du prestataire'}</Link></li>
                 <li><a href="https://wa.me/237670934378" target="_blank" rel="noopener noreferrer" className="hover:text-[#C2410C]">WhatsApp</a></li>
               </ul>
             </div>

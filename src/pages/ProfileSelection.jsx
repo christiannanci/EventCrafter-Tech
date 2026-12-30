@@ -112,7 +112,7 @@ export default function ProfileSelection() {
           if (cats.length) await supabase.auth.updateUser({ data: { vendor_categories: cats } });
         } catch (e) { console.warn('vendor_categories', e); }
         clearPending();
-        toast({ title: "Profil Vendeur créé !", description: "Publiez maintenant votre premier service" });
+        toast({ title: "Profil prestataire créé !", description: "Publiez maintenant votre premier service" });
         window.location.href = '/VendorDashboard?first=1';
       }
     } catch (error) {
