@@ -24,6 +24,7 @@ const TXT = {
     ],
     jobsT: 'Des métiers très variés',
     jobs: ['Traiteurs et pâtissiers', 'Décorateurs et fleuristes', 'Photographes et vidéastes', 'Animateurs, DJ et musiciens', 'Salles et lieux', 'Location de matériel et sonorisation', 'Mode et tissus', 'Organisateurs et coordinateurs', 'Sécurité, logistique et accueil'],
+    ai: 'Illustration IA',
     stepsT: 'Comment ça marche',
     steps: [
       ['Créez votre compte', 'Email, téléphone et mot de passe, ou compte existant.'],
@@ -60,6 +61,7 @@ const TXT = {
     ],
     jobsT: 'Many different trades',
     jobs: ['Caterers and pastry chefs', 'Decorators and florists', 'Photographers and videographers', 'MCs, DJs and musicians', 'Venues', 'Equipment rental and sound', 'Fashion and fabrics', 'Planners and coordinators', 'Security, logistics and hosting'],
+    ai: 'AI illustration',
     stepsT: 'How it works',
     steps: [
       ['Create your account', 'Email, phone and password, or your existing account.'],
@@ -82,6 +84,18 @@ const TXT = {
     login: 'Sign in',
   },
 };
+
+// Illustrations IA (pack Accueil/Marche, candidats en attente de validation finale par le proprietaire).
+const VISUALS = [
+  ['equipe', 'Équipe de professionnels préparant une réception.', 'Team of event professionals preparing a reception.'],
+  ['organisatrice', 'Organisatrice discutant des préparatifs avec une famille dans un jardin.', 'Party planner discussing preparations with a family in a garden.'],
+  ['traiteur', 'Traiteur servant un buffet lors d’une réception.', 'Caterer serving a buffet at a reception.'],
+  ['photographe', 'Photographe professionnel couvrant une réception.', 'Professional photographer covering a reception.'],
+  ['mode', 'Tailleur ajustant un costume de cérémonie.', 'Tailor fitting a formal suit.'],
+  ['entrepreneur-handicap', 'Directrice artistique en fauteuil roulant examinant une installation événementielle avec son équipe.', 'Creative director using a wheelchair reviews an immersive event installation with her team.'],
+  ['equipe-diverse', 'Collègues de différentes origines collaborant lors d’un atelier en plein air accessible.', 'Diverse colleagues collaborating at an accessible outdoor workshop.'],
+  ['entrepreneure-experimentee', 'Des professionnels de location contrôlent des ventilateurs et appareils de refroidissement mobiles.', 'Rental professionals check portable fans and cooling units.'],
+];
 
 const ICONS = [UserPlus, Building2, PackagePlus, Rocket];
 
@@ -123,6 +137,19 @@ export default function BecomeProvider() {
         <h2 className="font-editorial text-2xl font-bold">{L.jobsT}</h2>
         <ul className="mt-4 flex flex-wrap gap-2">
           {L.jobs.map((j) => <li key={j} className="px-4 py-2 rounded-full bg-white border border-stone-200 text-sm">{j}</li>)}
+        </ul>
+      </section>
+
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-8" aria-label={L.jobsT}>
+        <ul className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {VISUALS.map(([f, fr, en]) => (
+            <li key={f}>
+              <figure className="relative overflow-hidden rounded-xl bg-stone-200">
+                <img src={`/provider/${f}.webp`} alt={language === 'en' ? en : fr} width="1536" height="1024" loading="lazy" className="w-full aspect-[3/2] object-cover" />
+                <figcaption className="absolute bottom-1 right-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white">{L.ai}</figcaption>
+              </figure>
+            </li>
+          ))}
         </ul>
       </section>
 

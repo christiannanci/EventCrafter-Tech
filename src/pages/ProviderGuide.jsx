@@ -29,7 +29,7 @@ const TXT = {
     checkT: 'Mon profil prestataire est-il complet ?',
     check: ['Mon compte est créé et confirmé', 'Le nom de mon entreprise, ma ville et ma description sont renseignés', 'Mon logo et ma photo de couverture sont ajoutés', 'J’ai créé au moins un service', 'J’ai choisi la bonne famille et la bonne spécialité', 'Ma description, mon prix et mes conditions sont indiqués', 'J’ai ajouté des photos de mes réalisations', 'Mon service est publié', 'J’ai vérifié que mon service apparaît sur le site'],
     offer: 'Offre de lancement : les 120 premiers prestataires fondateurs éligibles bénéficient du plan Premium offert pendant 12 mois (valeur nominale 120 000 FCFA). Conditions d’éligibilité précisées à l’inscription.',
-    video: 'Le tutoriel vidéo (4 à 6 minutes) sera ajouté ici dès qu’il sera prêt.',
+    video: 'Vidéo : créer son compte prestataire (1 min 16 s).',
     cta: 'Devenir prestataire',
     help: 'Besoin d’aide ? WhatsApp',
     page: 'Voir la page Devenir prestataire',
@@ -57,7 +57,7 @@ const TXT = {
     checkT: 'Is my provider profile complete?',
     check: ['My account is created and confirmed', 'My business name, city and description are filled in', 'My logo and cover photo are added', 'I created at least one service', 'I chose the right family and specialty', 'My description, price and terms are filled in', 'I added photos of my work', 'My service is published', 'I checked that my service appears on the site'],
     offer: 'Launch offer: the first 120 eligible founding providers get the Premium plan free for 12 months (nominal value 120,000 FCFA). Eligibility conditions are shown at sign-up.',
-    video: 'The video tutorial (4 to 6 minutes) will be added here when ready.',
+    video: 'Video: creating your provider account (1 min 16 s).',
     cta: 'Become a provider',
     help: 'Need help? WhatsApp',
     page: 'See the Become a provider page',
@@ -80,7 +80,11 @@ export default function ProviderGuide() {
           <p className="font-semibold">{L.key}</p>
         </div>
         <p className="mt-4 text-stone-700">{L.prep}</p>
-        <p className="mt-4 text-sm text-stone-600 border border-dashed border-stone-300 rounded-lg p-3">{L.video}</p>
+        <figure className="mt-6">
+          <video controls preload="none" playsInline className="w-full max-w-sm mx-auto rounded-xl bg-black aspect-[9/16]" aria-label={L.video}
+            src={language === 'en' ? '/videos/provider-registration-guide-en.mp4' : '/videos/guide-inscription-prestataire-fr.mp4'} />
+          <figcaption className="mt-2 text-sm text-stone-600 text-center">{L.video}</figcaption>
+        </figure>
 
         <h2 className="font-editorial text-2xl font-bold mt-10">{L.stepsT}</h2>
         <ol className="mt-4 space-y-3">
