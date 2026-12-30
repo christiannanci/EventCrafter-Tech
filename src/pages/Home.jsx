@@ -82,7 +82,7 @@ export default function Home() {
           .sort((a, b) => (rank(b.s) - rank(a.s)) || (a.i - b.i))
           .map(x => x.s);
         setFeaturedServices(sorted.slice(0, 6));
-        setCities([...new Set(visibleServices.map(x => x.city).filter(Boolean))].sort((a, b) => a.localeCompare(b)));
+        setCities([...new Set(visibleServices.flatMap(x => [x.city, ...(Array.isArray(x.zone_cities) ? x.zone_cities : [])]).filter(Boolean))].sort((a, b) => a.localeCompare(b)));
         setServiceTypes(types.filter(t => !t.status || t.status === 'active'));
         setFunctions(funcs.filter(f => f.status === 'active'));
 

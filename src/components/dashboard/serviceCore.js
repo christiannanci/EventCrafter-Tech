@@ -2,7 +2,7 @@
 export const PRICE_MODES = ['quote', 'fixed', 'from', 'range'];
 export const PRICE_UNITS = ['event', 'person', 'hour', 'day', 'item', 'trip'];
 // Nouvelles colonnes (migration 20270101) : retirees si la base ne les a pas encore.
-export const NEW_COLUMNS = ['price_mode', 'price_unit', 'gallery_urls', 'deposit_note', 'lead_time', 'remote_service'];
+export const NEW_COLUMNS = ['price_mode', 'price_unit', 'gallery_urls', 'deposit_note', 'lead_time', 'remote_service', 'zone_cities'];
 
 const toAmount = (v) => (v === '' || v == null ? null : Number(v));
 const validAmount = (n) => Number.isSafeInteger(n) && n >= 0;

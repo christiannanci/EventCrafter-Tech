@@ -67,7 +67,7 @@ const EMPTY_SERVICE = {
   price_mode: "quote", price_min: "", price_max: "", price_unit: "",
   availability_level: "ville", availability_code: "", location: "", city: "", region: "",
   neighborhood_code: "", address_details: "", image_url: "", video_url: "", gallery_urls: [],
-  deposit_note: "", lead_time: "", remote_service: false,
+  deposit_note: "", lead_time: "", remote_service: false, zone_cities: [],
   cultural_zones: [], cultural_compliance_details: "", spoken_languages: [], religious_compatibility: [], diaspora_ready: false
 };
 
@@ -393,6 +393,7 @@ export default function VendorDashboard() {
       service_type_code: service.service_type_code || "",
       function_codes: service.function_codes || [],
       supported_event_types: service.supported_event_types || [],
+      zone_cities: service.zone_cities || [],
       price_mode: service.price_mode || (service.price_max != null && service.price_max > (service.price_min || 0) ? 'range' : (Number(service.price_min) > 0 ? 'from' : 'quote')),
       price_min: service.price_min ?? "",
       price_max: service.price_max ?? "",
