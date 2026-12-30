@@ -34,8 +34,8 @@ where f.code = m.code and f.specialty_code is distinct from m.s;
 
 -- 2) Doublon : "Luxury Engagement for Peculiar" existe deux fois ; on masque la plus recente (reversible : is_hidden = false).
 update public.service set is_hidden = true
-where id = (select id from public.service where title = 'Luxury Engagement for Peculiar' order by created_date desc, id desc limit 1)
-  and (select count(*) from public.service where title = 'Luxury Engagement for Peculiar') > 1;
+where id = (select id from public.service where trim(title) = 'Luxury Engagement for Peculiar' order by created_date desc nulls last, id desc limit 1)
+  and (select count(*) from public.service where trim(title) = 'Luxury Engagement for Peculiar') > 1;
 
 -- 3) Annonces -> famille (service_type_code, category = nom de la famille, comme le fait deja le front) + specialite ajoutee aux function_codes.
 update public.service s set
