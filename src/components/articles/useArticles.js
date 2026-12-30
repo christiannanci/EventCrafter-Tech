@@ -5,6 +5,14 @@ import { ASSETS } from '@/config/recruitment';
 let cache = null;
 let pending = null;
 
+// Série hebdomadaire : un article peut porter `publish_at` (AAAA-MM-JJ, date locale) et n'apparaît qu'à partir de ce jour.
+// Les 25 articles existants n'ont pas ce champ : ils restent visibles. Calendrier prévu : public/inspiration/series.json.
+const localToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+export const isPublished = (w) => !w.publish_at || String(w.publish_at) <= localToday();
+
 export function loadArticles() {
   if (cache) return Promise.resolve(cache);
   if (!pending) {
@@ -13,7 +21,7 @@ export function loadArticles() {
         if (!r.ok) throw new Error('articles.json introuvable');
         return r.json();
       })
-      .then((d) => { cache = d; return d; })
+      .then((d) => { cache = { ...d, widgets: (d.widgets || []).filter(isPublished) }; return cache; })
       .catch((e) => { pending = null; throw e; });
   }
   return pending;
