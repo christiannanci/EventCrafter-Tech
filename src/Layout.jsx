@@ -147,7 +147,7 @@ function LayoutContent({ children }) {
             </Link>
 
             {/* Desktop Nav */}
-            <div className="hidden md:flex items-center gap-8">
+            <div className="hidden xl:flex items-center gap-8">
               {navLinks.map((link) => (
                 <Link 
                   key={link.path}
@@ -301,7 +301,7 @@ function LayoutContent({ children }) {
             </div>
 
             {/* Mobile menu button */}
-            <div className="md:hidden flex items-center gap-2">
+            <div className="xl:hidden flex items-center gap-2">
               {user && <NotificationBell user={user} />}
               {!user && (
                 <Button
@@ -346,7 +346,7 @@ function LayoutContent({ children }) {
 
         {/* Mobile Nav */}
             {isMenuOpen && (
-              <div className="md:hidden bg-white border-b border-[#F4C542]/20 animate-in slide-in-from-top-5">
+              <div className="xl:hidden bg-white border-b border-[#F4C542]/20 animate-in slide-in-from-top-5">
                 <div className="px-4 pt-2 pb-6 space-y-2">
                   {navLinks.map((link) => (
                 <Link
