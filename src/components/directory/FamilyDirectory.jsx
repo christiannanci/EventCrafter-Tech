@@ -3,7 +3,7 @@ import { Search, ChevronRight, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/components/LanguageContext';
 import { createPageUrl } from '@/utils';
-import { DirImage, useDirectoryAssets } from '@/components/directory/directoryAssets';
+import { DirImage, DirBadge, DirCredits, useDirectoryAssets } from '@/components/directory/directoryAssets';
 
 const FAMILY_CODE = /^F\d{2}$/;
 const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -42,6 +42,7 @@ export default function FamilyDirectory({ serviceTypes, functions, services = []
   const countSpec = (f, code) => f.services.filter((s) => Array.isArray(s.function_codes) && s.function_codes.includes(code)).length;
   const L = {
     search: en ? 'Search a service or specialty' : 'Rechercher un service ou une spécialité',
+    visuals: en ? 'Visuals are AI-generated illustrations unless a credit is shown. They do not represent a listed provider.' : 'Visuels : illustrations générées par IA sauf crédit indiqué. Ils ne représentent pas un prestataire référencé.',
     specs: (n) => (en ? `${n} specialties` : `${n} spécialités`),
     vendors: (n) => (en ? `${n} provider${n > 1 ? 's' : ''}` : `${n} prestataire${n > 1 ? 's' : ''}`),
     none: en ? 'No provider listed yet' : 'Aucun prestataire pour le moment',
@@ -85,9 +86,12 @@ export default function FamilyDirectory({ serviceTypes, functions, services = []
               aria-expanded={active}
               aria-controls="family-detail"
               onClick={() => setOpenCode(active ? null : f.code_service)}
-              className={`group text-left rounded-2xl overflow-hidden bg-white border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14263C] motion-safe:hover:-translate-y-0.5 hover:shadow-md ${active ? 'border-[#A96B26] shadow-md' : 'border-stone-200'}`}
+              className={`group relative text-left rounded-2xl overflow-hidden bg-white border transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14263C] motion-safe:hover:-translate-y-0.5 hover:shadow-md ${active ? 'border-[#A96B26] shadow-md' : 'border-stone-200'}`}
             >
-              <DirImage kind="families" code={f.code_service} fallbackLabel={f.label} sizes="(min-width:1280px) 16vw, (min-width:1024px) 25vw, (min-width:640px) 33vw, 50vw" className="w-full aspect-[3/2] object-cover" />
+              <span className="relative block">
+                <DirImage kind="families" code={f.code_service} fallbackLabel={f.label} sizes="(min-width:1280px) 16vw, (min-width:1024px) 25vw, (min-width:640px) 33vw, 50vw" className="w-full aspect-[3/2] object-cover" />
+                <DirBadge kind="families" code={f.code_service} />
+              </span>
               <div className="p-3">
                 <div className="font-semibold text-sm sm:text-[15px] leading-snug text-[#14263C]">{f.label}</div>
                 <div className="mt-1 text-xs text-stone-500">{L.specs(f.specs.length)} · {f.vendorCount > 0 ? L.vendors(f.vendorCount) : L.none}</div>
@@ -119,13 +123,20 @@ export default function FamilyDirectory({ serviceTypes, functions, services = []
                     onClick={() => onPick && onPick({ familyName: open.name, familyCode: open.code_service, specialtyCode: s.code })}
                     className="w-full min-h-[44px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-stone-200 text-left text-sm text-[#1F2937] hover:border-[#A96B26] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14263C]"
                   >
-                    <span>{s.label}</span>
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="relative shrink-0 overflow-hidden rounded-md w-14 h-10 bg-stone-100">
+                        <DirImage kind="specialties" code={s.code} fallbackLabel="" sizes="56px" className="w-14 h-10 object-cover" />
+                      </span>
+                      <span>{s.label}</span>
+                    </span>
                     <span className="flex items-center gap-1 text-xs text-stone-500 whitespace-nowrap">{n > 0 ? n : ''}<ChevronRight className="w-4 h-4" aria-hidden="true" /></span>
                   </button>
                 </li>
               );
             })}
           </ul>
+          <p className="mt-3 text-xs text-stone-500">{L.visuals}</p>
+          <DirCredits kind="specialties" codes={specOf(open).map((s) => s.code)} />
           {open.vendorCount === 0 && (
             <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-stone-700">
               <span>{L.emptyFam}</span>

@@ -12,7 +12,7 @@ import { useLanguage } from '@/components/LanguageContext';
 import { useLocationContext } from '@/components/LocationContext';
 import AnnouncementCarousel from '@/components/banners/AnnouncementCarousel';
 import FamilyDirectory from '@/components/directory/FamilyDirectory';
-import { DirImage } from '@/components/directory/directoryAssets';
+import { DirImage, DirBadge } from '@/components/directory/directoryAssets';
 import {
     Select,
     SelectContent,
@@ -127,7 +127,10 @@ export default function Home() {
             </p>
           </div>
           <div className="order-1 lg:order-2">
-            <DirImage kind="home" code="ec-home-01-hero" priority sizes="(min-width:1024px) 50vw, 100vw" fallbackLabel="EventCrafter" className="w-full aspect-[3/2] object-cover rounded-3xl shadow-lg" />
+            <div className="relative">
+              <DirImage kind="home" code="ec-home-01-hero" priority sizes="(min-width:1024px) 50vw, 100vw" fallbackLabel="EventCrafter" className="w-full aspect-[3/2] object-cover rounded-3xl shadow-lg" />
+              <DirBadge kind="home" code="ec-home-01-hero" />
+            </div>
           </div>
         </div>
         <div className="container mx-auto px-4 pb-8 sm:pb-12 relative z-10">
@@ -356,8 +359,11 @@ export default function Home() {
               <div className="mt-2 mb-6 h-0.5 w-12 bg-[#A96B26]" />
               <div className={`grid grid-cols-2 ${g.cols} gap-3 sm:gap-4`}>
                 {g.items.map(([code, fr, en, q]) => (
-                  <Link key={code} to={`${createPageUrl('Marketplace')}?search=${encodeURIComponent(q)}`} className="group block rounded-2xl overflow-hidden bg-white border border-stone-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14263C]">
-                    <DirImage kind="home" code={code} fallbackLabel={language === 'en' ? en : fr} sizes="(min-width:1024px) 25vw, 50vw" className="w-full aspect-[3/2] object-cover motion-safe:group-hover:scale-105 transition-transform duration-500" />
+                  <Link key={code} to={`${createPageUrl('Marketplace')}?search=${encodeURIComponent(q)}`} className="group relative block rounded-2xl overflow-hidden bg-white border border-stone-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14263C]">
+                    <div className="relative overflow-hidden">
+                      <DirImage kind="home" code={code} fallbackLabel={language === 'en' ? en : fr} sizes="(min-width:1024px) 25vw, 50vw" className="w-full aspect-[3/2] object-cover motion-safe:group-hover:scale-105 transition-transform duration-500" />
+                      <DirBadge kind="home" code={code} />
+                    </div>
                     <div className="p-3 font-semibold text-[#14263C]">{language === 'en' ? en : fr}</div>
                   </Link>
                 ))}
@@ -371,7 +377,10 @@ export default function Home() {
       {/* L'art de celebrer au Cameroun : acces a Inspiration */}
       <section className="bg-[#14263C] text-white">
         <div className="container mx-auto px-4 py-10 sm:py-14 grid md:grid-cols-2 gap-6 items-center">
-          <DirImage kind="home" code="ec-home-11-culture" fallbackLabel="" sizes="(min-width:768px) 50vw, 100vw" className="w-full aspect-[3/2] object-cover rounded-2xl" />
+          <div className="relative">
+            <DirImage kind="home" code="ec-home-11-culture" fallbackLabel="" sizes="(min-width:768px) 50vw, 100vw" className="w-full aspect-[3/2] object-cover rounded-2xl" />
+            <DirBadge kind="home" code="ec-home-11-culture" />
+          </div>
           <div>
             <h2 className="font-editorial text-2xl sm:text-4xl font-bold">{language === 'en' ? 'The art of celebrating in Cameroon' : 'L’art de célébrer au Cameroun'}</h2>
             <div className="mt-3 h-0.5 w-12 bg-[#A96B26]" />
@@ -427,7 +436,11 @@ export default function Home() {
       {/* Vendor Success Section (Stage 2: Interest) */}
       <section className="py-10 sm:py-20 bg-stone-900 text-white" style={{contentVisibility: 'auto', containIntrinsicSize: '0 600px'}}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 sm:gap-12 items-center max-w-3xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center max-w-5xl mx-auto">
+            <div className="relative order-last md:order-none">
+              <DirImage kind="home" code="ec-home-12-vendor-recruitment" fallbackLabel="" sizes="(min-width:768px) 40vw, 100vw" className="w-full aspect-[3/2] object-cover rounded-2xl" />
+              <DirBadge kind="home" code="ec-home-12-vendor-recruitment" />
+            </div>
             <div>
               <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6">{t('home.growBusiness')}</h2>
               <p className="text-stone-300 text-lg mb-8">

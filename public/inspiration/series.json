@@ -1,0 +1,230 @@
+{
+ "_readme": "Calendrier de la série hebdomadaire d'Inspiration (hors périmètre du lancement). Un vendredi par semaine à partir du 15 janvier 2027, rotation des dix régions dans l'ordre proposé par le guide. Chaque article doit être rédigé, validé localement (identité et provenance des vêtements, symboles et cérémonies) et illustré avec des visuels autorisés, puis ajouté à public/article-assets/articles.json avec le champ publish_at. Il n'apparaît qu'à cette date. Une image IA ne prouve pas un rite réel.",
+ "champs_editoriaux": [
+  "title_fr",
+  "title_en",
+  "summary_fr",
+  "summary_en",
+  "body_fr",
+  "body_en",
+  "category",
+  "regions",
+  "communities",
+  "hero_image",
+  "inner_images",
+  "caption",
+  "credit",
+  "source_url",
+  "license",
+  "validation_status",
+  "publish_at"
+ ],
+ "statuts": [
+  "a_rediger",
+  "en_validation",
+  "valide",
+  "publie"
+ ],
+ "calendar": [
+  {
+   "week": 1,
+   "publish_at": "2027-01-15",
+   "region": "Centre",
+   "cycle": 1,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 2,
+   "publish_at": "2027-01-22",
+   "region": "Est",
+   "cycle": 1,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 3,
+   "publish_at": "2027-01-29",
+   "region": "Sud",
+   "cycle": 1,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 4,
+   "publish_at": "2027-02-05",
+   "region": "Adamaoua",
+   "cycle": 1,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 5,
+   "publish_at": "2027-02-12",
+   "region": "Littoral",
+   "cycle": 1,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 6,
+   "publish_at": "2027-02-19",
+   "region": "Nord-Ouest",
+   "cycle": 1,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 7,
+   "publish_at": "2027-02-26",
+   "region": "Nord",
+   "cycle": 1,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 8,
+   "publish_at": "2027-03-05",
+   "region": "Sud-Ouest",
+   "cycle": 1,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 9,
+   "publish_at": "2027-03-12",
+   "region": "Extrême-Nord",
+   "cycle": 1,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 10,
+   "publish_at": "2027-03-19",
+   "region": "Ouest",
+   "cycle": 1,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 11,
+   "publish_at": "2027-03-26",
+   "region": "Centre",
+   "cycle": 2,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 12,
+   "publish_at": "2027-04-02",
+   "region": "Est",
+   "cycle": 2,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 13,
+   "publish_at": "2027-04-09",
+   "region": "Sud",
+   "cycle": 2,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 14,
+   "publish_at": "2027-04-16",
+   "region": "Adamaoua",
+   "cycle": 2,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 15,
+   "publish_at": "2027-04-23",
+   "region": "Littoral",
+   "cycle": 2,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 16,
+   "publish_at": "2027-04-30",
+   "region": "Nord-Ouest",
+   "cycle": 2,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 17,
+   "publish_at": "2027-05-07",
+   "region": "Nord",
+   "cycle": 2,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 18,
+   "publish_at": "2027-05-14",
+   "region": "Sud-Ouest",
+   "cycle": 2,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 19,
+   "publish_at": "2027-05-21",
+   "region": "Extrême-Nord",
+   "cycle": 2,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  },
+  {
+   "week": 20,
+   "publish_at": "2027-05-28",
+   "region": "Ouest",
+   "cycle": 2,
+   "people_featured": null,
+   "title_fr": null,
+   "title_en": null,
+   "status": "a_rediger"
+  }
+ ]
+}
