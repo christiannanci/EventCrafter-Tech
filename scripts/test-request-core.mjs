@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import { emptyDraft, validateStep, buildRequest, isDuplicate } from '../src/components/requests/requestCore.js';
+const T = '2026-12-30';
+const d = { ...emptyDraft(), type: 'civil', date: '2027-02-01', city: 'Douala' };
+assert.deepEqual(validateStep(1, d, T), []);
+assert.ok(validateStep(1, { ...d, date: '2026-12-29' }, T).includes('past'));
+assert.deepEqual(validateStep(1, { ...d, date: T }, T), []); // le jour meme est autorise (urgent)
+assert.ok(validateStep(1, { ...d, date: '2027-02-30' }, T).includes('date'));
+assert.ok(validateStep(1, { ...d, type: '', city: ' ' }, T).includes('type'));
+assert.ok(validateStep(2, { ...d, description: 'x' }, T).includes('lines'));
+const l = [{ family: 'F03', specialty: 'F03-S01' }, { family: 'F05', specialty: '' }];
+assert.deepEqual(validateStep(2, { ...d, lines: l, description: 'x' }, T), []);
+assert.ok(validateStep(2, { ...d, lines: l, description: 'x', budgetMode: 'global', globalMin: '300000', globalMax: '200000' }, T).includes('budget'));
+assert.ok(validateStep(2, { ...d, lines: l, description: 'x', budgetMode: 'global' }, T).includes('budget'));
+assert.ok(validateStep(2, { ...d, lines: [{ family: 'F03', min: '5', max: '1' }], description: 'x', budgetMode: 'per_service' }, T).includes('budget'));
+assert.ok(validateStep(2, { ...d, lines: l, description: 'x', budgetMode: 'global', globalMin: '-5' }, T).includes('budget'));
+assert.ok(validateStep(3, d, T).includes('consent'));
+const r = buildRequest({ ...d, lines: l, description: ' x ', budgetMode: 'global', globalMin: '300000', globalMax: '500000' });
+assert.equal(r.children.length, 2); assert.equal(r.children[0].budget, '300000 – 500000 FCFA'); assert.equal(r.parent.budget_min, 300000);
+const r2 = buildRequest({ ...d, lines: [{ family: 'F03', specialty: '', min: '10000', max: '' }], description: 'x', budgetMode: 'per_service' });
+assert.equal(r2.children[0].budget, '10000 FCFA'); assert.equal(r2.parent.budget_min, null);
+assert.equal(buildRequest({ ...d, lines: l, description: 'x' }).children[0].budget, '');
+const ex = [{ created_by_id: 'u1', status: 'open', event_type: 'civil', event_date: '2027-02-01', family_code: 'F03', specialty_code: 'F03-S01' }];
+assert.ok(isDuplicate(ex, r.parent, r.children[0], 'u1')); assert.ok(!isDuplicate(ex, r.parent, r.children[1], 'u1')); assert.ok(!isDuplicate(ex, r.parent, r.children[0], 'u2'));
+console.log('PASS request-core');

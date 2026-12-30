@@ -23,6 +23,7 @@ export const PlatformFeedback = base44.entities.PlatformFeedback;
 export const Contract = base44.entities.Contract;
 export const Dispute = base44.entities.Dispute;
 export const Lead = base44.entities.Lead;
+export const ServiceRequest = base44.entities.ServiceRequest;
 export const Transaction = base44.entities.Transaction;
 export const Payout = base44.entities.ProviderPayout;
 export const Refund = base44.entities.ClientRefund;

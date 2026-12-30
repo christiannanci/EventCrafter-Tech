@@ -22,12 +22,11 @@ function readStore() {
   return { store: { current: null, plans: [] }, stored: true };
 }
 
-// Plans (un par evenement), config des 25 modeles, familles actives de la base et geographie du Marche.
-export function usePlanner() {
+// Catalogue partage (Outils + Publier une demande) : 25 modeles, familles actives de la base, geographie du Marche.
+export function usePlanningCatalog() {
   const [config, setConfig] = useState(null);
   const [activeIds, setActiveIds] = useState(null);
   const [geo, setGeo] = useState({ regions: [], cities: [], depts: [] });
-  const [{ store, stored }, setState] = useState(readStore);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -54,6 +53,14 @@ export function usePlanner() {
       templates: config.templates.map((t) => ({ ...t, recommended: t.recommended.filter((r) => ok(r.id)) })),
     };
   }, [config, activeIds]);
+
+  return { view, error, geo };
+}
+
+// Plans (un par evenement) stockes sur l'appareil.
+export function usePlanner() {
+  const { view, error, geo } = usePlanningCatalog();
+  const [{ store, stored }, setState] = useState(readStore);
 
   // Premier plan cree des que la config est chargee.
   useEffect(() => {
