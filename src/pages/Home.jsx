@@ -37,6 +37,11 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedSubCategory, setSelectedSubCategory] = useState("all");
   
+  const [loadState, setLoadState] = useState('loading'); // loading | ready | error
+  const [reloadKey, setReloadKey] = useState(0);
+  const [cities, setCities] = useState([]);
+  const [selectedCity, setSelectedCity] = useState("all");
+
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [filterCultural, setFilterCultural] = useState("all");
   const [filterLanguage, setFilterLanguage] = useState("all");
@@ -56,6 +61,7 @@ export default function Home() {
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoadState('loading');
       try {
         const [servicesData, types, funcs, feedbacks, vendorsData] = await Promise.all([
           Service.list('-created_date', 100),
@@ -76,6 +82,7 @@ export default function Home() {
           .sort((a, b) => (rank(b.s) - rank(a.s)) || (a.i - b.i))
           .map(x => x.s);
         setFeaturedServices(sorted.slice(0, 6));
+        setCities([...new Set(visibleServices.map(x => x.city).filter(Boolean))].sort((a, b) => a.localeCompare(b)));
         setServiceTypes(types.filter(t => !t.status || t.status === 'active'));
         setFunctions(funcs.filter(f => f.status === 'active'));
 
@@ -103,12 +110,27 @@ export default function Home() {
           });
           setTestimonials(enrichedFeedbacks);
         }
+        setLoadState('ready');
       } catch (err) {
         console.error("Failed to fetch data", err);
+        setLoadState('error');
       }
     };
     fetchData();
-  }, []);
+  }, [reloadKey]);
+
+  const goSearch = () => {
+    const params = new URLSearchParams();
+    if (searchTerm) params.append('search', searchTerm);
+    if (selectedCategory !== 'all') params.append('category', selectedCategory);
+    if (selectedSubCategory !== 'all') params.append('subcategory', selectedSubCategory);
+    if (selectedCity !== 'all') params.append('city', selectedCity);
+    if (filterCultural !== 'all') params.append('cultural', filterCultural);
+    if (filterLanguage !== 'all') params.append('language', filterLanguage);
+    if (filterReligion !== 'all') params.append('religion', filterReligion);
+    if (filterDiaspora) params.append('diaspora', 'true');
+    window.location.href = `${createPageUrl('Marketplace')}?${params.toString()}`;
+  };
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -176,6 +198,18 @@ export default function Home() {
                  </div>
              )}
 
+             <div className="w-full sm:w-36 lg:w-44 flex-shrink-0">
+                 <Select value={selectedCity} onValueChange={setSelectedCity}>
+                     <SelectTrigger className="h-12 border-stone-200 bg-stone-50 focus:bg-white" aria-label={language === 'en' ? 'City' : 'Ville'}>
+                         <SelectValue placeholder={language === 'en' ? 'City' : 'Ville'} />
+                     </SelectTrigger>
+                     <SelectContent>
+                         <SelectItem value="all">{language === 'en' ? 'All cities' : 'Toutes les villes'}</SelectItem>
+                         {cities.map(c => (<SelectItem key={c} value={c}>{c}</SelectItem>))}
+                     </SelectContent>
+                 </Select>
+             </div>
+
              <div className="flex-grow w-full lg:w-auto relative group">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 group-focus-within:text-rose-500 transition-colors" />
                     <Input 
@@ -184,19 +218,7 @@ export default function Home() {
                         className="pl-9 h-12 border-stone-200 focus-visible:ring-rose-500 bg-stone-50 focus:bg-white transition-all"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                                const params = new URLSearchParams();
-                                if (searchTerm) params.append('search', searchTerm);
-                                if (selectedCategory !== 'all') params.append('category', selectedCategory);
-                                if (selectedSubCategory !== 'all') params.append('subcategory', selectedSubCategory);
-                                if (filterCultural !== 'all') params.append('cultural', filterCultural);
-                                if (filterLanguage !== 'all') params.append('language', filterLanguage);
-                                if (filterReligion !== 'all') params.append('religion', filterReligion);
-                                if (filterDiaspora) params.append('diaspora', 'true');
-                                window.location.href = `${createPageUrl('Marketplace')}?${params.toString()}`;
-                            }
-                        }}
+                        onKeyDown={(e) => { if (e.key === 'Enter') goSearch(); }}
                         />
                         </div>
 
@@ -212,17 +234,7 @@ export default function Home() {
 
                         <Button 
                         className="w-full sm:w-auto h-10 sm:h-12 bg-rose-600 hover:bg-rose-700 text-white px-6 sm:px-8"
-                        onClick={() => {
-                        const params = new URLSearchParams();
-                        if (searchTerm) params.append('search', searchTerm);
-                        if (selectedCategory !== 'all') params.append('category', selectedCategory);
-                        if (selectedSubCategory !== 'all') params.append('subcategory', selectedSubCategory);
-                        if (filterCultural !== 'all') params.append('cultural', filterCultural);
-                        if (filterLanguage !== 'all') params.append('language', filterLanguage);
-                        if (filterReligion !== 'all') params.append('religion', filterReligion);
-                        if (filterDiaspora) params.append('diaspora', 'true');
-                        window.location.href = `${createPageUrl('Marketplace')}?${params.toString()}`;
-                        }}
+                        onClick={goSearch}
                         >
                         {t('nav.marketplace')}
                         </Button>
@@ -412,17 +424,23 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-8">
-            {featuredServices.length > 0 ? (
-              featuredServices.map(service => (
-                <ServiceCard key={service.id} service={service} />
-              ))
+            {loadState === 'loading' ? (
+              [1, 2, 3].map((i) => (<div key={i} className="h-[400px] bg-stone-100 rounded-xl animate-pulse" aria-hidden="true" />))
+            ) : loadState === 'error' ? (
+              <div role="alert" className="col-span-full text-center py-10">
+                <p className="text-stone-700 mb-4">{language === 'en' ? 'We could not load the providers.' : 'Impossible de charger les prestataires.'}</p>
+                <Button variant="outline" onClick={() => setReloadKey(k => k + 1)}>{language === 'en' ? 'Try again' : 'Réessayer'}</Button>
+              </div>
+            ) : featuredServices.length === 0 ? (
+              <div className="col-span-full text-center py-10 text-stone-600">
+                <p className="mb-4">{language === 'en' ? 'No service is published yet.' : 'Aucun service n’est encore publié.'}</p>
+                <Link to="/devenir-prestataire"><Button variant="outline">{language === 'en' ? 'Become a provider' : 'Devenir prestataire'}</Button></Link>
+              </div>
             ) : (
-              [1, 2, 3].map((i) => (
-                <div key={i} className="h-[400px] bg-stone-100 rounded-xl animate-pulse" />
-              ))
+              featuredServices.map(service => (<ServiceCard key={service.id} service={service} />))
             )}
           </div>
-          
+
           <div className="mt-8 text-center md:hidden">
             <Link to={createPageUrl('Marketplace')}>
               <Button variant="outline" className="w-full">
@@ -472,9 +490,9 @@ export default function Home() {
                 <Button 
                   size="lg" 
                   className="bg-white text-stone-900 hover:bg-stone-100 px-8 h-12 text-lg"
-                  onClick={() => window.location.href = createPageUrl('VendorOnboarding')}
+                  asChild
                 >
-                  {t('home.joinFree')}
+                  <Link to="/devenir-prestataire">{t('home.joinFree')}</Link>
                 </Button>
               </div>
             </div>

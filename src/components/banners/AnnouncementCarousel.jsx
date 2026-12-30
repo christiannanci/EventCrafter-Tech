@@ -13,7 +13,7 @@ const SLIDES = [
     icon: PartyPopper,
     bg: "from-[#FF6B35] to-[#F7931E]",
     title: "Bienvenue sur EventCrafter",
-    text: "La plateforme qui réunit organisateurs, prestataires et clients pour des événements réussis : mariages, anniversaires, entreprises et bien plus. Trouvez le bon professionnel en quelques clics.",
+    text: "Trouvez les prestataires de vos mariages, fêtes et événements professionnels, ou publiez une demande en quelques minutes.",
     cta: null,
   },
   {
@@ -30,7 +30,7 @@ const SLIDES = [
     icon: Crown,
     bg: "from-[#1E3A8A] to-[#4F46E5]",
     title: "Passez au niveau supérieur",
-    text: "Souscrivez à un abonnement pour gagner en visibilité, recevoir plus de demandes qualifiées et afficher un statut de prestataire de confiance.",
+    text: "Un abonnement donne plus de visibilité et un accès plus rapide aux demandes. Le badge de vérification est indépendant de l'abonnement.",
     cta: { label: "Choisir un abonnement", to: "/Pricing" },
   },
 ];
