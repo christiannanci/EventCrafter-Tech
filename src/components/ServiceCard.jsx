@@ -178,6 +178,8 @@ export default function ServiceCard({ service, eventId, isTopRated, position }) 
               src={service.image_url}
               className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
               muted
+              preload="metadata"
+              aria-label={service.title}
               loop
               playsInline
               onMouseEnter={(e) => e.target.play()}
@@ -188,6 +190,8 @@ export default function ServiceCard({ service, eventId, isTopRated, position }) 
               <img
                 src={service.image_url}
                 alt={service.title}
+                loading="lazy"
+                decoding="async"
                 className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
               />
             ) : (
