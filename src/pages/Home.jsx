@@ -344,6 +344,30 @@ export default function Home() {
       </section>
       )}
 
+      {/* Pour chaque occasion / Trouvez vos prestataires : images de public/directory/manifest.json */}
+      <section className="py-10 sm:py-14 bg-[#F8F4EB]">
+        <div className="container mx-auto px-4 space-y-12">
+          {[
+            { id: 'occ', fr: 'Pour chaque occasion', en: 'For every occasion', cols: 'sm:grid-cols-3', items: [['ec-home-02-weddings', 'Mariages', 'Weddings', 'mariage'], ['ec-home-03-family-celebrations', 'Fêtes privées', 'Private parties', 'fête'], ['ec-home-04-corporate-events', 'Événements professionnels', 'Corporate events', 'conférence'], ['ec-home-05-traditional-ceremonies', 'Cérémonies traditionnelles', 'Traditional ceremonies', 'cérémonie'], ['ec-home-06-commemorations', 'Funérailles et commémorations', 'Funerals and remembrance', 'commémoration']] },
+            { id: 'prov', fr: 'Trouvez vos prestataires', en: 'Find your providers', cols: 'sm:grid-cols-2 lg:grid-cols-4', items: [['ec-home-07-catering', 'Traiteurs', 'Caterers', 'traiteur'], ['ec-home-08-decorators', 'Décorateurs', 'Decorators', 'décor'], ['ec-home-09-photography', 'Photographes', 'Photographers', 'photo'], ['ec-home-10-venues', 'Lieux de réception', 'Venues', 'salle']] },
+          ].map((g) => (
+            <div key={g.id}>
+              <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#14263C]">{language === 'en' ? g.en : g.fr}</h2>
+              <div className="mt-2 mb-6 h-0.5 w-12 bg-[#A96B26]" />
+              <div className={`grid grid-cols-2 ${g.cols} gap-3 sm:gap-4`}>
+                {g.items.map(([code, fr, en, q]) => (
+                  <Link key={code} to={`${createPageUrl('Marketplace')}?search=${encodeURIComponent(q)}`} className="group block rounded-2xl overflow-hidden bg-white border border-stone-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14263C]">
+                    <DirImage kind="home" code={code} fallbackLabel={language === 'en' ? en : fr} sizes="(min-width:1024px) 25vw, 50vw" className="w-full aspect-[3/2] object-cover motion-safe:group-hover:scale-105 transition-transform duration-500" />
+                    <div className="p-3 font-semibold text-[#14263C]">{language === 'en' ? en : fr}</div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+          <p className="text-xs text-stone-500">{language === 'en' ? 'Illustrations are generated for EventCrafter or come from the Kemayou Events portfolio; they do not represent a specific listed provider.' : 'Illustrations générées pour EventCrafter ou issues du portfolio Kemayou Events ; elles ne représentent pas un prestataire référencé précis.'}</p>
+        </div>
+      </section>
+
       {/* L'art de celebrer au Cameroun : acces a Inspiration */}
       <section className="bg-[#14263C] text-white">
         <div className="container mx-auto px-4 py-10 sm:py-14 grid md:grid-cols-2 gap-6 items-center">
