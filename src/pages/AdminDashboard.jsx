@@ -263,6 +263,11 @@ export default function AdminDashboard() {
                     {isSuperAdmin && (
                         <TabsContent value="overview" className="mt-0">
                             <AdminOverview onOpen={handleTabChange} />
+                            {/* Comme sur LAND-TRADER : annonces (services) et utilisateurs directement sous les compteurs, composants existants réutilisés (tableaux larges : empilés). */}
+                            <div className="mt-8 space-y-8">
+                                <ServiceModeration />
+                                <UserManagement />
+                            </div>
                         </TabsContent>
                     )}
 
