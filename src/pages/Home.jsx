@@ -49,7 +49,9 @@ export default function Home() {
   const [filterDiaspora, setFilterDiaspora] = useState(false);
 
   const { t, language } = useLanguage();
-  const { selectedCountry } = useLocationContext();
+  const { selectedCountry, countries } = useLocationContext();
+  // Le contexte garde le code pays (CM) : on affiche le nom (Cameroun), pas le code.
+  const countryLabel = (countries || []).find((c) => c.code === selectedCountry)?.name || (selectedCountry === 'CM' ? 'Cameroun' : selectedCountry);
 
   // Traduit a la volee une valeur stockee en base (categorie, culture, langue, religion)
   // en anglais si une correspondance existe dans dynamicLabels, sinon renvoie la valeur telle quelle.
@@ -410,7 +412,7 @@ export default function Home() {
           <div className="flex justify-between items-end mb-6 sm:mb-12">
             <div>
               <h2 className="text-xl sm:text-3xl font-bold text-stone-900 mb-1 sm:mb-2">
-                  {selectedCountry ? `${t('home.recommendedIn')} ${selectedCountry}` : t('home.featuredPlanners')}
+                  {selectedCountry ? `${t('home.recommendedIn')} ${countryLabel}` : t('home.featuredPlanners')}
               </h2>
               <p className="text-stone-500">
                   {t('home.featuredSubtitle')}
