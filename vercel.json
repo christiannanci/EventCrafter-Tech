@@ -9,6 +9,52 @@
       "schedule": "30 6 * * *"
     }
   ],
+  "redirects": [
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "event-crafter-tech.vercel.app"
+        }
+      ],
+      "destination": "https://www.eventcraftercm.com/$1",
+      "permanent": false
+    },
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "event-crafter-tech-ravc.vercel.app"
+        }
+      ],
+      "destination": "https://www.eventcraftercm.com/$1",
+      "permanent": false
+    },
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "new-event-crafter-tech.vercel.app"
+        }
+      ],
+      "destination": "https://www.eventcraftercm.com/$1",
+      "permanent": false
+    },
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "eventcrafter.vercel.app"
+        }
+      ],
+      "destination": "https://www.eventcraftercm.com/$1",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",
